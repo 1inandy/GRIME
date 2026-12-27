@@ -26,12 +26,13 @@ Two modes:
 
 Output paths: offline mode writes to mock_data/candidates_offline.geojson so the
 frozen live-run dataset (mock_data/candidates.geojson — what the API serves) can
-never be silently replaced by synthetic data. Writing over a file that carries
-the live-pipeline provenance note requires an explicit --force.
+never be silently replaced by synthetic data. Writing over that dataset, its
+candidates_v2 copy, or any file that carries the live-pipeline provenance note
+requires an explicit --force.
 
 Run:  python3 scripts/score_candidates.py            # offline → candidates_offline.geojson
-      python3 scripts/score_candidates.py --live      # full real pipeline → candidates.geojson
-      python3 scripts/score_candidates.py --out PATH   # explicit output path
+      python3 scripts/score_candidates.py --live --out PATH   # full real pipeline
+      python3 scripts/score_candidates.py --live --force      # … → candidates.geojson
 """
 import argparse
 import json
@@ -193,7 +194,9 @@ def run_live(bbox=None):
     LIVE_SPACING_M = 1500
     stream_gdf, candidates, _ = run_pipeline(
         bbox=bbox, hydrology=hydrology, return_hydrology=True,
-        threshold=LIVE_THRESHOLD, spacing_m=LIVE_SPACING_M)
+        threshold=LIVE_THRESHOLD, spacing_m=LIVE_SPACING_M,
+        # raw unscored candidates: a work dir, NEVER mock_data/ (frozen files)
+        output_dir=os.path.join(_REPO_ROOT, "cache", "live_work"))
     # Candidates stay in UTM: build_all_features' per-candidate catchment discs and
     # all distance maths are metre-based, and lat/lon for API lookups are already
     # columns on the candidates (so we must NOT reproject the geometry to WGS84,
@@ -220,14 +223,23 @@ def is_live_artifact(path):
         return False
 
 
-def write_geojson(scored, mode, out=None, force=False):
+def resolve_output(mode, out=None, force=False):
+    """The path this run writes. Exits when that would replace a frozen dataset
+    (by path, or by its live-pipeline note) without --force."""
     out = Path(out) if out is not None else (LIVE_OUT if mode == "live" else OFFLINE_OUT)
-    if out.exists() and is_live_artifact(out) and not force:
+    frozen = {(Path(_REPO_ROOT) / "mock_data" / name).resolve()
+              for name in ("candidates.geojson", "candidates_v2.geojson")}
+    if out.exists() and not force and (out.resolve() in frozen or is_live_artifact(out)):
         sys.exit(
             f"REFUSING to overwrite {out}: it contains live-pipeline output "
             "(the frozen scored dataset the API serves). Re-run with --force "
             "to overwrite it deliberately, or pass --out for a different path."
         )
+    return out
+
+
+def write_geojson(scored, mode, out=None, force=False):
+    out = resolve_output(mode, out, force)
     scored = scored.to_crs(WGS84)
     feats = []
     for _, r in scored.iterrows():
@@ -299,12 +311,13 @@ def main():
                     help="output path (default: mock_data/candidates.geojson for "
                          "--live, mock_data/candidates_offline.geojson otherwise)")
     ap.add_argument("--force", action="store_true",
-                    help="allow overwriting a file that carries the live-pipeline "
-                         "provenance note (the frozen dataset)")
+                    help="allow overwriting a frozen dataset (mock_data/candidates"
+                         "[_v2].geojson, or a file with the live-pipeline note)")
     args = ap.parse_args()
+    mode = "live" if args.live else "offline"
+    resolve_output(mode, args.out, args.force)   # before hours of work, not after
     scored = run_live() if args.live else run_offline()
-    write_geojson(scored, "live" if args.live else "offline",
-                  out=args.out, force=args.force)
+    write_geojson(scored, mode, out=args.out, force=args.force)
 
 
 if __name__ == "__main__":

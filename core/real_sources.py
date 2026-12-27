@@ -38,6 +38,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import time
 import zipfile
 from pathlib import Path
@@ -56,6 +57,33 @@ def _cache_path(kind: str, key: str) -> Path:
     return d / f"{h}.json"
 
 
+# When True (scripts/wire_real_data.py --no-fetch) every helper below answers
+# from the disk cache only; `offline_misses` counts the lookups it could not.
+OFFLINE = False
+offline_misses = 0
+
+
+def _offline_miss():
+    global offline_misses
+    if OFFLINE:
+        offline_misses += 1
+    return OFFLINE
+
+
+def _redact(text):
+    """Request errors quote the full URL, so keep API keys out of the log."""
+    return re.sub(r"(?i)\b(key|token)=[^&\s'\")]+", r"\1=***", str(text))
+
+
+def read_cached_json(url, params=None, kind="get"):
+    """The cached body for a cached_get_json request, or None. Never fetches."""
+    cp = _cache_path(kind, url + "?" + json.dumps(params or {}, sort_keys=True))
+    try:
+        return json.loads(cp.read_text()) if cp.exists() else None
+    except Exception:
+        return None
+
+
 def cached_get_json(url, params=None, kind="get", retries=4, timeout=45,
                     backoff=3.0, ok_empty=True):
     """GET JSON with a disk cache + exponential backoff. Returns parsed JSON or
@@ -67,6 +95,8 @@ def cached_get_json(url, params=None, kind="get", retries=4, timeout=45,
             return json.loads(cp.read_text())
         except Exception:
             pass
+    if _offline_miss():
+        return None
     last = None
     for attempt in range(retries):
         try:
@@ -76,6 +106,7 @@ def cached_get_json(url, params=None, kind="get", retries=4, timeout=45,
                 time.sleep(backoff * (2 ** attempt))
                 continue
             if r.status_code != 200:
+                print(f"  [warn] cached_get_json: HTTP {r.status_code} from {url}")
                 return None
             data = r.json()
             # ArcGIS/EPA services wrap failures in an HTTP-200 {"error": ...}
@@ -97,7 +128,7 @@ def cached_get_json(url, params=None, kind="get", retries=4, timeout=45,
         except Exception as e:  # network / JSON error
             last = f"{type(e).__name__}: {e}"
             time.sleep(backoff * (2 ** attempt))
-    print(f"  [warn] cached_get_json gave up on {url} ({last})")
+    print(f"  [warn] cached_get_json gave up on {url} ({_redact(last)})")
     return None
 
 
@@ -112,6 +143,8 @@ def cached_post_form_json(url, payload, kind="post", retries=4, timeout=120,
             return json.loads(cp.read_text())
         except Exception:
             pass
+    if _offline_miss():
+        return None
     last = None
     for attempt in range(retries):
         try:
@@ -121,6 +154,7 @@ def cached_post_form_json(url, payload, kind="post", retries=4, timeout=120,
                 time.sleep(backoff * (2 ** attempt))
                 continue
             if r.status_code != 200:
+                print(f"  [warn] cached_post_form_json: HTTP {r.status_code} from {url}")
                 return None
             data = r.json()
             if isinstance(data, dict) and "error" in data:
@@ -132,7 +166,7 @@ def cached_post_form_json(url, payload, kind="post", retries=4, timeout=120,
         except Exception as e:
             last = f"{type(e).__name__}: {e}"
             time.sleep(backoff * (2 ** attempt))
-    print(f"  [warn] cached_post_form_json gave up on {url} ({last})")
+    print(f"  [warn] cached_post_form_json gave up on {url} ({_redact(last)})")
     return None
 
 
@@ -142,10 +176,13 @@ def cached_download(url, kind="dl", retries=3, timeout=180, backoff=5.0):
     cp = _cache_path(kind, url).with_suffix(".bin")
     if cp.exists() and cp.stat().st_size > 0:
         return cp
+    if _offline_miss():
+        return None
     for attempt in range(retries):
         try:
             with requests.get(url, headers=_UA, timeout=timeout, stream=True) as r:
                 if r.status_code != 200:
+                    print(f"  [warn] download: HTTP {r.status_code} from {url}")
                     time.sleep(backoff * (2 ** attempt))
                     continue
                 tmp = cp.with_suffix(".part")
@@ -175,10 +212,13 @@ def echo_bulk_download(url, filename, retries=3, timeout=180, backoff=5.0):
     destination = _ECHO_CACHE_DIR / filename
     if destination.exists() and destination.stat().st_size > 0:
         return destination
+    if _offline_miss():
+        return None
     for attempt in range(retries):
         try:
             with requests.get(url, headers=_UA, timeout=timeout, stream=True) as response:
                 if response.status_code != 200:
+                    print(f"  [warn] ECHO download: HTTP {response.status_code} from {url}")
                     time.sleep(backoff * (2 ** attempt))
                     continue
                 partial = destination.with_suffix(destination.suffix + ".part")
@@ -448,6 +488,8 @@ def cached_get_text(url, params=None, kind="get_text", retries=3, timeout=45,
     cp = _cache_path(kind, key)
     if cp.exists():
         return json.loads(cp.read_text())["text"]
+    if _offline_miss():
+        return None
     last = None
     for attempt in range(retries):
         try:
@@ -459,7 +501,7 @@ def cached_get_text(url, params=None, kind="get_text", retries=3, timeout=45,
         except Exception as e:
             last = str(e)
         time.sleep(backoff * (2 ** attempt))
-    print(f"  [warn] cached_get_text gave up on {url} ({last})")
+    print(f"  [warn] cached_get_text gave up on {url} ({_redact(last)})")
     return None
 
 

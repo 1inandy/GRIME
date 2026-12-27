@@ -21,6 +21,14 @@ except ImportError:
     print("requests not installed; pip install -r requirements.txt")
     sys.exit(1)
 
+# Same .env the API reads; variables already exported take precedence.
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+except ImportError:
+    pass
+
 KEY = os.getenv("CENSUS_API_KEY", "").strip()
 ACS = "https://api.census.gov/data/2022/acs/acs5"
 
@@ -30,9 +38,9 @@ CHECKS = [
      "https://waterservices.usgs.gov/nwis/dv/",
      {"format": "json", "sites": "02086849", "parameterCd": "00060",
       "startDT": "2023-01-01", "endDT": "2023-01-02"}, False, ""),
-    ("EPA ECHO (NPDES/water systems)", "GET",
-     "https://echo.epa.gov/api/facility-search/facilities",
-     {"output": "JSON", "p_st": "NC", "responseset": "1"}, False, ""),
+    ("EPA ECHO (NPDES outfalls bulk layer)", "HEAD",
+     "https://echo.epa.gov/files/echodownloads/npdes_outfalls_layer.zip",
+     {}, False, ""),
     ("EPA TRI (efservice)", "GET",
      "https://data.epa.gov/efservice/tri_facility/state_abbr/NC/JSON",
      {}, False, ""),
@@ -40,10 +48,11 @@ CHECKS = [
      "https://ofmpub.epa.gov/frs_public2/frs_rest_services.get_facilities",
      {"state_abbr": "NC", "program_acronym": "CERCLIS", "output": "JSON",
       "pagesize": "1"}, False, ""),
-    ("USGS StreamStats", "GET",
+    ("USGS StreamStats (legacy — expected DOWN)", "GET",
      "https://streamstats.usgs.gov/streamstatsservices/watershed.json",
      {"rcode": "NC", "xlocation": "-78.9", "ylocation": "36.0", "crs": "4326",
-      "includeparameters": "false", "includefeatures": "false"}, False, ""),
+      "includeparameters": "false", "includefeatures": "false"}, False,
+     "Q10 now from USGS SIR 2014-5030 regression"),
     ("Census ACS (population + EJ source)", "GET", ACS,
      {"get": "B01003_001E", "for": "county:063", "in": "state:37",
       **({"key": KEY} if KEY else {})}, True,

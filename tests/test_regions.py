@@ -609,7 +609,8 @@ def test_overpass_env_accepts_interpreter_url(monkeypatch):
 
 
 def test_supervisor_resume_skips_built_regions(tmp_path, monkeypatch):
-    """The supervisor must not re-run a region whose output already exists."""
+    """The supervisor must not re-run a region that has its output and an ok
+    index entry."""
     import types
     import scripts.run_regions as rr
     monkeypatch.setattr(rr, "OUT_DIR", tmp_path)
@@ -626,8 +627,9 @@ def test_supervisor_resume_skips_built_regions(tmp_path, monkeypatch):
                         "run", lambda *a, **k: types.SimpleNamespace(returncode=0))
     # supervise with a stub run_one by intercepting subprocess.run
     import subprocess as _sp
-    monkeypatch.setattr(_sp, "run", lambda cmd, **k: (ran.append(cmd[-1]), types.SimpleNamespace(returncode=0))[1])
-    monkeypatch.setattr(rr, "load_index", lambda: {"generated": None, "regions": []})
+    monkeypatch.setattr(_sp, "run", lambda cmd, **k: (ran.append(cmd[cmd.index("--only") + 1]), types.SimpleNamespace(returncode=0))[1])
+    monkeypatch.setattr(rr, "load_index", lambda: {"generated": None, "regions": [
+        {"slug": "done", "status": "ok", "site_count": 0}]})
     monkeypatch.setattr(rr, "upsert", lambda idx, e: None)
     args = types.SimpleNamespace(tier="town", limit=None, timeout=60, pace=0, jitter=0, no_retry=True)
     rr.supervise(args)

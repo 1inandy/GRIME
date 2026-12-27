@@ -7,6 +7,7 @@ This is the foundation. Get this working FIRST before anything else.
 
 import hashlib
 import json
+import os
 import argparse
 import math
 import numpy as np
@@ -74,6 +75,21 @@ def _image_server_export_params(bbox, resolution, utm_crs):
     }
 
 
+def _readable_tiff(payload):
+    """True when every pixel decodes (a truncated download still has a TIFF header)."""
+    from rasterio.errors import RasterioError
+    from rasterio.io import MemoryFile
+
+    if len(payload) < 1024 or payload[:4] not in (b"II*\x00", b"MM\x00*"):
+        return False
+    try:
+        with MemoryFile(payload) as memfile, memfile.open() as dataset:
+            dataset.read(1)
+        return True
+    except RasterioError:
+        return False
+
+
 def fetch_dem_image_server(bbox, resolution=10, retries=3, backoff=5.0,
                            utm_crs=UTM_CRS):
     """Fetch a cached official 3DEP 1/3-arc-second GeoTIFF export."""
@@ -89,6 +105,9 @@ def fetch_dem_image_server(bbox, resolution=10, retries=3, backoff=5.0,
     cache_path = cache_dir / f"{key}.tif"
 
     payload = cache_path.read_bytes() if cache_path.exists() else None
+    if payload is not None and not _readable_tiff(payload):
+        print(f"  [cache] discarding unreadable DEM export {cache_path.name}")
+        payload = None
     last_err = None
     for attempt in range(1, retries + 1):
         if payload is not None:
@@ -99,11 +118,13 @@ def fetch_dem_image_server(bbox, resolution=10, retries=3, backoff=5.0,
             )
             response.raise_for_status()
             payload = response.content
-            if len(payload) < 1024 or payload[:4] not in (b"II*\x00", b"MM\x00*"):
+            if not _readable_tiff(payload):
                 raise RuntimeError(
                     f"3DEP ImageServer returned non-TIFF payload ({len(payload)} bytes)"
                 )
-            cache_path.write_bytes(payload)
+            tmp_path = cache_path.with_name(f"{cache_path.name}.{os.getpid()}.tmp")
+            tmp_path.write_bytes(payload)
+            os.replace(tmp_path, cache_path)
         except Exception as exc:
             payload = None
             last_err = exc
@@ -367,7 +388,7 @@ def snap_to_channel(acc, r, c, radius=2):
 
 
 def run_pipeline(bbox=ELLERBE_BBOX, resolution=10, threshold=500,
-                 spacing_m=200, output_dir="mock_data",
+                 spacing_m=200, output_dir="cache/live_work",
                  hydrology=None, return_hydrology=False, utm_crs=UTM_CRS):
     """
     Full pipeline: DEM → streams → candidates → GeoJSON output.
@@ -453,7 +474,7 @@ if __name__ == "__main__":
     parser.add_argument("--resolution", type=int, default=10, help="DEM resolution in meters")
     parser.add_argument("--threshold", type=int, default=500, help="Flow accumulation threshold")
     parser.add_argument("--spacing", type=int, default=200, help="Candidate spacing in meters")
-    parser.add_argument("--output", type=str, default="mock_data", help="Output directory")
+    parser.add_argument("--output", type=str, default="cache/live_work", help="Output directory")
 
     args = parser.parse_args()
     bbox = tuple(float(x) for x in args.bbox.split(","))

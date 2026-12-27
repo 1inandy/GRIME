@@ -7,8 +7,10 @@ real per-site parameter wiring (region-appropriate sources) → the SHIPPED,
 UNCHANGED scoring → mock_data/regions/<slug>.geojson (+ index.json).
 
 Design for a multi-hour batch:
-  * RESUMABLE — a region whose output file already exists is skipped (--force
-    or --only slug to redo). The index is rewritten after every region.
+  * RESUMABLE — a region with an output file and an ok index entry is skipped
+    (--force or --only slug to redo). The index is rewritten after every region.
+    A region that lost a source keeps status ok but lists it under
+    source_failures; --retry-degraded re-queues exactly those.
   * Failure-isolated — one region's exception is logged into the index as
     status=failed and the batch continues.
   * Cached — HTTP JSON via core.real_sources' disk cache; DEM via the HyRiver
@@ -22,6 +24,7 @@ Design for a multi-hour batch:
 Run:  python3 scripts/run_regions.py                 # all pending regions
       python3 scripts/run_regions.py --only durham    # one region
       python3 scripts/run_regions.py --force --only x # redo one
+      python3 scripts/add_river_names.py --missing    # then bake river names
 """
 import argparse
 import json
@@ -91,6 +94,8 @@ from core.pipeline import run_pipeline
 from core import real_sources as rs
 from core import region_sources as rg
 from core.padus_service import padus_protected_gdf_remote
+from scripts.add_river_names import (carry_river_names, lacks_river_names,
+                                     regions_missing_names, write_region_file)
 
 CONFIG = Path(_ROOT) / "scripts/regions.json"
 OUT_DIR = Path(_ROOT) / "mock_data/regions"
@@ -325,9 +330,7 @@ def repair_region_provenance():
         normalize_output_provenance(doc)
         after = json.dumps(doc.get("provenance"), sort_keys=True)
         if after != before:
-            path.write_text(
-                json.dumps(_json_safe(doc), indent=1, sort_keys=True,
-                           allow_nan=False) + "\n")
+            write_region_file(path, _json_safe(doc))
             repaired += 1
     print(f"[repair-provenance] normalized {repaired} region files", flush=True)
 
@@ -698,6 +701,21 @@ def wire_region_parameters(cands, region):
     if nbi_raw is None:
         fallback_notes["bridge_proximity_bonus"] = (
             0.0, "FHWA/BTS NBI query unavailable — documented 0.0 fallback")
+    # Outages only: a source that does not exist for this region is not listed.
+    fetched = {
+        "nldi": True if any(c is not None for c in comids) else None,
+        "erom": erom or None, "streamcat": imperv or None,
+        "census": bg, "tri": tri_raw, "npdes": npdes_raw, "cso": cso_raw,
+        "nbi": nbi_raw, "sems": sems_raw, "padus": padus, "osm_drive": drive,
+        "osm_tourism": counts["tourism_amenity_density"] or None,
+    }
+    if litter_key:
+        fetched["litter"] = litter_raw
+    if region["state"] == "NC":
+        fetched["intakes"] = intake_raw
+    region["_source_failures"] = source_failures(fetched)
+    if region["_source_failures"]:
+        log(slug, f"  [warn] sources unavailable: {', '.join(region['_source_failures'])}")
     for p, (val, why) in fallback_notes.items():
         cols[p] = [val] * n
         mark(p, "fallback", why)
@@ -838,6 +856,27 @@ def wire_region_parameters(cands, region):
     return gdf, prov
 
 
+def keep_river_names(slug, out_path, doc):
+    """Re-scoring the same sites keeps the river names, drawn streams and
+    display snap already baked into the file; otherwise say what to run next."""
+    try:
+        carried = (out_path.exists()
+                   and carry_river_names(json.loads(out_path.read_text()), doc))
+    except (ValueError, KeyError, TypeError):
+        carried = False                 # unreadable old file: nothing to keep
+    if carried:
+        log(slug, "same sites: kept baked river names + streams")
+    elif lacks_river_names(doc):
+        log(slug, "river names not baked yet; next: python3 "
+                  f"scripts/add_river_names.py --only {slug}")
+    return carried
+
+
+def source_failures(fetched):
+    """Names of the sources whose fetch failed, from {name: result or None}."""
+    return sorted(name for name, result in fetched.items() if result is None)
+
+
 def write_zero_region(region, pre_gate, reason, mask_stats=None):
     """Write a valid, empty region file + return an index entry for a town that
     yielded no deployable site. This is a CORRECT outcome (recorded, not retried),
@@ -867,7 +906,7 @@ def write_zero_region(region, pre_gate, reason, mask_stats=None):
         "provenance": provenance,
         "features": [],
     }
-    (OUT_DIR / f"{slug}.geojson").write_text(json.dumps(_json_safe(doc), indent=1, sort_keys=True, allow_nan=False) + "\n")
+    write_region_file(OUT_DIR / f"{slug}.geojson", _json_safe(doc))
     log(slug, f"ZERO candidates — {reason}")
     return {
         "slug": slug, "name": region["name"], "state": region.get("state"),
@@ -996,12 +1035,14 @@ def run_region(region, defaults):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = OUT_DIR / f"{slug}.geojson"
     assert out_path.name not in PROTECTED
-    out_path.write_text(json.dumps(_json_safe(doc), indent=1, sort_keys=True, allow_nan=False) + "\n")
+    doc = _json_safe(doc)
+    keep_river_names(slug, out_path, doc)
+    write_region_file(out_path, doc)
     dt = time.time() - t0
     log(slug, f"WROTE {out_path} ({len(feats)} sites, {len(varying)}/27 varying) in {dt/60:.1f} min")
 
     top = feats[0]["properties"] if feats else {}
-    return {
+    entry = {
         "slug": slug, "name": region["name"], "state": region["state"],
         "bbox": region["bbox"], "center": region["center"],
         "tier": region.get("tier", "metro"),
@@ -1014,15 +1055,20 @@ def run_region(region, defaults):
                      "composite": top.get("composite_score"),
                      "lat": top.get("lat"), "lon": top.get("lon")} if feats else None,
     }
+    if region.get("_source_failures"):
+        entry["source_failures"] = region["_source_failures"]
+    return entry
 
 
 def load_index():
-    if INDEX.exists():
-        try:
-            return json.loads(INDEX.read_text())
-        except Exception:
-            pass
-    return {"generated": None, "regions": []}
+    if not INDEX.exists():
+        return {"generated": None, "regions": []}
+    try:
+        return json.loads(INDEX.read_text())
+    except ValueError as exc:
+        # Treating this as empty would drop every served region on the next save.
+        raise RuntimeError(f"{INDEX} is unreadable; restore it before running "
+                           f"regions ({exc})") from exc
 
 
 def save_index(idx):
@@ -1065,6 +1111,7 @@ def run_worker(args):
     if out_path.exists() and not args.force:
         log(region["slug"], "exists — skipping (resumable)")
         return
+    load_index()                # unreadable index: stop before the work, not after
     try:
         entry = run_region(region, cfg["defaults"])
     except Exception as e:
@@ -1110,20 +1157,28 @@ def supervise(args):
     timeout = args.timeout
     pace_lo, pace_hi = args.pace, args.pace + args.jitter
 
-    # A failed forced rebuild leaves the PREVIOUS geojson on disk (serving
-    # continuity) with status=failed in the index. Resume must treat such a
-    # region as NOT done, or it stays stuck on the stale file forever.
-    _failed = {r["slug"] for r in load_index().get("regions", [])
-               if not str(r.get("status", "")).startswith("ok")}
+    # Done means a file AND an ok index entry. A failed forced rebuild leaves the
+    # PREVIOUS geojson on disk (serving continuity) with status=failed, and a
+    # batch killed between the two writes leaves a file with no entry; neither
+    # may count as done, or it stays stuck on the stale file forever. Read fresh
+    # each time: a second supervisor may have finished the region meanwhile.
+    def done_slugs():
+        return {r["slug"] for r in load_index().get("regions", [])
+                if str(r.get("status", "")).startswith("ok")
+                and not (getattr(args, "retry_degraded", False)
+                         and r.get("source_failures"))
+                and (OUT_DIR / f"{r['slug']}.geojson").exists()}
 
     def already_done(slug):
-        if getattr(args, "force", False):
-            return False
-        return (OUT_DIR / f"{slug}.geojson").exists() and slug not in _failed
+        return not getattr(args, "force", False) and slug in done_slugs()
 
     def run_one(slug):
+        if already_done(slug):
+            log(slug, "finished by another run — skipping")
+            return True
         cmd = [sys.executable, os.path.abspath(__file__), "--only", slug]
-        if getattr(args, "force", False):
+        # Only regions that are not done get here, so an existing file is stale.
+        if getattr(args, "force", False) or (OUT_DIR / f"{slug}.geojson").exists():
             cmd.append("--force")
         try:
             r = subprocess.run(cmd, timeout=timeout)
@@ -1161,8 +1216,6 @@ def supervise(args):
     if failed and not args.no_retry:
         print(f"[supervisor] retry pass over {len(failed)} failed/absent: {failed[:10]}...", flush=True)
         for slug in failed:
-            if already_done(slug):
-                continue
             run_one(slug)
             time.sleep(random.uniform(pace_lo, pace_hi))
 
@@ -1171,6 +1224,10 @@ def supervise(args):
     zero = sum(1 for r in idx["regions"] if r.get("site_count") == 0 and str(r["status"]).startswith("ok"))
     fail = [r["slug"] for r in idx["regions"] if not str(r["status"]).startswith("ok")]
     print(f"\n[supervisor] done: {ok} ok ({zero} zero-candidate) · {len(fail)} failed: {fail}", flush=True)
+    unnamed = regions_missing_names(OUT_DIR)
+    if unnamed:
+        print(f"[supervisor] {len(unnamed)} region files need river names; next: "
+              "python3 scripts/add_river_names.py --missing", flush=True)
 
 
 def main():
@@ -1185,6 +1242,8 @@ def main():
     ap.add_argument("--pace", type=float, default=4.0, help="min inter-region sleep seconds")
     ap.add_argument("--jitter", type=float, default=6.0, help="added random pacing seconds")
     ap.add_argument("--no-retry", action="store_true")
+    ap.add_argument("--retry-degraded", action="store_true",
+                    help="supervisor: also re-run regions whose last run lost a source")
     ap.add_argument("--start-after", default=None,
                     help="supervisor: resume scoped config strictly after this slug")
     ap.add_argument("--repair-provenance", action="store_true",

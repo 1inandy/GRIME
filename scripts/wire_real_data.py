@@ -222,23 +222,31 @@ def _durham_streams_for_bank_slope():
     themselves remain frozen either way.
     """
     cached = Path("cache/regions_work/durham/streams.geojson")
+    rebuilt = Path("cache/wire/bank_slope_durham/streams.pkl")
     if cached.exists():
         streams = gpd.read_file(cached)
         # This legacy cache is GeoJSON with UTM coordinates but no reliable CRS.
         return streams.set_crs(UTM_CRS, allow_override=True)
+    if rs.OFFLINE:
+        # The DEM services have no cache-only mode, so never start a rebuild.
+        if rebuilt.exists():
+            return pd.read_pickle(rebuilt)
+        sys.exit("--no-fetch needs the cached Durham stream vectors: run once "
+                 "without --no-fetch first")
     from core.pipeline import fetch_dem, process_hydrology, run_pipeline
     print("  cached Durham stream vectors absent; rebuilding 10 m stream tangents...")
     hydrology = process_hydrology(fetch_dem(BBOX), BBOX)
     streams, _candidates, _ = run_pipeline(
         bbox=BBOX, hydrology=hydrology, return_hydrology=True,
         threshold=20000, spacing_m=1500,
-        output_dir="cache/wire/bank_slope_durham", utm_crs=UTM_CRS)
+        output_dir=str(rebuilt.parent), utm_crs=UTM_CRS)
+    streams.to_pickle(rebuilt)
     return streams
 
 
-def fetch_and_wire(gdf, do_fetch=True):
+def fetch_and_wire(gdf):
     """Return (enriched_gdf_utm, provenance_dict). Reuses the disk cache so
-    --no-fetch works fully offline after one online run."""
+    --no-fetch (rs.OFFLINE) works fully offline after one online run."""
     utm = gdf.to_crs(UTM_CRS)
     n = len(gdf)
     prov = {}  # param -> {'source': str, 'n_real': int, 'kind': 'real'|'fallback'}
@@ -247,7 +255,7 @@ def fetch_and_wire(gdf, do_fetch=True):
     print(f"Snapping {n} sites to NHDPlus COMIDs (NLDI, cached)...")
     comids = []
     for lat, lon in zip(gdf["lat"], gdf["lon"]):
-        comids.append(rs.comid_for_point(lat, lon) if do_fetch else rs.comid_for_point(lat, lon))
+        comids.append(rs.comid_for_point(lat, lon))
     n_comid = sum(c is not None for c in comids)
     print(f"  {n_comid}/{n} snapped")
     erom = rs.erom_for_comids([c for c in comids if c])
@@ -484,7 +492,11 @@ def main():
     gdf, v1_note = load_v1()
     print(f"Loaded {len(gdf)} v1 candidates from {IN}")
 
-    enriched, prov = fetch_and_wire(gdf, do_fetch=not args.no_fetch)
+    rs.OFFLINE = args.no_fetch
+    enriched, prov = fetch_and_wire(gdf)
+    if rs.offline_misses:
+        sys.exit(f"REFUSING to write {OUT}: {rs.offline_misses} lookups are not in "
+                 "the disk cache. Run once without --no-fetch to fill it.")
 
     # Re-score with the SHIPPED, UNCHANGED scoring (hard gates + MinMax + composite).
     print("Re-scoring with core.scoring.compute_composite_score (unchanged)...")

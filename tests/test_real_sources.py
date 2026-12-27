@@ -500,3 +500,68 @@ def test_flowlines_in_bbox_empty_area_is_a_real_empty(monkeypatch):
     monkeypatch.setattr(rs, "cached_get_json",
                         lambda url, params=None, **k: _flowline_page([], 0))
     assert rs.nhd_flowlines_in_bbox((-79, 35, -78, 36)) == []
+
+
+# ── HTTP helpers: visible failures, cache-only mode ──────────────────
+
+@pytest.mark.parametrize("call,method", [
+    (lambda: rs.cached_get_json("https://example.test/x"), "get"),
+    (lambda: rs.cached_post_form_json("https://example.test/x", {}), "post"),
+])
+def test_non_200_prints_a_warning(monkeypatch, tmp_path, capsys, call, method):
+    import types
+    monkeypatch.setattr(rs, "_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(rs.requests, method,
+                        lambda *a, **k: types.SimpleNamespace(status_code=410))
+    assert call() is None
+    out = capsys.readouterr().out
+    assert "[warn]" in out and "HTTP 410" in out and "https://example.test/x" in out
+
+
+def test_warnings_never_print_an_api_key(monkeypatch, tmp_path, capsys):
+    def fail(url, params=None, **kwargs):
+        raise OSError(f"Max retries exceeded with url: /data?get=x&key={params['key']}")
+    monkeypatch.setattr(rs, "_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(rs.requests, "get", fail)
+    monkeypatch.setattr(rs.time, "sleep", lambda s: None)
+    assert rs.cached_get_json("https://example.test/x", {"key": "s3cret"}) is None
+    out = capsys.readouterr().out
+    assert "gave up" in out and "s3cret" not in out
+
+
+def test_offline_mode_reads_the_cache_and_never_the_network(monkeypatch, tmp_path):
+    def network(*a, **k):
+        raise AssertionError("network used in offline mode")
+    monkeypatch.setattr(rs, "_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(rs, "_ECHO_CACHE_DIR", tmp_path / "echo")
+    monkeypatch.setattr(rs.requests, "get", network)
+    monkeypatch.setattr(rs.requests, "post", network)
+    monkeypatch.setattr(rs, "OFFLINE", True)
+    monkeypatch.setattr(rs, "offline_misses", 0)
+    url = "https://example.test/x"
+    rs._cache_path("get", url + "?{}").write_text('{"hit": 1}')
+    assert rs.cached_get_json(url) == {"hit": 1} and rs.offline_misses == 0
+    assert rs.cached_get_json(url, {"a": 1}) is None
+    assert rs.cached_post_form_json(url, {}) is None
+    assert rs.cached_download(url) is None
+    assert rs.echo_bulk_download(url, "x.zip") is None
+    assert rs.cached_get_text(url) is None
+    assert rs.offline_misses == 5
+
+
+def test_no_fetch_refuses_to_write_from_an_incomplete_cache(monkeypatch, tmp_path):
+    import scripts.wire_real_data as wire
+    monkeypatch.setattr(rs, "OFFLINE", False)
+    monkeypatch.setattr(rs, "offline_misses", 0)
+    monkeypatch.setattr(wire, "OUT", tmp_path / "v2.geojson")
+    monkeypatch.setattr(wire, "load_v1", lambda: ([], ""))
+
+    def wired(gdf):
+        assert rs.OFFLINE
+        rs.offline_misses += 2
+        return None, None
+    monkeypatch.setattr(wire, "fetch_and_wire", wired)
+    monkeypatch.setattr(sys, "argv", ["wire_real_data.py", "--no-fetch"])
+    with pytest.raises(SystemExit, match="2 lookups"):
+        wire.main()
+    assert not (tmp_path / "v2.geojson").exists()
