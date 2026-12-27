@@ -121,15 +121,17 @@ def _tiger_blockgroups_bbox(bbox):
             "resultOffset": offset, "resultRecordCount": 1000,
         }
         j = cached_get_json(_TIGER_URL, params, kind="tigerbg", timeout=90)
-        if not j or not j.get("features"):
+        if not isinstance(j, dict) or "features" not in j:
+            return None         # a failed page is unknown, not the end of the data
+        if not j["features"]:
             break
         gdf = gpd.GeoDataFrame.from_features(j["features"], crs=WGS84)
         frames.append(gdf)
         if len(j["features"]) < 1000:
             break
         offset += 1000
-        if offset > 20000:  # safety
-            break
+        if offset > 20000:  # safety: never score a truncated inventory
+            return None
     if not frames:
         return None
     out = pd.concat(frames, ignore_index=True)
@@ -169,8 +171,12 @@ def census_blockgroups_for_bbox(bbox, utm_crs):
     rows = []
     for st, cty in pairs:
         df = _acs_county_rows(st, cty)
-        if df is not None:
-            rows.append(df)
+        if df is None:
+            # Unmatched block groups would read as population 0, so a missing
+            # county makes the whole layer unknown rather than partly wrong.
+            print(f"  [warn] Census ACS returned nothing for county {st}{cty}")
+            return None
+        rows.append(df)
     if not rows:
         return None
     acs = pd.concat(rows, ignore_index=True)

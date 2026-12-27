@@ -8,6 +8,8 @@ import json
 import os
 import sys
 
+import geopandas as gpd
+import pandas as pd
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -169,9 +171,12 @@ def test_litter_sources_configured_only_where_public(config):
 def test_cross_state_national_inventory_config(config):
     by_slug = {region["slug"]: region for region in config["regions"]}
     assert by_slug["new-york-city"]["source_states"] == ["NY", "NJ"]
-    assert all(
-        region.get("source_states", [region["state"]]) == [region["state"]]
-        for region in config["regions"] if region["slug"] != "new-york-city")
+    # Home state always leads, and a listed neighbour is a real addition.
+    for region in config["regions"]:
+        states = region.get("source_states", [region["state"]])
+        assert states[0] == region["state"]
+        assert len(set(states)) == len(states)
+    assert by_slug["charlotte"].get("source_states") is None
 
 
 def test_charlotte_litter_exact_filter_and_coordinates(monkeypatch):
@@ -961,3 +966,41 @@ def test_stream_mask_union_and_gate(monkeypatch):
     # outage → None → caller refuses to run unmasked
     monkeypatch.setattr(arn, "named_flowlines_nhd", lambda bbox: None)
     assert rr.stream_mask_union(region) is None
+
+
+def test_failed_tiger_page_is_unknown_not_a_short_inventory(monkeypatch):
+    full = {"features": [{"type": "Feature", "properties": {"GEOID": f"37063{i:07d}"},
+                          "geometry": {"type": "Point", "coordinates": [-78.9, 36.0]}}
+                         for i in range(1000)]}
+    monkeypatch.setattr(rg, "cached_get_json",
+                        lambda url, params=None, **k: full if params["resultOffset"] == 0 else None)
+    assert rg._tiger_blockgroups_bbox((-79, 35, -78, 36)) is None
+
+
+def test_missing_acs_county_is_unknown_not_zero_population(monkeypatch):
+    from shapely.geometry import box
+    bg = gpd.GeoDataFrame({"GEOID": ["370010001001", "370630001001"]},
+                          geometry=[box(-79, 36, -78.9, 36.1), box(-78.9, 36, -78.8, 36.1)],
+                          crs="EPSG:4326")
+    row = {c: "10" for c in ["B01003_001E", "B03002_001E", "B03002_003E"]
+           + [f"C17002_00{i}E" for i in range(1, 8)]}
+    monkeypatch.setattr(rg, "_tiger_blockgroups_bbox", lambda bbox: bg)
+    monkeypatch.setattr(rg, "_acs_county_rows", lambda st, cty:
+                        pd.DataFrame([{**row, "GEOID": "370010001001"}]) if cty == "001" else None)
+    assert rg.census_blockgroups_for_bbox((-79, 36, -78.8, 36.1), "EPSG:32617") is None
+
+
+def test_border_city_lists_every_state_it_covers():
+    from shapely.geometry import box
+    from scripts.build_expansion_config import source_states
+    polys = {"MO": box(-95, 38, -94.6, 40), "KS": box(-96, 38, -95, 40),
+             "IA": box(-96, 39.999, -94, 41), "CA": box(-120, 35, -118, 37)}
+    assert source_states((-95.1, 39, -94.7, 40), "MO", polys) == ["MO", "KS"]  # IA is a sliver
+
+
+def test_configured_border_regions_carry_their_neighbours():
+    cfg = {r["slug"]: r for r in json.loads(
+        open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "scripts", "regions.json")).read())["regions"]}
+    assert cfg["washington-dc"]["source_states"] == ["DC", "MD", "VA"]
+    assert cfg["lexington-ky"]["name"] == "Lexington, KY"

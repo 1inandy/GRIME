@@ -626,7 +626,7 @@ def wire_region_parameters(cands, region):
             slope = safe_call(compute_bank_slope, int(row["pixel_row"]),
                               int(row["pixel_col"]), dem_arr, px, default=None)
             slope_source = "usgs-3dep-10m-gradient-fallback"
-        if slope is not None:
+        if slope is not None and np.isfinite(slope):
             extras["bank_slope_deg"][i] = round(float(slope), 2)
             extras["bank_slope_source"][i] = slope_source
             cols["bank_slope_score"][i] = bank_slope_score(float(slope))

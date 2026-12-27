@@ -21205,7 +21205,11 @@
    },
    "parcels": null,
    "notes": "NC Coastal Plain (SIR 2014-5030 HR4; I24H50Y from NOAA Atlas 14 at region center)",
-   "i24h50y_in": 7.52
+   "i24h50y_in": 7.52,
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "ruffin",
@@ -24418,6 +24422,11 @@
    "notes": "Atlantic Plain (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer; merged nearby places: Alexandria",
    "merged_places": [
     "Alexandria"
+   ],
+   "source_states": [
+    "DC",
+    "MD",
+    "VA"
    ]
   },
   {
@@ -24540,7 +24549,11 @@
     "label": "Cannon Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Pacific Mountain System (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Pacific Mountain System (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "OR",
+    "WA"
+   ]
   },
   {
    "slug": "detroit-mi",
@@ -24931,7 +24944,11 @@
     "label": "Montrose Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "MO",
+    "KS"
+   ]
   },
   {
    "slug": "mesa-az",
@@ -25048,7 +25065,11 @@
     "label": "Park Point beach (Lake Superior) (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "NE",
+    "IA"
+   ]
   },
   {
    "slug": "colorado-springs-co",
@@ -25688,8 +25709,8 @@
    ]
   },
   {
-   "slug": "lexington-fayette-urban-county-ky",
-   "name": "Lexington-Fayette urban county, KY",
+   "slug": "lexington-ky",
+   "name": "Lexington, KY",
    "state": "KY",
    "tier": "city",
    "population": 321122,
@@ -25961,7 +25982,11 @@
     "label": "Edgewater Beach (Lake Erie) (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "OH",
+    "KY"
+   ]
   },
   {
    "slug": "irvine-ca",
@@ -26089,6 +26114,10 @@
     "East Orange",
     "Linden",
     "Kearny"
+   ],
+   "source_states": [
+    "NJ",
+    "NY"
    ]
   },
   {
@@ -26165,7 +26194,11 @@
     "label": "Montrose Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "MO",
+    "IL"
+   ]
   },
   {
    "slug": "lincoln-ne",
@@ -26552,7 +26585,11 @@
     "label": "Edgewater Beach (Lake Erie) (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "OH",
+    "MI"
+   ]
   },
   {
    "slug": "fort-wayne-in",
@@ -26979,6 +27016,11 @@
    "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer; merged nearby places: Annandale",
    "merged_places": [
     "Annandale"
+   ],
+   "source_states": [
+    "VA",
+    "DC",
+    "MD"
    ]
   },
   {
@@ -27766,6 +27808,10 @@
    "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer; merged nearby places: Mount Vernon",
    "merged_places": [
     "Mount Vernon"
+   ],
+   "source_states": [
+    "NY",
+    "NJ"
    ]
   },
   {
@@ -28425,7 +28471,11 @@
     "label": "Montrose Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "KS",
+    "MO"
+   ]
   },
   {
    "slug": "huntington-beach-ca",
@@ -28577,7 +28627,11 @@
     "label": "Cannon Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Pacific Mountain System (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Pacific Mountain System (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "WA",
+    "OR"
+   ]
   },
   {
    "slug": "glendale-ca",
@@ -28661,6 +28715,10 @@
     "Cranston",
     "Pawtucket",
     "East Providence"
+   ],
+   "source_states": [
+    "RI",
+    "MA"
    ]
   },
   {
@@ -29010,7 +29068,11 @@
     "label": "Tybee Island beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "TN",
+    "GA"
+   ]
   },
   {
    "slug": "aurora-il",
@@ -29372,7 +29434,11 @@
     "label": "Montrose Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "TN",
+    "KY"
+   ]
   },
   {
    "slug": "pembroke-pines-fl",
@@ -29916,7 +29982,11 @@
     "label": "Montrose Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "KS",
+    "MO"
+   ]
   },
   {
    "slug": "springfield-ma",
@@ -29957,6 +30027,10 @@
    "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer; merged nearby places: Chicopee",
    "merged_places": [
     "Chicopee"
+   ],
+   "source_states": [
+    "MA",
+    "CT"
    ]
   },
   {
@@ -31381,7 +31455,11 @@
     "label": "Rockaway Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "CT",
+    "NY"
+   ]
   },
   {
    "slug": "kent-wa",
@@ -31660,6 +31738,10 @@
    "merged_places": [
     "Moorhead",
     "West Fargo"
+   ],
+   "source_states": [
+    "ND",
+    "MN"
    ]
   },
   {
@@ -33006,7 +33088,11 @@
     "label": "Montrose Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "IN",
+    "KY"
+   ]
   },
   {
    "slug": "brandon-fl",
@@ -33675,7 +33761,11 @@
     "label": "Cannon Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Pacific Mountain System (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Pacific Mountain System (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "OR",
+    "WA"
+   ]
   },
   {
    "slug": "las-cruces-nm",
@@ -35326,6 +35416,10 @@
    "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer; merged nearby places: Mishawaka",
    "merged_places": [
     "Mishawaka"
+   ],
+   "source_states": [
+    "IN",
+    "MI"
    ]
   },
   {
@@ -35671,7 +35765,11 @@
     "label": "Montrose Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "IA",
+    "IL"
+   ]
   },
   {
    "slug": "fishers-in",
@@ -36058,7 +36156,11 @@
     "label": "Huntington Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Intermontane Plateaus (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Intermontane Plateaus (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "UT",
+    "AZ"
+   ]
   },
   {
    "slug": "kenosha-wi",
@@ -37023,7 +37125,11 @@
     "label": "Revere Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "MA",
+    "RI"
+   ]
   },
   {
    "slug": "compton-ca",
@@ -37524,7 +37630,11 @@
     "label": "Revere Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "NH",
+    "MA"
+   ]
   },
   {
    "slug": "alafaya-fl",
@@ -37799,7 +37909,11 @@
     "label": "Asbury Park beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Atlantic Plain (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Atlantic Plain (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "NJ",
+    "PA"
+   ]
   },
   {
    "slug": "merced-ca",
@@ -37875,7 +37989,11 @@
     "label": "Galveston Island beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "AR",
+    "OK"
+   ]
   },
   {
    "slug": "waukegan-il",
@@ -38079,6 +38197,10 @@
    "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer; merged nearby places: Haverhill",
    "merged_places": [
     "Haverhill"
+   ],
+   "source_states": [
+    "MA",
+    "NH"
    ]
   },
   {
@@ -38313,7 +38435,11 @@
     "label": "Park Point beach (Lake Superior) (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Laurentian Upland (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Laurentian Upland (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "MN",
+    "WI"
+   ]
   },
   {
    "slug": "town-n-country-fl",
@@ -38541,7 +38667,11 @@
     "label": "Rockaway Beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "CT",
+    "NY"
+   ]
   },
   {
    "slug": "whittier-ca",
@@ -38776,7 +38906,12 @@
     "label": "Park Point beach (Lake Superior) (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "IA",
+    "NE",
+    "SD"
+   ]
   },
   {
    "slug": "franklin-tn",
@@ -39276,7 +39411,11 @@
     "label": "Cape May beach (nearest listed reference, straight-line)"
    },
    "parcels": null,
-   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer"
+   "notes": "Appalachian Highlands (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+   "source_states": [
+    "MD",
+    "DC"
+   ]
   },
   {
    "slug": "johns-creek-ga",

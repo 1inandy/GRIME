@@ -159,7 +159,8 @@ def read_gaz(path, keep):
                 continue
             name = r["NAME"]
             for suffix in (" (balance)", " metropolitan government", " metro government",
-                           " unified government", " consolidated government", " CDP",
+                           " unified government", " consolidated government",
+                           " urban county", " CDP",
                            " city and borough", " city", " town", " village", " borough",
                            " municipality"):
                 if name.endswith(suffix):
@@ -246,6 +247,51 @@ def build_nc_cdp(cfg):
     return new
 
 
+STATES_URL = ("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/"
+              "tigerWMS_ACS2022/MapServer/{layer}/query")
+MIN_STATE_SHARE = 0.02      # ignore slivers of a neighbouring state
+
+
+def state_polygons():
+    """State outlines (Census TIGERweb, generalized) keyed by postal code."""
+    import geopandas as gpd
+    from core.real_sources import cached_get_json
+    layers = cached_get_json(STATES_URL.format(layer="").replace("//query", ""),
+                             {"f": "json"}, kind="tigerstate")
+    layer = next(x["id"] for x in layers["layers"]
+                 if x["name"] == "States" and not x.get("subLayerIds"))
+    j = cached_get_json(STATES_URL.format(layer=layer), {
+        "where": "1=1", "outFields": "STUSAB", "returnGeometry": "true",
+        "outSR": "4326", "maxAllowableOffset": "0.002", "f": "geojson"},
+        kind="tigerstate", timeout=120)
+    g = gpd.GeoDataFrame.from_features(j["features"], crs=4326)
+    return {r.STUSAB: r.geometry.buffer(0) for r in g.itertuples()}
+
+
+def source_states(bbox, home, polygons):
+    """Home state first, then every other state covering >= MIN_STATE_SHARE of
+    the bbox. Facility inventories are per state, so a border city needs all of
+    them or the far bank reads as having none."""
+    from shapely.geometry import box
+    b = box(*bbox)
+    share = {s: g.intersection(b).area / b.area
+             for s, g in polygons.items() if g.intersects(b)}
+    return [home] + sorted((s for s, v in share.items()
+                            if s != home and v >= MIN_STATE_SHARE),
+                           key=lambda s: -share[s])
+
+
+def add_source_states(regions):
+    polygons = state_polygons()
+    n = 0
+    for e in regions:
+        states = source_states(e["bbox"], e["state"], polygons)
+        if len(states) > 1 and "source_states" not in e:
+            e["source_states"] = states
+            n += 1
+    return n
+
+
 def build_us(cfg, n_top):
     import geopandas as gpd
     from shapely.geometry import Point
@@ -314,6 +360,7 @@ def main():
     for e in added[:8] + [e for e in added if e["tier"] == "city"][:25]:
         print(f"  {e['slug']:<28} {e['population']:>9,}  {e['width_curve']['code']}  "
               f"{e['estuary_ref']['label'][:40]}")
+    print(f"cross-state regions: {add_source_states(added)}")
     if args.dry:
         print("(dry run — regions.json unchanged)")
         return
