@@ -41,8 +41,12 @@ def request(path, method="GET", **headers):
     sent = []
 
     async def run():
+        body = [{"type": "http.request", "body": b"", "more_body": False}]
+
         async def receive():
-            return {"type": "http.request", "body": b"", "more_body": False}
+            if not body:                    # like a server: silent until the
+                await asyncio.Event().wait()    # client disconnects
+            return body.pop()
 
         async def send(message):
             sent.append(message)
