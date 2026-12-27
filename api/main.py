@@ -6,23 +6,25 @@ Run: uvicorn api.main:app --reload --port 8000
 """
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import MutableHeaders
 import json
 import asyncio
 from pathlib import Path
 from typing import Optional
 import os
+import time
 
 load_dotenv()
 
 app = FastAPI(
     title="GRIME API",
     description="Garbage River Interception and Modeling Engine",
-    version="4.9.0",
+    version="4.11.0",
     docs_url="/api/swagger",
     redoc_url="/api/redoc",
 )
@@ -34,7 +36,49 @@ _allowed = os.getenv("GRIME_ALLOWED_ORIGIN", "").strip()
 _origins = [o.strip() for o in _allowed.split(",") if o.strip()] or ["*"]
 # Region geojsons now carry the full baked waterway network (~1-2 MB raw for a
 # metro); gzip cuts that ~8-10x on the wire (also compresses places.json).
-app.add_middleware(GZipMiddleware, minimum_size=1024)
+# Level 5: about a quarter of level 9's CPU on places.json for ~4% more bytes.
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
+
+
+class EdgeMiddleware:
+    """Upgrade proxied http:// visits to https and set the security headers.
+
+    The upgrade keys on the platform router's X-Forwarded-Proto, which local
+    runs never send. /healthz is exempt so probes always get a direct answer.
+    """
+
+    # The Mapbox token is URL-restricted, so the browser must keep sending an
+    # origin referrer (never no-referrer).
+    HEADERS = {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+    }
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message).update(self.HEADERS)
+            await send(message)
+
+        app = self.app
+        request = Request(scope)
+        if (request.headers.get("x-forwarded-proto") == "http"
+                and scope["path"] != "/healthz"):
+            app = RedirectResponse(str(request.url.replace(scheme="https")), 308)
+        await app(scope, receive, send_with_headers)
+
+
+app.add_middleware(EdgeMiddleware)
+# Added last, so it is outermost: a cross-origin caller of an http:// API URL
+# can only follow the upgrade redirect if that carries the CORS headers too.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_origins,
@@ -47,8 +91,12 @@ app.add_middleware(
 BASE_DIR = Path(__file__).resolve().parent.parent
 MOCK_DIR = BASE_DIR / "mock_data"
 
-# Cache loaded candidates in memory
+# Data changes only on deploy: reuse a copy briefly, then revalidate (ETag/304).
+DATA_CACHE_CONTROL = "public, max-age=300, must-revalidate"
+
+# Cache loaded candidates in memory, with the mtime of the file they came from
 _candidates_cache = None
+_candidates_mtime_ns = None
 
 
 def load_candidates(force_mock=False):
@@ -56,7 +104,7 @@ def load_candidates(force_mock=False):
     live-pipeline output (fix-pass-2 Phase 5 removed the phantom
     ``scored_candidates.geojson`` override slot that nothing ever wrote).
     """
-    global _candidates_cache
+    global _candidates_cache, _candidates_mtime_ns
     if _candidates_cache is not None and not force_mock:
         return _candidates_cache
 
@@ -65,8 +113,10 @@ def load_candidates(force_mock=False):
     ]
     for p in paths:
         if p.exists():
+            mtime_ns = p.stat().st_mtime_ns
             with open(p) as f:
                 _candidates_cache = json.load(f)
+            _candidates_mtime_ns = mtime_ns
             print(f"Loaded candidates from {p}")
             return _candidates_cache
 
@@ -78,9 +128,30 @@ def load_candidates(force_mock=False):
     return {"type": "FeatureCollection", "features": []}
 
 
+def refresh_candidates():
+    """Drop the cached candidates only if the file changed since it was read."""
+    global _candidates_cache
+    path = MOCK_DIR / "candidates.geojson"
+    if not path.exists() or path.stat().st_mtime_ns != _candidates_mtime_ns:
+        _candidates_cache = None
+
+
+_file_server = StaticFiles(directory=str(BASE_DIR))
+
+
+def serve_file(path, request, cache_control, media_type=None):
+    """Stream a file from disk, answering conditional requests with a 304
+    (If-None-Match, then If-Modified-Since). ``path`` must be trusted."""
+    response = _file_server.file_response(path, os.stat(path), request.scope)
+    response.headers["Cache-Control"] = cache_control
+    if media_type and response.status_code != 304:
+        response.headers["Content-Type"] = media_type
+    return response
+
+
 # ── REST Endpoints ───────────────────────────────────────────────────
 
-@app.get("/healthz", include_in_schema=False)
+@app.api_route("/healthz", methods=["GET", "HEAD"], include_in_schema=False)
 async def healthcheck():
     """Lightweight liveness check for the hosting platform."""
     return {"status": "ok"}
@@ -105,10 +176,16 @@ def get_dashboard_config():
     )
 
 
+def _numeric_property(feature, key):
+    """A feature's numeric property value, or None if absent, null or non-numeric."""
+    v = (feature.get("properties") or {}).get(key)
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
 @app.get("/api/candidates")
 async def get_candidates(
     min_score: Optional[float] = Query(None, description="Minimum composite score"),
-    top_n: Optional[int] = Query(None, description="Return top N candidates"),
+    top_n: Optional[int] = Query(None, ge=0, description="Return top N candidates"),
     subscore: Optional[str] = Query(None, description="Sort by this sub-score instead"),
 ):
     """
@@ -119,17 +196,26 @@ async def get_candidates(
     # Sorting must not mutate the shared cache (list copied before sort).
     features = list(data.get("features", []))
 
+    # Checked before filtering, so a high min_score cannot make a real field
+    # look unknown.
+    if subscore and features and all(
+        _numeric_property(f, subscore) is None for f in features
+    ):
+        raise HTTPException(status_code=422, detail="unknown subscore field")
+
     if min_score is not None:
         features = [
             f for f in features
-            if f.get("properties", {}).get("composite_score", 0) >= min_score
+            if (_numeric_property(f, "composite_score") or 0) >= min_score
         ]
 
     sort_key = subscore or "composite_score"
-    features.sort(
-        key=lambda f: f.get("properties", {}).get(sort_key, 0),
-        reverse=True,
-    )
+
+    def sort_value(f):
+        v = _numeric_property(f, sort_key)
+        return float("-inf") if v is None else v  # nulls last
+
+    features.sort(key=sort_value, reverse=True)
 
     if top_n is not None:
         features = features[:top_n]
@@ -372,18 +458,20 @@ import re as _re
 
 REGIONS_DIR = MOCK_DIR / "regions"
 _regions_index_cache = None
-_region_candidates_cache = {}
+_region_candidates_cache = {}  # unused: regions stream from disk (tests patch the name)
 
-_SLUG_RE = _re.compile(r"^[a-z0-9-]{1,64}$")
+_SLUG_RE = _re.compile(r"[a-z0-9-]{1,64}")
 
 
 @app.get("/api/regions")
-async def get_regions():
+async def get_regions(request: Request = None):
     """Index of precomputed real-pipeline regions (slug, name, bbox, site count,
     scored date, params-varying count). Empty list when no regions are built."""
     global _regions_index_cache
+    index_path = REGIONS_DIR / "index.json"
+    if request is not None and index_path.is_file():
+        return serve_file(index_path, request, DATA_CACHE_CONTROL, "application/json")
     if _regions_index_cache is None:
-        index_path = REGIONS_DIR / "index.json"
         if index_path.exists():
             with open(index_path) as f:
                 _regions_index_cache = json.load(f)
@@ -393,23 +481,44 @@ async def get_regions():
 
 
 @app.get("/api/regions/{slug}/candidates")
-async def get_region_candidates(slug: str):
+async def get_region_candidates(slug: str, request: Request = None):
     """Full scored GeoJSON for one region (same schema as candidates_v2:
-    per-parameter provenance block + ranked features)."""
-    if not _SLUG_RE.match(slug):
+    per-parameter provenance block + ranked features).
+
+    Streamed straight from disk: with hundreds of regions, holding every parsed
+    file in memory would grow without bound. Direct (non-HTTP) callers get the
+    parsed document."""
+    path = REGIONS_DIR / f"{slug}.geojson"
+    if not _SLUG_RE.fullmatch(slug) or not path.is_file():
         return JSONResponse(status_code=404, content={"error": "Region not found"})
-    if slug not in _region_candidates_cache:
-        path = REGIONS_DIR / f"{slug}.geojson"
-        if not path.exists():
-            return JSONResponse(status_code=404, content={"error": "Region not found"})
+    if request is None:
         with open(path) as f:
-            _region_candidates_cache[slug] = json.load(f)
-    return _region_candidates_cache[slug]
+            return json.load(f)
+    return serve_file(path, request, DATA_CACHE_CONTROL, "application/json")
 
 
 # ── WebSocket for real-time updates ──────────────────────────────────
 
 connected_clients = set()
+
+# Minimum gap between refreshes on one socket: each re-sends the whole snapshot
+REFRESH_MIN_INTERVAL_S = 1.0
+
+_snapshot_source = None
+_snapshot_text = None
+
+
+def snapshot_message():
+    """The serialized candidates message, re-encoded only when the data changes."""
+    global _snapshot_source, _snapshot_text
+    data = load_candidates()
+    if _snapshot_text is None or _snapshot_source is not data:
+        _snapshot_text = json.dumps(
+            {"type": "candidates", "data": data},
+            separators=(",", ":"), ensure_ascii=False,
+        )
+        _snapshot_source = data
+    return _snapshot_text
 
 
 @app.websocket("/ws")
@@ -417,27 +526,31 @@ async def websocket_endpoint(websocket: WebSocket):
     """Serve the current scored snapshot over a WebSocket.
 
     What this endpoint actually does: sends the static candidates GeoJSON
-    once on connect, answers {"type": "ping"} with a pong, and re-reads the
-    file from disk on {"type": "refresh"}. Nothing in the repo calls
+    once on connect, answers {"type": "ping"} with a pong, and re-sends the
+    snapshot on {"type": "refresh"} (at most once a second per socket),
+    re-reading the file only if it changed on disk. Nothing in the repo calls
     broadcast(), so no unsolicited "live pipeline" updates are ever pushed —
     this is a snapshot + ping/refresh channel, not a real-time feed.
     """
     await websocket.accept()
     connected_clients.add(websocket)
     try:
-        data = load_candidates()
-        await websocket.send_json({
-            "type": "candidates",
-            "data": data,
-        })
+        await websocket.send_text(snapshot_message())
+        last_refresh = None
 
         while True:
-            msg = await websocket.receive_text()
+            message = await websocket.receive()
+            if message["type"] == "websocket.disconnect":
+                break
+            msg = message.get("text")
             # A malformed frame must not leak the socket out of connected_clients
             # (the old code let JSONDecodeError propagate past the discard).
+            # Binary frames, oversized integers and extreme nesting count too.
             try:
+                if msg is None:
+                    raise ValueError("binary frame")
                 cmd = json.loads(msg)
-            except json.JSONDecodeError:
+            except (ValueError, RecursionError):
                 await websocket.send_json({"type": "error", "error": "invalid JSON"})
                 continue
             if not isinstance(cmd, dict):
@@ -448,13 +561,15 @@ async def websocket_endpoint(websocket: WebSocket):
                 await websocket.send_json({"type": "pong"})
 
             elif cmd.get("type") == "refresh":
-                global _candidates_cache
-                _candidates_cache = None
-                data = load_candidates()
-                await websocket.send_json({
-                    "type": "candidates",
-                    "data": data,
-                })
+                now = time.monotonic()
+                if last_refresh is not None and now - last_refresh < REFRESH_MIN_INTERVAL_S:
+                    await websocket.send_json({
+                        "type": "error", "error": "refresh is limited to one per second",
+                    })
+                    continue
+                last_refresh = now
+                refresh_candidates()
+                await websocket.send_text(snapshot_message())
 
     except WebSocketDisconnect:
         pass
@@ -476,62 +591,63 @@ async def broadcast(message):
 
 # ── Serve dashboard & static files ───────────────────────────────────
 
+class DataFiles(StaticFiles):
+    """Static data files with an explicit browser cache lifetime."""
+
+    def file_response(self, full_path, *args, **kwargs):
+        response = super().file_response(full_path, *args, **kwargs)
+        # places.json is 6 MB and near-static, so it is kept longer.
+        response.headers["Cache-Control"] = (
+            "public, max-age=3600" if os.path.basename(full_path) == "places.json"
+            else DATA_CACHE_CONTROL
+        )
+        return response
+
+
 mock_dir = MOCK_DIR
 if mock_dir.exists():
-    app.mount("/mock_data", StaticFiles(directory=str(mock_dir)), name="mock_data")
+    app.mount("/mock_data", DataFiles(directory=str(mock_dir)), name="mock_data")
 
 dashboard_dir = BASE_DIR / "dashboard"
 
 
-@app.get("/")
-async def serve_landing():
+def serve_page(path, request, missing):
+    """Serve an HTML page, or a JSON 404 carrying ``missing``."""
+    if path.exists():
+        # no-cache: browsers heuristically cached the HTML and kept serving a
+        # stale app shell (old version badge / old JS) after deploys.
+        return serve_file(path, request, "no-cache")
+    return JSONResponse(status_code=404, content={"error": missing})
+
+
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_landing(request: Request):
     """Landing page — serves the dashboard."""
-    landing = dashboard_dir / "index.html"
-    if landing.exists():
-        # no-cache: browsers heuristically cached the HTML and kept serving a
-        # stale app shell (old version badge / old JS) after deploys.
-        return FileResponse(landing, headers={"Cache-Control": "no-cache"})
-    return JSONResponse(status_code=404, content={"error": "Landing page not found"})
+    return serve_page(dashboard_dir / "index.html", request, "Landing page not found")
 
 
-@app.get("/dashboard")
-async def serve_dashboard():
+@app.api_route("/dashboard", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_dashboard(request: Request):
     """Dashboard page."""
-    landing = dashboard_dir / "index.html"
-    if landing.exists():
-        # no-cache: browsers heuristically cached the HTML and kept serving a
-        # stale app shell (old version badge / old JS) after deploys.
-        return FileResponse(landing, headers={"Cache-Control": "no-cache"})
-    return JSONResponse(status_code=404, content={"error": "Dashboard not found"})
+    return serve_page(dashboard_dir / "index.html", request, "Dashboard not found")
 
 
-@app.get("/map")
-async def serve_map():
+@app.api_route("/map", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_map(request: Request):
     """Alias that serves the dashboard HTML (documented in README §11)."""
-    landing = dashboard_dir / "index.html"
-    if landing.exists():
-        # no-cache: browsers heuristically cached the HTML and kept serving a
-        # stale app shell (old version badge / old JS) after deploys.
-        return FileResponse(landing, headers={"Cache-Control": "no-cache"})
-    return JSONResponse(status_code=404, content={"error": "Dashboard not found"})
+    return serve_page(dashboard_dir / "index.html", request, "Dashboard not found")
 
 
-@app.get("/explore")
-async def serve_explore():
+@app.api_route("/explore", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_explore(request: Request):
     """App / map explorer."""
-    explore = dashboard_dir / "explore" / "index.html"
-    if explore.exists():
-        return FileResponse(explore, headers={"Cache-Control": "no-cache"})
-    return JSONResponse(status_code=404, content={"error": "Explorer not found"})
+    return serve_page(dashboard_dir / "explore" / "index.html", request, "Explorer not found")
 
 
-@app.get("/docs")
-async def serve_docs():
+@app.api_route("/docs", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_docs(request: Request):
     """GRIME technical documentation."""
-    docs_file = dashboard_dir / "docs" / "index.html"
-    if docs_file.exists():
-        return FileResponse(docs_file, headers={"Cache-Control": "no-cache"})
-    return JSONResponse(status_code=404, content={"error": "Docs not found"})
+    return serve_page(dashboard_dir / "docs" / "index.html", request, "Docs not found")
 
 
 # Static assets for dashboard (images, etc.)

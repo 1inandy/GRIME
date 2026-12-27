@@ -31,3 +31,17 @@ jobs:
 
       - name: Dirichlet validation guard
         run: python scripts/validate_paper.py --dirichlet
+
+      - name: Web app smoke test
+        # Boots the app on the production requirements, as the Procfile does.
+        run: |
+          pip install -r requirements.txt
+          uvicorn api.main:app --port 8000 &
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:8000/healthz && break
+            sleep 1
+          done
+          for path in / /explore /docs '/api/candidates?top_n=1' /api/regions; do
+            echo "GET $path"
+            curl -sf -o /dev/null "http://localhost:8000$path"
+          done
