@@ -123,6 +123,27 @@ def test_tri_distinguishes_failure_from_real_empty(monkeypatch):
     ("Duke University", 1.0),
     ("SMITH, JOHN & JANE", 0.5),
     ("ACME PROPERTIES LLC", 0.5),
+    # whole words only: a surname or first name is not a public body
+    ("STILL SUSAN M", 0.5),
+    ("PARKER WILLIAM B  GRACE T", 0.5),
+    ("ALEXANDER S PARKS & LINDA", 0.5),
+    ("PHAZE TRANSITION LLC", 0.5),
+    # companies and associations with a public word in the name
+    ("REYNOLDS PARK LLC", 0.5),
+    ("COUNTRY BLUE WATER L.L.C.", 0.5),
+    ("HOMESTEAD PARK HOMEOWNERS ASSOC INC", 0.5),
+    ("AFTON RIDGE BUSINESS PARK", 0.5),
+    ("BRANNAN NORTH CAROLINA TRUST", 0.5),
+    ("NORTH CAROLINA RAILROAD CO", 0.5),
+    # longer forms of the same public construct
+    ("DURHAM PARKS & RECREATION", 1.0),
+    ("ASHEVILLE WATERSHED", 1.0),
+    ("CARRBORO TOWN OF INC ", 1.0),
+    ("NC GLOBAL TRANSPARK", 1.0),
+    ("CABARRUS CO BOARD OF EDUCATION", 1.0),
+    ("DURHAM PUBLIC SCHOOLS", 1.0),
+    ("FUND OF APPALACHIAN STATE UNIVERSIT", 1.0),
+    ("UNITED STATES OF AMERICA,", 1.0),
     (None, 0.5),
     ("", 0.5),
 ])

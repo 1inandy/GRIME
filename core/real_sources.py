@@ -816,6 +816,31 @@ _PUBLIC_OWNER_HINTS = (
     # Recorded in model.json land_ownership.public_owner_hints and guarded.
     "TOWN OF", "VILLAGE OF",
 )
+# A company, association or congregation is private land even when its name
+# carries a public word ("REYNOLDS PARK LLC", "HOMESTEAD PARK HOMEOWNERS ASSOC").
+_PRIVATE_OWNER_MARKERS = (
+    "LLC", "L L C", "INC", "INCORPORATED", "LP", "LLP", "LTD", "LIMITED",
+    "CORP", "CORPORATION", "COMPANY", "PARTNERS", "PARTNERSHIP", "PROPERTIES",
+    "HOMEOWNERS", "HOMEOWNER", "HOA", "ASSOC", "ASSOCIATION", "ASSOCIATES",
+    "CONDOMINIUM", "APARTMENTS", "CHURCH", "CREDIT UNION", "SAVINGS",
+    "TRUST", "BUSINESS PARK",
+)
+# Hints match whole words, so SUSAN is not USA and PARKER is not PARK. These
+# longer forms of a hint are the same public construct.
+_HINT_VARIANTS = {"SCHOOL": "SCHOOLS?", "GREENWAY": "GREENWAYS?",
+                  "WATER": "WATER(?:SHED)?", "UNIVERSITY": "UNIVERSIT[A-Z]*",
+                  "PARK": "PARK|TRANSPARK|PARKS(?= (?:(?:AND|&) REC|DEP))"}
+
+
+def _whole_words(terms):
+    return re.compile(r"\b(?:" + "|".join(
+        _HINT_VARIANTS.get(t, re.escape(t)) for t in terms) + r")\b")
+
+
+_PUBLIC_OWNER_RE = _whole_words(_PUBLIC_OWNER_HINTS)
+_PRIVATE_OWNER_RE = _whole_words(_PRIVATE_OWNER_MARKERS)
+# Parcel rolls index some towns as "CARRBORO TOWN OF INC".
+_MUNICIPAL_INC_RE = re.compile(r"(?<= (?:TOWN|CITY) OF) INC$")
 
 
 def parcel_owner_at(lat, lon):
@@ -868,8 +893,12 @@ def land_ownership_from_owner(owner):
     changing the candidate set. Public vs unknown still makes the parameter vary."""
     if not owner:
         return 0.5
-    up = owner.upper()
-    return 1.0 if any(h in up for h in _PUBLIC_OWNER_HINTS) else 0.5
+    # Punctuation splits words ("L.L.C.", "PARK,INC"); keep & for PARKS & REC.
+    up = " ".join(re.sub(r"[^A-Z0-9&]+", " ", owner.upper()).split())
+    up = _MUNICIPAL_INC_RE.sub("", up)
+    private = _PRIVATE_OWNER_RE.search(up) or up.endswith(" CO")
+    public = _PUBLIC_OWNER_RE.search(up) and not private
+    return 1.0 if public else 0.5
 
 
 # ── 10. NC OneMap public water supply sources — downstream intakes ───

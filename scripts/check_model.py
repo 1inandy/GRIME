@@ -317,10 +317,15 @@ def main():
 
     # 12) land-ownership classifier — model table == code table, plus mapping
     lo = m["land_ownership"]
-    from core.real_sources import _PUBLIC_OWNER_HINTS, land_ownership_from_owner
+    from core.real_sources import (_PRIVATE_OWNER_MARKERS, _PUBLIC_OWNER_HINTS,
+                                   land_ownership_from_owner)
     if tuple(lo["public_owner_hints"]) != _PUBLIC_OWNER_HINTS:
         errors.append("land_ownership public_owner_hints: model != core.real_sources")
+    if tuple(lo["private_owner_markers"]) != _PRIVATE_OWNER_MARKERS:
+        errors.append("land_ownership private_owner_markers: model != core.real_sources")
     checks = [("TOWN OF BOONE", lo["public_value"]),
+              ("SMITH SUSAN PARKER", lo["unknown_value"]),
+              ("REYNOLDS PARK LLC", lo["unknown_value"]),
               ("SMITH FAMILY TRUST", lo["unknown_value"]),
               (None, lo["unknown_value"])]
     for owner, exp in checks:

@@ -251,7 +251,7 @@
     }
   },
   "land_ownership": {
-    "_comment": "Parcel owner-name -> land_ownership mapping (core/real_sources.py). Public 1.0, unknown 0.5; never 0.0 from ownership alone (0.0 would trip the hard gate). TOWN OF / VILLAGE OF are the fix-pass-2 statewide extension of the Durham-era hint list (same municipal-ownership construct).",
+    "_comment": "Parcel owner-name -> land_ownership mapping (core/real_sources.py). Public 1.0, unknown 0.5; never 0.0 from ownership alone (0.0 would trip the hard gate). TOWN OF / VILLAGE OF are the fix-pass-2 statewide extension of the Durham-era hint list (same municipal-ownership construct). Hints match whole words (SUSAN is not USA), and a name carrying a private_owner_marker stays unknown.",
     "public_value": 1.0,
     "unknown_value": 0.5,
     "public_owner_hints": [
@@ -281,6 +281,35 @@
       "MUNICIPAL",
       "TOWN OF",
       "VILLAGE OF"
+    ],
+    "private_owner_markers": [
+      "LLC",
+      "L L C",
+      "INC",
+      "INCORPORATED",
+      "LP",
+      "LLP",
+      "LTD",
+      "LIMITED",
+      "CORP",
+      "CORPORATION",
+      "COMPANY",
+      "PARTNERS",
+      "PARTNERSHIP",
+      "PROPERTIES",
+      "HOMEOWNERS",
+      "HOMEOWNER",
+      "HOA",
+      "ASSOC",
+      "ASSOCIATION",
+      "ASSOCIATES",
+      "CONDOMINIUM",
+      "APARTMENTS",
+      "CHURCH",
+      "CREDIT UNION",
+      "SAVINGS",
+      "TRUST",
+      "BUSINESS PARK"
     ]
   }
 }
