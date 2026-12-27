@@ -67,12 +67,11 @@ from shapely.geometry import LineString, MultiLineString, Point, mapping
 from shapely.geometry import shape as shape_of
 from shapely.ops import linemerge, nearest_points, unary_union
 
-from core.real_sources import cached_get_json
+from core.real_sources import cached_get_json, nhd_flowlines_in_bbox
 
 REGIONS = Path(_ROOT) / "mock_data/regions"
 OVERPASS = ["https://overpass-api.de/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter"]
-NHD_WFS = "https://api.water.usgs.gov/geoserver/wmadata/ows"
 
 # Bare type-words: kept when they're the only real label available, but a
 # *specific* name (anything not exactly one of these) is preferred nearby.
@@ -174,33 +173,17 @@ def all_waterways(bbox):
 def named_flowlines_nhd(bbox):
     """ALL NHDPlus flowlines (named and unnamed) within bbox (w,s,e,n). Cached +
     paginated. Returns [(gnis_name_or_empty, geojson_geometry), ...], or None on
-    total fetch failure."""
-    w, s, e, n = bbox
-    out, start, PAGE, MAX_PAGES = [], 0, 1000, 8
-    for _ in range(MAX_PAGES):
-        params = {
-            "service": "WFS", "version": "2.0.0", "request": "GetFeature",
-            "typeName": "wmadata:nhdflowline_network",
-            "outputFormat": "application/json", "srsName": "EPSG:4326",
-            "count": PAGE, "startIndex": start,
-            "bbox": f"{w},{s},{e},{n},EPSG:4326",
-        }
-        j = cached_get_json(NHD_WFS, params, kind="nhdname", timeout=120)
-        if j is None:
-            return None   # partial pagination = failure; never a truncated pool
-        feats = j.get("features", []) or []
-        for f in feats:
-            nm = ((f.get("properties", {}) or {}).get("gnis_name") or "").strip()
-            g = f.get("geometry")
-            if g:
-                out.append((nm, g))
-        if len(feats) < PAGE:
-            return out          # short page = complete result set
-        start += PAGE
-    # MAX_PAGES full pages without a short one → the result set may extend
-    # beyond the cap. A truncated pool must never feed the naming or the
-    # stream mask — fail loudly instead.
-    return None
+    any fetch failure or incomplete result (never a truncated pool)."""
+    feats = nhd_flowlines_in_bbox(bbox)
+    if feats is None:
+        return None
+    out = []
+    for f in feats:
+        nm = ((f.get("properties") or {}).get("gnis_name") or "").strip()
+        g = f.get("geometry")
+        if g:
+            out.append((nm, g))
+    return out
 
 
 def _match(pt, gdf, sindex):

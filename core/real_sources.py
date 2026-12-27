@@ -11,7 +11,7 @@ Verified sources (endpoint-checked 2026-07-06):
                   elevations -> bank_slope_score input. This is the documented
                   real-source fallback because USGS 1 m 3DEP is not statewide.
   - NLDI          snap (lat,lon) -> NHDPlus COMID
-  - USGS WaterData GeoServer WFS (wmadata:nhdflowline_network) — per-COMID EROM
+  - USGS Hydrologic Geospatial Fabric API (NHDPlusV2 nhdflowline_network) — per-COMID EROM
                   mean/monthly flow, drainage area -> usgs_mean_q_cfs, seasonal_cv
   - EPA StreamCat REST (api.epa.gov) — per-catchment % impervious -> impervious_pct
                   (-> runoff_coeff_C derives automatically)
@@ -276,23 +276,29 @@ def comid_for_point(lat, lon):
 
 # ── 2. EROM per-COMID (mean + monthly flow, drainage area, width inputs) ──
 
+# USGS National Hydrologic Geospatial Fabric OGC API. It serves the same
+# NHDPlusV2 `nhdflowline_network` layer (same COMIDs, same EROM fields) as the
+# former wmadata GeoServer WFS, which USGS retired (HTTP 410 names this service
+# as the replacement).
+NHD_FLOWLINES = ("https://api.water.usgs.gov/fabric/pygeoapi/collections/"
+                 "nhdflowline_network/items")
+NHD_PAGE = 1000          # service maximum per request
+NHD_MAX_PAGES = 20
+
+
 def erom_for_comids(comids):
-    """Batch-fetch EROM attributes for a set of COMIDs from the USGS WaterData
-    GeoServer WFS. Returns {comid: {...}}."""
+    """Batch-fetch EROM attributes for a set of COMIDs from the USGS Fabric
+    NHDPlusV2 flowline collection. Returns {comid: {...}}."""
     out = {}
     comids = sorted({int(c) for c in comids if c is not None})
     CHUNK = 40
     for i in range(0, len(comids), CHUNK):
         chunk = comids[i:i + CHUNK]
-        cql = "comid IN (" + ",".join(str(c) for c in chunk) + ")"
-        url = "https://api.water.usgs.gov/geoserver/wmadata/ows"
         params = {
-            "service": "WFS", "version": "2.0.0", "request": "GetFeature",
-            "typeName": "wmadata:nhdflowline_network",
-            "outputFormat": "application/json", "srsName": "EPSG:4326",
-            "cql_filter": cql,
+            "f": "json", "limit": NHD_PAGE, "skipGeometry": "true",
+            "filter": "comid IN (" + ",".join(str(c) for c in chunk) + ")",
         }
-        j = cached_get_json(url, params, kind="erom", timeout=90)
+        j = cached_get_json(NHD_FLOWLINES, params, kind="erom", timeout=90)
         if not j:
             continue
         for feat in j.get("features", []):
@@ -302,6 +308,34 @@ def erom_for_comids(comids):
             except Exception:
                 continue
     return out
+
+
+def nhd_flowlines_in_bbox(bbox):
+    """Every NHDPlusV2 flowline feature intersecting bbox (w,s,e,n, WGS84).
+
+    Returns the complete list (possibly empty), or None on any failure. The
+    result is checked against the service's own match count, so a truncated
+    pool can never reach the river naming or the stream mask."""
+    w, s, e, n = bbox
+    found = {}
+    for page in range(NHD_MAX_PAGES):
+        params = {"f": "json", "limit": NHD_PAGE, "offset": page * NHD_PAGE,
+                  "bbox": f"{w},{s},{e},{n}"}
+        j = cached_get_json(NHD_FLOWLINES, params, kind="nhdname", timeout=120)
+        if not isinstance(j, dict) or "features" not in j:
+            return None
+        feats = j["features"] or []
+        for f in feats:
+            found[f["properties"]["comid"]] = f
+        matched = j.get("numberMatched")
+        if matched is None:
+            if len(feats) < NHD_PAGE:
+                return list(found.values())
+        elif len(found) >= matched:
+            return list(found.values())
+        elif len(feats) < NHD_PAGE:
+            return None          # ran out of pages before the full count
+    return None
 
 
 def erom_mean_q_cfs(props):

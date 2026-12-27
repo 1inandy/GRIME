@@ -446,3 +446,57 @@ def test_nc_parcel_owner_parse(monkeypatch):
     assert rs.nc_parcel_owner_at(36.2017, -81.6526) == "BOONE TOWN OF"
     monkeypatch.setattr(rs, "cached_get_json", lambda *a, **k: None)
     assert rs.nc_parcel_owner_at(36.2017, -81.6526) is None
+
+
+# ── NHDPlus flowlines: USGS Fabric OGC API (GeoServer WFS retired, HTTP 410) ──
+
+def _flowline_page(comids, matched):
+    return {"type": "FeatureCollection", "numberMatched": matched,
+            "numberReturned": len(comids),
+            "features": [{"type": "Feature", "geometry": None,
+                          "properties": {"comid": c, "gnis_name": None}}
+                         for c in comids]}
+
+
+def test_erom_uses_fabric_service_and_keys_by_comid(monkeypatch):
+    calls = []
+
+    def fake(url, params=None, **k):
+        calls.append((url, params))
+        return _flowline_page([11, 12], 2)
+    monkeypatch.setattr(rs, "cached_get_json", fake)
+    out = rs.erom_for_comids([12, 11, None, 11])
+    assert set(out) == {11, 12}
+    url, params = calls[0]
+    assert "geoserver" not in url and url.endswith("/nhdflowline_network/items")
+    assert params["filter"] == "comid IN (11,12)"
+    assert params["limit"] >= 40      # a full comid chunk must fit in one page
+
+
+def test_flowlines_in_bbox_pages_until_complete(monkeypatch):
+    monkeypatch.setattr(rs, "NHD_PAGE", 2)
+    pages = {0: [1, 2], 2: [3, 4], 4: [5]}
+    monkeypatch.setattr(rs, "cached_get_json",
+                        lambda url, params=None, **k: _flowline_page(pages[params["offset"]], 5))
+    got = rs.nhd_flowlines_in_bbox((-79, 35, -78, 36))
+    assert [f["properties"]["comid"] for f in got] == [1, 2, 3, 4, 5]
+
+
+@pytest.mark.parametrize("pages", [
+    {0: _flowline_page([1, 2], 4), 2: None},                        # page failed
+    {0: _flowline_page([1, 2], 4), 2: _flowline_page([], 4)},       # ran dry early
+    {0: _flowline_page([1, 2], 4), 2: _flowline_page([2, 3], 4),
+     4: _flowline_page([], 4)},                                  # overlap = one missing
+    {0: {"code": "InvalidParameterValue"}},                         # error body
+])
+def test_flowlines_in_bbox_never_returns_a_partial_pool(monkeypatch, pages):
+    monkeypatch.setattr(rs, "NHD_PAGE", 2)
+    monkeypatch.setattr(rs, "cached_get_json",
+                        lambda url, params=None, **k: pages[params["offset"]])
+    assert rs.nhd_flowlines_in_bbox((-79, 35, -78, 36)) is None
+
+
+def test_flowlines_in_bbox_empty_area_is_a_real_empty(monkeypatch):
+    monkeypatch.setattr(rs, "cached_get_json",
+                        lambda url, params=None, **k: _flowline_page([], 0))
+    assert rs.nhd_flowlines_in_bbox((-79, 35, -78, 36)) == []
