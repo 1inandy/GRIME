@@ -45,6 +45,9 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 load_dotenv(os.path.join(_ROOT, ".env"))
 sys.path.insert(0, _ROOT)
 
+_osm_remarks = []
+
+
 def _configure_osmnx():
     """Import + configure osmnx (hard rate-limit + big-city-safe cache) lazily,
     once, right before the first graph call. Deferred so that merely IMPORTING
@@ -75,10 +78,21 @@ def _configure_osmnx():
         _rl = os.environ.get("GRIME_OVERPASS_RATE_LIMIT", "1").strip().lower()
         if _rl in {"0", "false", "no", "off"}:
             ox.settings.overpass_rate_limit = False
+    # osmnx only logs a server remark (timeout, out of memory), so a cut-off
+    # answer would otherwise look complete, or like an empty place.
+    parse = ox._downloader._parse_response
+
+    def parse_and_note(response):
+        data = parse(response)
+        if "remark" in data:
+            _osm_remarks.append(data["remark"])
+        return data
+    ox._downloader._parse_response = parse_and_note
     _configure_osmnx._done = True
 
 
-from core import WGS84, osm_drive_graph, inverse_distance_score, safe_call
+from core import (WGS84, osm_drive_graph, osm_is_empty, inverse_distance_score,
+                  safe_call)
 from core.flow import (
     estimate_runoff_coefficient, compute_flow_velocity, velocity_feasibility,
 )
@@ -395,6 +409,7 @@ def wire_region_parameters(cands, region):
         return list(dict.fromkeys(merged))
 
     # ── shared fetches ──
+    rs.failed_kinds.clear()
     log(slug, "NLDI snap + EROM + StreamCat...")
     # One small USGS request per site; a few at a time (order preserved) turns
     # the slowest stage of a region from minutes into seconds.
@@ -460,7 +475,11 @@ def wire_region_parameters(cands, region):
               f"intakes={'n/a' if region['state'] != 'NC' else ('dl-fail' if intake_raw is None else len(intake_raw))}")
 
     log(slug, "OSM drive network + tourism features (rate-limited, cached)...")
+    remarks_before = len(_osm_remarks)
     drive = safe_call(osm_drive_graph, bbox, utm_crs=utm, default=None)
+    drive_ok = (len(_osm_remarks) == remarks_before
+                and (drive is not None or osm_is_empty("drive", bbox)))
+    remarks_before = len(_osm_remarks)      # the site loop asks only for tourism
     if drive is None:
         log(slug, "  [warn] drive network unavailable — road params fall back")
 
@@ -701,14 +720,19 @@ def wire_region_parameters(cands, region):
     if nbi_raw is None:
         fallback_notes["bridge_proximity_bonus"] = (
             0.0, "FHWA/BTS NBI query unavailable — documented 0.0 fallback")
-    # Outages only: a source that does not exist for this region is not listed.
+    # Outages only: a source that does not exist for this region, or answered
+    # that it has nothing here, is not listed. Per-site and chunked lookups are
+    # listed when any one request failed.
+    tourism_ok = (len(_osm_remarks) == remarks_before
+                  and (counts["tourism_amenity_density"] > 0
+                       or osm_is_empty("tourism", bbox)))
     fetched = {
-        "nldi": True if any(c is not None for c in comids) else None,
-        "erom": erom or None, "streamcat": imperv or None,
         "census": bg, "tri": tri_raw, "npdes": npdes_raw, "cso": cso_raw,
-        "nbi": nbi_raw, "sems": sems_raw, "padus": padus, "osm_drive": drive,
-        "osm_tourism": counts["tourism_amenity_density"] or None,
+        "nbi": nbi_raw, "sems": sems_raw, "padus": padus,
+        "osm_drive": drive_ok or None, "osm_tourism": tourism_ok or None,
     }
+    for name, kinds in REQUEST_KINDS.items():
+        fetched[name] = None if rs.failed_kinds & kinds else True
     if litter_key:
         fetched["litter"] = litter_raw
     if region["state"] == "NC":
@@ -870,6 +894,12 @@ def keep_river_names(slug, out_path, doc):
         log(slug, "river names not baked yet; next: python3 "
                   f"scripts/add_river_names.py --only {slug}")
     return carried
+
+
+# Sources asked per site or per chunk -> their real_sources cache kinds.
+REQUEST_KINDS = {"nldi": {"nldi"}, "erom": {"erom"}, "streamcat": {"streamcat"},
+                 "parcels": {"parcel", "parcel_nc"},
+                 "nc_lidar": {"nc_lidar_samples"}}
 
 
 def source_failures(fetched):
@@ -1099,6 +1129,31 @@ def upsert(idx, entry):
         save_index(idx)
 
 
+def upsert_failure(region, status):
+    """Record a failed run. A region whose previous good file is still on disk
+    keeps its ok entry, so it stays on the site; `rerun_failed` makes the next
+    resume try it again."""
+    slug = region["slug"]
+    old = next((r for r in load_index()["regions"] if r["slug"] == slug), None)
+    if (old and str(old.get("status", "")).startswith("ok")
+            and (OUT_DIR / f"{slug}.geojson").exists()):
+        log(slug, f"re-run {status}; keeping the previous result")
+        upsert(None, {**old, "rerun_failed": status})
+        return
+    upsert(None, {
+        "slug": slug, "name": region["name"], "state": region.get("state"),
+        "bbox": region["bbox"], "center": region["center"],
+        "tier": region.get("tier", "metro"), "site_count": 0, "params_varying": 0,
+        "scored_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "status": status})
+
+
+def is_ok(entry):
+    """True for a region whose latest run succeeded."""
+    return (str(entry.get("status", "")).startswith("ok")
+            and not entry.get("rerun_failed"))
+
+
 def run_worker(args):
     """Worker mode: run one region in-process and upsert its index entry.
     A per-region timeout is enforced by the SUPERVISOR (separate process), so a
@@ -1116,11 +1171,8 @@ def run_worker(args):
         entry = run_region(region, cfg["defaults"])
     except Exception as e:
         traceback.print_exc()
-        entry = {"slug": region["slug"], "name": region["name"], "state": region.get("state"),
-                 "bbox": region["bbox"], "center": region["center"],
-                 "tier": region.get("tier", "metro"), "site_count": 0, "params_varying": 0,
-                 "scored_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                 "status": f"failed: {type(e).__name__}: {str(e)[:140]}"}
+        upsert_failure(region, f"failed: {type(e).__name__}: {str(e)[:140]}")
+        return
     upsert(load_index(), entry)
 
 
@@ -1158,13 +1210,13 @@ def supervise(args):
     pace_lo, pace_hi = args.pace, args.pace + args.jitter
 
     # Done means a file AND an ok index entry. A failed forced rebuild leaves the
-    # PREVIOUS geojson on disk (serving continuity) with status=failed, and a
+    # PREVIOUS geojson on disk (serving continuity) marked as failed, and a
     # batch killed between the two writes leaves a file with no entry; neither
     # may count as done, or it stays stuck on the stale file forever. Read fresh
     # each time: a second supervisor may have finished the region meanwhile.
     def done_slugs():
         return {r["slug"] for r in load_index().get("regions", [])
-                if str(r.get("status", "")).startswith("ok")
+                if is_ok(r)
                 and not (getattr(args, "retry_degraded", False)
                          and r.get("source_failures"))
                 and (OUT_DIR / f"{r['slug']}.geojson").exists()}
@@ -1186,13 +1238,7 @@ def supervise(args):
         except subprocess.TimeoutExpired:
             log(slug, f"TIMEOUT after {timeout}s — killed, will retry")
             reg = next(x for x in cfg["regions"] if x["slug"] == slug)
-            upsert(load_index(), {
-                "slug": slug, "name": reg["name"],
-                "state": reg.get("state"), "bbox": reg["bbox"],
-                "center": reg["center"],
-                "tier": reg.get("tier", "metro"), "site_count": 0, "params_varying": 0,
-                "scored_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                "status": f"failed: timeout>{timeout}s"})
+            upsert_failure(reg, f"failed: timeout>{timeout}s")
             return False
 
     pending = [r for r in regions if not already_done(r["slug"])]
@@ -1209,7 +1255,7 @@ def supervise(args):
     # one retry pass over anything still failed/absent
     idx = load_index()
     failed = [r["slug"] for r in idx["regions"]
-              if not str(r["status"]).startswith("ok") and r["slug"] in {x["slug"] for x in regions}]
+              if not is_ok(r) and r["slug"] in {x["slug"] for x in regions}]
     failed += [r["slug"] for r in regions if not already_done(r["slug"])
                and r["slug"] not in {e["slug"] for e in idx["regions"]}]
     failed = sorted(set(failed))
@@ -1220,9 +1266,9 @@ def supervise(args):
             time.sleep(random.uniform(pace_lo, pace_hi))
 
     idx = load_index()
-    ok = sum(1 for r in idx["regions"] if str(r["status"]).startswith("ok"))
-    zero = sum(1 for r in idx["regions"] if r.get("site_count") == 0 and str(r["status"]).startswith("ok"))
-    fail = [r["slug"] for r in idx["regions"] if not str(r["status"]).startswith("ok")]
+    ok = sum(1 for r in idx["regions"] if is_ok(r))
+    zero = sum(1 for r in idx["regions"] if r.get("site_count") == 0 and is_ok(r))
+    fail = [r["slug"] for r in idx["regions"] if not is_ok(r)]
     print(f"\n[supervisor] done: {ok} ok ({zero} zero-candidate) · {len(fail)} failed: {fail}", flush=True)
     unnamed = regions_missing_names(OUT_DIR)
     if unnamed:

@@ -70,6 +70,11 @@ def _offline_miss():
     return OFFLINE
 
 
+# Cache kinds with a request that got no answer. Many helpers below loop over
+# points or ID chunks and skip a failed one, so a partial outage shows only here.
+failed_kinds = set()
+
+
 def _redact(text):
     """Request errors quote the full URL, so keep API keys out of the log."""
     return re.sub(r"(?i)\b(key|token)=[^&\s'\")]+", r"\1=***", str(text))
@@ -106,7 +111,10 @@ def cached_get_json(url, params=None, kind="get", retries=4, timeout=45,
                 time.sleep(backoff * (2 ** attempt))
                 continue
             if r.status_code != 200:
-                print(f"  [warn] cached_get_json: HTTP {r.status_code} from {url}")
+                # NLDI's 404 for a point outside every catchment is an answer.
+                if not (r.status_code == 404 and "No catchment found" in r.text):
+                    print(f"  [warn] cached_get_json: HTTP {r.status_code} from {url}")
+                    failed_kinds.add(kind)
                 return None
             data = r.json()
             # ArcGIS/EPA services wrap failures in an HTTP-200 {"error": ...}
@@ -129,6 +137,7 @@ def cached_get_json(url, params=None, kind="get", retries=4, timeout=45,
             last = f"{type(e).__name__}: {e}"
             time.sleep(backoff * (2 ** attempt))
     print(f"  [warn] cached_get_json gave up on {url} ({_redact(last)})")
+    failed_kinds.add(kind)
     return None
 
 
@@ -155,6 +164,7 @@ def cached_post_form_json(url, payload, kind="post", retries=4, timeout=120,
                 continue
             if r.status_code != 200:
                 print(f"  [warn] cached_post_form_json: HTTP {r.status_code} from {url}")
+                failed_kinds.add(kind)
                 return None
             data = r.json()
             if isinstance(data, dict) and "error" in data:
@@ -167,6 +177,7 @@ def cached_post_form_json(url, payload, kind="post", retries=4, timeout=120,
             last = f"{type(e).__name__}: {e}"
             time.sleep(backoff * (2 ** attempt))
     print(f"  [warn] cached_post_form_json gave up on {url} ({_redact(last)})")
+    failed_kinds.add(kind)
     return None
 
 

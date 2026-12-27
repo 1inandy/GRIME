@@ -41,6 +41,20 @@ def safe_call(fn, *args, default=0.0, **kwargs):
         return default
 
 
+# Layers for which OpenStreetMap answered but has nothing in the bbox. osmnx
+# raises for that too, so callers that only see None can tell it from an outage.
+_OSM_EMPTY = set()
+
+
+def note_osm_error(layer, bbox, exc):
+    if str(exc).startswith(("No data elements", "Found no graph nodes")):
+        _OSM_EMPTY.add((layer, tuple(bbox)))
+
+
+def osm_is_empty(layer, bbox):
+    return (layer, tuple(bbox)) in _OSM_EMPTY
+
+
 # ── Shared OSM drive-network cache ───────────────────────────────────
 # Both road density (catchment-clipped road km / catchment area) and road access
 # (distance to the nearest road) need the bbox's drive network. Fetching it once
@@ -79,6 +93,7 @@ def osm_drive_graph(bbox, utm_crs=UTM_CRS):
         }
     except Exception as e:
         print(f"  [warn] osm_drive_graph: {e}")
+        note_osm_error("drive", bbox, e)
         out = None
     _DRIVE_GRAPH_CACHE[key] = out
     return out

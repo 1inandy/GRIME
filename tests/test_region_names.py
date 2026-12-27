@@ -384,6 +384,92 @@ def test_lost_source_is_listed_in_the_index_entry(bake, tmp_path, monkeypatch):
     assert entry["status"] == "ok" and "tri" in entry["source_failures"]
 
 
+def test_partial_and_unlisted_outages_are_listed(bake, tmp_path, monkeypatch):
+    """One failed request among many, for each source asked per site or chunk."""
+    def answer(url, **kwargs):
+        body = {"features": [{"properties": {"comid": 1}}]} if "ok" in url else {}
+        return types.SimpleNamespace(status_code=200 if "ok" in url else 403,
+                                     text="", json=lambda: body)
+    monkeypatch.setattr(rs.requests, "get", answer)
+    monkeypatch.setattr(rs.requests, "post", answer)
+    wire, seen = rr.wire_region_parameters, {}
+
+    def wire_with_failures(cands, region):
+        for name, kind, get in (("erom_for_comids", "erom", rs.cached_get_json),
+                                ("nc_parcel_owner_at", "parcel_nc", rs.cached_get_json),
+                                ("streamcat_impervious", "streamcat",
+                                 rs.cached_get_json)):
+            real = getattr(rs, name)
+
+            def lossy(*a, _real=real, _kind=kind, _get=get):
+                if _kind in seen["lose"]:
+                    _get("http://x/down", kind=_kind)
+                _get("http://x/ok", kind=_kind)
+                return _real(*a)
+            monkeypatch.setattr(rs, name, lossy)
+        monkeypatch.setattr(
+            rr, "compute_bank_slopes_nc_lidar",
+            lambda c, s: ("nc_lidar_samples" in seen["lose"] and rs.cached_post_form_json(
+                "http://x/down", {}, kind="nc_lidar_samples")) or [None] * len(c))
+        return wire(cands, region)
+    monkeypatch.setattr(rr, "wire_region_parameters", wire_with_failures)
+    stubs = {"census", "osm_drive", "padus"}          # fake_region_run's own
+    for lose, listed in (({"erom"}, {"erom"}), ({"parcel_nc"}, {"parcels"}),
+                         ({"streamcat", "nc_lidar_samples"}, {"streamcat", "nc_lidar"}),
+                         (set(), set())):             # and nothing leaks to the next run
+        seen["lose"] = lose
+        entry = fake_region_run(monkeypatch, bake.dir, tmp_path / "work")
+        assert set(entry["source_failures"]) - stubs == listed
+
+
+def test_point_outside_every_catchment_is_an_answer(bake, monkeypatch):
+    reply = types.SimpleNamespace(status_code=404, text="No catchment found at coords")
+    monkeypatch.setattr(rs.requests, "get", lambda *a, **k: reply)
+    monkeypatch.setattr(rs, "failed_kinds", set())
+    assert rs.comid_for_point(33.5, -74.5) is None and rs.failed_kinds == set()
+    reply.text = "no such route"
+    assert rs.comid_for_point(33.5, -74.5) is None and rs.failed_kinds == {"nldi"}
+
+
+@pytest.mark.parametrize("reply,lost", [
+    ({"elements": []}, set()),
+    ({"elements": [], "remark": "runtime error: Query timed out"},
+     {"osm_drive", "osm_tourism"}),
+    (None, {"osm_drive", "osm_tourism"}),
+])
+def test_empty_osm_answer_is_not_an_outage(bake, tmp_path, monkeypatch, reply, lost):
+    ox = pytest.importorskip("osmnx")
+    import core
+    from core import impact
+    real_drive, real_tourism = core.osm_drive_graph, impact.get_tourism_amenity_density
+
+    def request(data):
+        if reply is None:
+            raise ConnectionError("down")
+        return ox._downloader._parse_response(types.SimpleNamespace(
+            url="http://x/", content=b"", status_code=200, json=lambda: reply))
+    monkeypatch.setattr(ox._overpass, "_overpass_request", request)
+    monkeypatch.setattr(ox._downloader, "_parse_response", ox._downloader._parse_response)
+    for name in ("use_cache", "cache_folder", "overpass_rate_limit", "requests_timeout"):
+        monkeypatch.setattr(ox.settings, name, getattr(ox.settings, name))
+    monkeypatch.setattr(core, "_DRIVE_GRAPH_CACHE", {})
+    monkeypatch.setattr(core, "_OSM_EMPTY", set())
+    monkeypatch.setattr(impact, "_OSM_FEATURES_CACHE", {})
+    monkeypatch.setattr(rr._configure_osmnx, "_done", False, raising=False)
+    rr._configure_osmnx()
+    wire = rr.wire_region_parameters
+
+    def wire_with_osm(cands, region):
+        monkeypatch.setattr(rr, "osm_drive_graph", real_drive)
+        monkeypatch.setattr(rr, "get_tourism_amenity_density", real_tourism)
+        return wire(cands, region)
+    monkeypatch.setattr(rr, "wire_region_parameters", wire_with_osm)
+    entry = fake_region_run(monkeypatch, bake.dir, tmp_path / "work")
+    assert set(entry["source_failures"]) == {"census", "padus"} | lost
+    p = json.loads((bake.dir / "fakeville.geojson").read_text())["features"][0]["properties"]
+    assert p["tourism_amenity_density"] == 0.0 and p["road_access_score"] is None
+
+
 # ── supervisor and index ─────────────────────────────────────────────
 
 @pytest.fixture()
@@ -461,6 +547,45 @@ def test_retry_degraded_requeues_only_lost_sources(batch):
     assert batch.ran == []
     batch.supervise(retry_degraded=True)
     assert batch.ran == [("b", True)]
+
+
+def test_failed_rerun_keeps_the_served_region(batch, monkeypatch):
+    import subprocess
+    good = {"slug": "b", "status": "ok", "site_count": 9, "source_failures": ["tri"]}
+    for slug in "ac":
+        batch.have(slug, status="ok")
+    batch.have(**good)
+
+    def entry():
+        return next(r for r in rr.load_index()["regions"] if r["slug"] == "b")
+
+    def down(*a):
+        raise RuntimeError("stream-mask geometry sources unavailable")
+    monkeypatch.setattr(rr, "run_region", down)
+    rr.run_worker(types.SimpleNamespace(only="b", force=True))
+    assert entry() == {**good, "rerun_failed":
+                       "failed: RuntimeError: stream-mask geometry sources unavailable"}
+
+    worker = subprocess.run
+
+    def hang(cmd, **kwargs):
+        raise subprocess.TimeoutExpired(cmd, 1)
+    monkeypatch.setattr("subprocess.run", hang)
+    batch.supervise(retry_degraded=True)
+    assert entry() == {**good, "rerun_failed": "failed: timeout>1s"}
+
+    monkeypatch.setattr("subprocess.run", worker)
+    batch.supervise()                       # a plain resume tries it again
+    assert batch.ran == [("b", True)] and entry()["status"] == "ok"
+    assert "rerun_failed" not in entry()
+
+
+def test_failed_first_run_is_recorded_as_failed(batch, monkeypatch):
+    monkeypatch.setattr(rr, "run_region", lambda *a: 1 / 0)
+    rr.run_worker(types.SimpleNamespace(only="a", force=False))
+    entry, = rr.load_index()["regions"]
+    assert entry["status"].startswith("failed: ZeroDivisionError")
+    assert entry["site_count"] == 0
 
 
 def test_unreadable_index_stops_the_run(batch, monkeypatch):

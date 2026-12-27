@@ -12,7 +12,7 @@ import pandas as pd
 from shapely.geometry import Point
 from core import (
     UTM_CRS, WGS84, DURHAM_STATE_FIPS, DURHAM_COUNTY_FIPS,
-    safe_call, inverse_distance_score, census_api_key,
+    safe_call, inverse_distance_score, census_api_key, note_osm_error,
 )
 
 
@@ -211,6 +211,7 @@ def _bbox_osm_features(bbox, tags, label, utm_crs=UTM_CRS):
         result = gdf
     except Exception as e:
         print(f"  [warn] osm features {label}: {e}")
+        note_osm_error(label, bbox, e)
         result = None
     _OSM_FEATURES_CACHE[key] = result
     return result
