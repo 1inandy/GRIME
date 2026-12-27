@@ -103,7 +103,8 @@ from core.feasibility import (
 from core.generation import get_road_density
 from core.impact import (get_tourism_amenity_density,
                          protected_area_score_from_gdf, water_intake_score)
-from core.scoring import compute_composite_score, sensitivity_analysis, ALL_PARAMS
+from core.scoring import (compute_composite_score, sensitivity_analysis,
+                          varying_params, ALL_PARAMS)
 from core.pipeline import run_pipeline
 from core import real_sources as rs
 from core import region_sources as rg
@@ -1019,7 +1020,7 @@ def run_region(region, defaults):
               f"composite {scored['composite_score'].min():.1f}-{scored['composite_score'].max():.1f}")
 
     present = [c for c in ALL_PARAMS if c in scored.columns]
-    varying = sorted(c for c in present if scored[c].nunique(dropna=False) > 1)
+    varying = sorted(varying_params(scored))
     constant = sorted(c for c in present if c not in varying)
 
     out_gdf = scored.to_crs(WGS84)

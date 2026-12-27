@@ -41,6 +41,17 @@ SUB_SCORE_WEIGHTS = {
 }
 
 
+# Lower is better for these, so scoring flips them after normalization.
+INVERTED_PARAMS = ("estuary_dist_km", "beach_dist_km", "seasonal_cv")
+
+
+def varying_params(df):
+    """Parameters that differ between candidates. A missing value of an inverted
+    parameter takes the batch's highest, so it does not count as a difference."""
+    return [c for c in ALL_PARAMS if c in df.columns
+            and df[c].nunique(dropna=c in INVERTED_PARAMS) > 1]
+
+
 # ── Sub-score computation ────────────────────────────────────────────
 
 def compute_subscore(df, weights):
@@ -68,11 +79,12 @@ def compute_subscore(df, weights):
         return pd.Series(50.0, index=df.index)
 
     sub = df[cols].copy()
-    # Seasonal CV is inverted below, so a missing value read as 0 would earn full
-    # marks. It takes the batch's highest CV instead: no measurement, no credit,
-    # as for every other missing flow input.
-    if "seasonal_cv" in sub.columns:
-        sub["seasonal_cv"] = sub["seasonal_cv"].fillna(sub["seasonal_cv"].max())
+    # These are inverted below, so a missing value read as 0 would earn full
+    # marks. It takes the batch's highest value instead: no measurement, no
+    # credit, as for every other missing input.
+    for col in INVERTED_PARAMS:
+        if col in sub.columns:
+            sub[col] = sub[col].fillna(sub[col].max())
     sub = sub.fillna(0)
 
     # M5: transform velocity to peaked favorability before it enters Flow scoring
@@ -120,7 +132,7 @@ def summarize_provenance(df):
     leaves the live-vs-synthetic labeling to the caller's output note.
     """
     present = [c for c in ALL_PARAMS if c in df.columns]
-    varying = [c for c in present if df[c].nunique(dropna=False) > 1]
+    varying = varying_params(df)
     constant = [c for c in present if c not in varying]
     print("=" * 66)
     print(f"  PROVENANCE: {len(varying)}/{len(ALL_PARAMS)} parameters vary "
@@ -179,7 +191,8 @@ def compute_composite_score(candidates_df):
         + SUB_SCORE_WEIGHTS["feasibility_score"] * df["feasibility_score"]
     )
 
-    return df.sort_values("composite_score", ascending=False).reset_index(drop=True)
+    return df.sort_values("composite_score", ascending=False,
+                          kind="stable").reset_index(drop=True)
 
 
 # ── Sensitivity Analysis ─────────────────────────────────────────────
@@ -215,7 +228,7 @@ def sensitivity_analysis(candidates_df, n_perturbations=50):
         top5_counts[top5] += 1
 
     baseline["robustness_pct"] = (top5_counts / n_perturbations * 100)
-    return baseline.sort_values("composite_score", ascending=False)
+    return baseline.sort_values("composite_score", ascending=False, kind="stable")
 
 
 # ── Bayesian Weight Optimization (C6) ────────────────────────────────

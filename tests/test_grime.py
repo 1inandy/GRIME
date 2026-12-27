@@ -460,3 +460,13 @@ def test_missing_seasonal_cv_earns_no_steadiness_credit():
         df["seasonal_cv"] = col
         assert list(compute_subscore(
             df, {"seasonal_cv": 0.5, "usgs_mean_q_cfs": 0.5})) == pytest.approx([0, 100, 0])
+
+
+@pytest.mark.parametrize("col", ["seasonal_cv", "estuary_dist_km", "beach_dist_km"])
+def test_missing_inverted_parameter_earns_no_credit(col):
+    import numpy as np
+    from core.scoring import compute_subscore, varying_params
+    df = pd.DataFrame({col: [1.0, 3.0, np.nan]})
+    assert list(compute_subscore(df, {col: 1.0})) == pytest.approx([100, 0, 0])
+    assert varying_params(df) == [col]
+    assert varying_params(pd.DataFrame({col: [2.0, np.nan]})) == []

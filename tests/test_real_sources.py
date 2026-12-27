@@ -142,7 +142,6 @@ def test_tri_distinguishes_failure_from_real_empty(monkeypatch):
     ("NC GLOBAL TRANSPARK", 1.0),
     ("CABARRUS CO BOARD OF EDUCATION", 1.0),
     ("DURHAM PUBLIC SCHOOLS", 1.0),
-    ("FUND OF APPALACHIAN STATE UNIVERSIT", 1.0),
     ("UNITED STATES OF AMERICA,", 1.0),
     (None, 0.5),
     ("", 0.5),
@@ -586,3 +585,9 @@ def test_no_fetch_refuses_to_write_from_an_incomplete_cache(monkeypatch, tmp_pat
     with pytest.raises(SystemExit, match="2 lookups"):
         wire.main()
     assert not (tmp_path / "v2.geojson").exists()
+
+
+def test_owner_rule_only_narrows_the_hint_match():
+    """Collapsing punctuation must not create a public match across it."""
+    for owner in ("NORTH, CAROLINA J", "UNITED, STATES", "TOWN, OF"):
+        assert rs.land_ownership_from_owner(owner) == 0.5

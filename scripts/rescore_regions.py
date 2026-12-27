@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from core import real_sources as rs                                  # noqa: E402
-from core.scoring import ALL_PARAMS, SUB_SCORE_WEIGHTS, sensitivity_analysis  # noqa: E402
+from core.scoring import (ALL_PARAMS, SUB_SCORE_WEIGHTS,             # noqa: E402
+                          sensitivity_analysis, varying_params)
 
 SEED = 42
 FLAGSHIP_DRAWS = 500       # same draws as scripts/robustness_report.py
@@ -35,8 +36,9 @@ SCORED = [*SUB_SCORE_WEIGHTS, "composite_score", "robustness_pct"]
 
 
 def recheck_owners(doc):
-    """Sites marked public whose parcel owner is not a public body become
-    unknown (0.5). A lookup that returns nothing leaves the site alone.
+    """Sites marked public on a false name match (SUSAN for USA) become unknown
+    (0.5). A lookup that returns nothing, or a different owner than the one that
+    matched, leaves the site alone.
     Returns how many changed."""
     prov = doc["provenance"]["parameters"].get("land_ownership") or {}
     owner_at = (rs.parcel_owner_at if "Durham County" in str(prov.get("source"))
@@ -54,15 +56,16 @@ def recheck_owners(doc):
         owners = list(pool.map(lookup, public))
     changed = 0
     for f, owner in zip(public, owners):
-        if owner and rs.land_ownership_from_owner(owner) != 1.0:
-            f["properties"]["land_ownership"] = rs.land_ownership_from_owner(owner)
+        value = rs.land_ownership_from_owner(owner)
+        if rs.names_public_hint(owner) and value != 1.0:
+            f["properties"]["land_ownership"] = value
             changed += 1
     return changed
 
 
 def rescore(doc, draws):
-    """Scores, ranks and robustness recomputed in place. Returns True when any
-    of them moved."""
+    """Scores, ranks, robustness and the varying/constant lists recomputed in
+    place. Returns True when any of them moved."""
     feats = doc["features"]
     if not feats:
         return False
@@ -84,10 +87,25 @@ def rescore(doc, draws):
     moved = any(old != {k: f["properties"][k] for k in old}
                 for old, f in zip(before, feats))
     doc["features"] = out
-    varying = sorted(c for c in ALL_PARAMS if df[c].nunique(dropna=False) > 1)
+    varying = sorted(varying_params(df))
+    moved = moved or varying != doc["provenance"]["varying"]
     doc["provenance"]["varying"] = varying
     doc["provenance"]["constant"] = sorted(set(ALL_PARAMS) - set(varying))
     return moved
+
+
+def sync_index(rr, slug, doc):
+    """Bring the region's index entry in line with its file, if it is not."""
+    entry = next((r for r in rr.load_index()["regions"] if r["slug"] == slug), None)
+    if entry is None:
+        return
+    top = doc["features"][0]["properties"]
+    fresh = {**entry, "params_varying": len(doc["provenance"]["varying"]),
+             "top_site": {"rank": 1, "segment_id": top.get("segment_id"),
+                          "composite": top["composite_score"],
+                          "lat": top.get("lat"), "lon": top.get("lon")}}
+    if fresh != entry:
+        rr.upsert(None, fresh)
 
 
 def main():
@@ -96,35 +114,32 @@ def main():
     ap.add_argument("--check", action="store_true", help="report without writing")
     args = ap.parse_args()
 
-    from scripts import run_regions as rr
+    import run_regions as rr
     paths = [p for p in sorted(rr.OUT_DIR.glob("*.geojson"))
              if not args.only or p.stem in args.only]
     if not args.only:
         paths.append(ROOT / "mock_data" / "candidates.geojson")
-    entries = {r["slug"]: r for r in rr.load_index()["regions"]}
     files = owners = 0
     for path in paths:
-        doc = json.loads(path.read_text())
+        raw = path.read_text()
+        doc = json.loads(raw)
         if not doc["features"]:
             continue
         flagship = path.parent.name != "regions"
         demoted = recheck_owners(doc)
         moved = rescore(doc, FLAGSHIP_DRAWS if flagship else REGION_DRAWS)
-        if not (moved or demoted):
-            continue
-        files, owners = files + 1, owners + demoted
-        print(f"{path.stem:28s} owners corrected: {demoted}", flush=True)
+        if moved or demoted:
+            files, owners = files + 1, owners + demoted
+            print(f"{path.stem:28s} owners corrected: {demoted}", flush=True)
         if args.check:
             continue
-        rr.write_region_file(path, rr._json_safe(doc))
-        entry = entries.get(path.stem)
-        if entry and not flagship:
-            top = doc["features"][0]["properties"]
-            rr.upsert(None, {**entry,
-                             "params_varying": len(doc["provenance"]["varying"]),
-                             "top_site": {"rank": 1, "segment_id": top.get("segment_id"),
-                                          "composite": top["composite_score"],
-                                          "lat": top.get("lat"), "lon": top.get("lon")}})
+        if path.read_text() != raw:            # a region run finished meanwhile
+            print(f"{path.stem:28s} changed on disk; skipped, run again", flush=True)
+            continue
+        if moved or demoted:
+            rr.write_region_file(path, rr._json_safe(doc))
+        if not flagship:
+            sync_index(rr, path.stem, doc)     # also repairs an interrupted run
     print(f"{files} file(s) re-scored, {owners} owner(s) corrected")
 
 

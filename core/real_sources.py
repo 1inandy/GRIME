@@ -828,7 +828,7 @@ _PRIVATE_OWNER_MARKERS = (
 # Hints match whole words, so SUSAN is not USA and PARKER is not PARK. These
 # longer forms of a hint are the same public construct.
 _HINT_VARIANTS = {"SCHOOL": "SCHOOLS?", "GREENWAY": "GREENWAYS?",
-                  "WATER": "WATER(?:SHED)?", "UNIVERSITY": "UNIVERSIT[A-Z]*",
+                  "WATER": "WATER(?:SHED)?",
                   "PARK": "PARK|TRANSPARK|PARKS(?= (?:(?:AND|&) REC|DEP))"}
 
 
@@ -885,6 +885,12 @@ def nc_parcel_owner_at(lat, lon):
         return None
 
 
+def names_public_hint(owner):
+    """True when a public hint appears anywhere in the raw owner name. Necessary
+    for a public value, not sufficient: see land_ownership_from_owner."""
+    return any(h in (owner or "").upper() for h in _PUBLIC_OWNER_HINTS)
+
+
 def land_ownership_from_owner(owner):
     """Map a parcel owner name to GRIME's land_ownership value. Public land -> 1.0,
     otherwise -> 0.5 (unknown-permission). We deliberately do NOT return 0.0
@@ -892,6 +898,8 @@ def land_ownership_from_owner(owner):
     a deployment refusal, and 0.0 would trip the hard gate and drop the site,
     changing the candidate set. Public vs unknown still makes the parameter vary."""
     if not owner:
+        return 0.5
+    if not names_public_hint(owner):
         return 0.5
     # Punctuation splits words ("L.L.C.", "PARK,INC"); keep & for PARKS & REC.
     up = " ".join(re.sub(r"[^A-Z0-9&]+", " ", owner.upper()).split())
