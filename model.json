@@ -171,7 +171,7 @@
     "bridge_proximity_bonus": "The flagship and region runners use FHWA/BTS National Bridge Inventory points with a 50 m proximity threshold. A confirmed complete empty inventory yields a real computed 0.0; a failed or truncated NBI query uses the documented 0.0 fallback, and the constant-column drop renormalizes its weight away.",
     "impervious_pct": "NLCD imperviousness is fetched as a whole-bbox raster mean, so it is identical for every candidate within a run by construction (fallback 35.0 when the fetch fails).",
     "runoff_coeff_C": "Derived from impervious_pct (C = 0.05 + 0.009*I), so it is constant whenever impervious_pct is.",
-    "seasonal_cv": "Inverted in scoring: steadier flow scores higher.",
+    "seasonal_cv": "Inverted in scoring: steadier flow scores higher. A site with no monthly flow record takes the highest CV in its batch, so it earns no steadiness credit.",
     "normalization": "Sub-scores MinMax-normalize each varying parameter within the candidate batch \u2014 including feasibility inputs that are already calibrated absolute [0,1] curve scores. Sub-scores are therefore batch-relative rankings, not absolute suitability values, and are not comparable across separately scored regions."
   },
   "proximity_curves": {

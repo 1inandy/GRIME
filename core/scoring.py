@@ -67,7 +67,13 @@ def compute_subscore(df, weights):
     if not cols:
         return pd.Series(50.0, index=df.index)
 
-    sub = df[cols].fillna(0).copy()
+    sub = df[cols].copy()
+    # Seasonal CV is inverted below, so a missing value read as 0 would earn full
+    # marks. It takes the batch's highest CV instead: no measurement, no credit,
+    # as for every other missing flow input.
+    if "seasonal_cv" in sub.columns:
+        sub["seasonal_cv"] = sub["seasonal_cv"].fillna(sub["seasonal_cv"].max())
+    sub = sub.fillna(0)
 
     # M5: transform velocity to peaked favorability before it enters Flow scoring
     # (the raw value stays in df for the Feasibility gate + display).

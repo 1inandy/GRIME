@@ -442,3 +442,21 @@ def test_effective_weights_drop_constant_params(monkeypatch):
     assert "impervious_pct" in out["inert_parameters"]["generation"]
     # nominal weights still present and unchanged
     assert out["parameter_weights"]["generation"]["impervious_pct"] == 0.20
+
+
+def test_missing_seasonal_cv_earns_no_steadiness_credit():
+    """seasonal_cv is inverted, so a missing value must not read as CV 0."""
+    import numpy as np
+    from core.scoring import compute_subscore
+    df = pd.DataFrame({"seasonal_cv": [0.2, 0.6, np.nan],
+                       "usgs_mean_q_cfs": [1.0, 2.0, 1.0]})
+    steady, variable, missing = compute_subscore(
+        df, {"seasonal_cv": 0.5, "usgs_mean_q_cfs": 0.5})
+    assert steady == pytest.approx(50.0)
+    assert missing == pytest.approx(0.0)
+    assert variable == pytest.approx(50.0)
+    # Nothing measured, or one shared value: the column still drops out.
+    for col in ([np.nan] * 3, [0.4, 0.4, np.nan]):
+        df["seasonal_cv"] = col
+        assert list(compute_subscore(
+            df, {"seasonal_cv": 0.5, "usgs_mean_q_cfs": 0.5})) == pytest.approx([0, 100, 0])
