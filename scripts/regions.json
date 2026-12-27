@@ -2317,7 +2317,11 @@
     "label": "Wrightsville Beach (shipped NC reference)"
    },
    "parcels": null,
-   "notes": "NC Piedmont (DEQ physiography polygon)"
+   "notes": "NC Piedmont (DEQ physiography polygon)",
+   "source_states": [
+    "NC",
+    "VA"
+   ]
   },
   {
    "slug": "roanoke-rapids",
@@ -2721,6 +2725,10 @@
    "notes": "NC Piedmont (DEQ physiography polygon); merged nearby towns: Marvin",
    "merged_places": [
     "Marvin"
+   ],
+   "source_states": [
+    "NC",
+    "SC"
    ]
   },
   {
@@ -3304,6 +3312,10 @@
    "notes": "NC Piedmont (DEQ physiography polygon); merged nearby towns: Mineral Springs",
    "merged_places": [
     "Mineral Springs"
+   ],
+   "source_states": [
+    "NC",
+    "SC"
    ]
   },
   {
@@ -3342,7 +3354,11 @@
     "label": "Wrightsville Beach (shipped NC reference)"
    },
    "parcels": null,
-   "notes": "NC Piedmont (DEQ physiography polygon)"
+   "notes": "NC Piedmont (DEQ physiography polygon)",
+   "source_states": [
+    "NC",
+    "VA"
+   ]
   },
   {
    "slug": "tarboro",
@@ -4406,7 +4422,11 @@
     "Ocean Isle Beach",
     "Carolina Shores"
    ],
-   "i24h50y_in": 9.83
+   "i24h50y_in": 9.83,
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "northwest",
@@ -4837,7 +4857,11 @@
     "label": "Wrightsville Beach (shipped NC reference)"
    },
    "parcels": null,
-   "notes": "NC Piedmont (DEQ physiography polygon)"
+   "notes": "NC Piedmont (DEQ physiography polygon)",
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "north-wilkesboro",
@@ -7435,7 +7459,11 @@
    },
    "parcels": null,
    "notes": "NC Coastal Plain (SIR 2014-5030 HR4; I24H50Y from NOAA Atlas 14 at region center)",
-   "i24h50y_in": 8.95
+   "i24h50y_in": 8.95,
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "blowing-rock",
@@ -10102,7 +10130,11 @@
     "label": "Wrightsville Beach (shipped NC reference)"
    },
    "parcels": null,
-   "notes": "NC Piedmont (DEQ physiography polygon)"
+   "notes": "NC Piedmont (DEQ physiography polygon)",
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "new-london",
@@ -12802,7 +12834,11 @@
    },
    "parcels": null,
    "notes": "NC Coastal Plain (SIR 2014-5030 HR4; I24H50Y from NOAA Atlas 14 at region center)",
-   "i24h50y_in": 8.02
+   "i24h50y_in": 8.02,
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "momeyer",
@@ -14000,7 +14036,11 @@
    },
    "parcels": null,
    "notes": "NC Coastal Plain (SIR 2014-5030 HR4; I24H50Y from NOAA Atlas 14 at region center)",
-   "i24h50y_in": 7.41
+   "i24h50y_in": 7.41,
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "seaboard",
@@ -14116,7 +14156,11 @@
     "label": "Wrightsville Beach (shipped NC reference)"
    },
    "parcels": null,
-   "notes": "NC Piedmont (DEQ physiography polygon)"
+   "notes": "NC Piedmont (DEQ physiography polygon)",
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "littleton",
@@ -14309,7 +14353,11 @@
     "label": "Wrightsville Beach (shipped NC reference)"
    },
    "parcels": null,
-   "notes": "NC Piedmont (DEQ physiography polygon)"
+   "notes": "NC Piedmont (DEQ physiography polygon)",
+   "source_states": [
+    "NC",
+    "SC"
+   ]
   },
   {
    "slug": "varnamtown",
@@ -15274,7 +15322,11 @@
     "label": "Wrightsville Beach (shipped NC reference)"
    },
    "parcels": null,
-   "notes": "NC Blue Ridge (outside SIR 2014-5030 urban coverage)"
+   "notes": "NC Blue Ridge (outside SIR 2014-5030 urban coverage)",
+   "source_states": [
+    "NC",
+    "TN"
+   ]
   },
   {
    "slug": "grimesland",
@@ -16628,7 +16680,11 @@
     "label": "Wrightsville Beach (shipped NC reference)"
    },
    "parcels": null,
-   "notes": "NC Piedmont (DEQ physiography polygon)"
+   "notes": "NC Piedmont (DEQ physiography polygon)",
+   "source_states": [
+    "NC",
+    "VA"
+   ]
   },
   {
    "slug": "lansing",
@@ -23840,6 +23896,10 @@
    "notes": "Atlantic Plain (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer; merged nearby places: Camden",
    "merged_places": [
     "Camden"
+   ],
+   "source_states": [
+    "PA",
+    "NJ"
    ]
   },
   {
