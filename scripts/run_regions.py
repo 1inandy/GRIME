@@ -393,7 +393,11 @@ def wire_region_parameters(cands, region):
 
     # ── shared fetches ──
     log(slug, "NLDI snap + EROM + StreamCat...")
-    comids = [rs.comid_for_point(lat, lon) for lat, lon in zip(cands["lat"], cands["lon"])]
+    # One small USGS request per site; a few at a time (order preserved) turns
+    # the slowest stage of a region from minutes into seconds.
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        comids = list(pool.map(rs.comid_for_point, cands["lat"], cands["lon"]))
     erom = rs.erom_for_comids([c for c in comids if c])
     imperv = rs.streamcat_impervious([c for c in comids if c])
     log(slug, f"  comids {sum(c is not None for c in comids)}/{n} · erom {len(erom)} · imperv {len(imperv)}")
