@@ -118,3 +118,40 @@ nearest listed estuary/beach reference (straight-line; near-constant within a
 region, so it drops out of the ranking where far). Resume the remaining 553
 configured regions with `python3 scripts/run_regions.py --supervise --tier cdp`
 then `--tier city`; re-run a † region with `--force --only <slug>`.
+
+## National expansion and scoring update (2026-12-27)
+
+**Coverage.** 107 more US cities scored, for 567 regions and 21,651 sites: 449 in
+North Carolina and 118 cities in 34 other states and Washington, DC. River names
+and drawn streams are baked into every region file; baking changes display
+fields only.
+
+**Scoring update.** Weights, curves, thresholds and gates are unchanged.
+
+- A missing value of an inverted parameter (`seasonal_cv`, `estuary_dist_km`,
+  `beach_dist_km`) takes the highest value in its batch, so it earns no credit,
+  as for every other missing input.
+- Parcel owners match the public hints by whole words, and companies,
+  associations and trusts stay unknown ownership (0.5).
+- Fourteen NC border towns and Philadelphia read the facility inventories of
+  every state they cover.
+- Flagship `robustness_pct` is computed at n = 500, the same draws as
+  `scripts/robustness_report.py`.
+
+Served files were re-scored from their stored parameters with
+`scripts/rescore_regions.py`:
+
+| Measure | Result |
+|---|---|
+| Region files re-scored / unchanged | 357 / 210 |
+| Parcel owners moved from public to unknown | 162 in regions, 4 in the flagship |
+| Regions with a different top site | 58 |
+| Top-10 overlap, regions with 20+ sites | mean 8.9 of 10, minimum 5 |
+| Flagship top 10 | same sites, order and scores |
+| Flagship Dirichlet top-25 stability | 94.1% (min 75.2, max 100.0, 9/10 >90%) |
+
+Waterkeepers recall was not re-run: it counts candidates that pass the hard
+gates, and none of these changes can add or remove one there. It stays at 21/27.
+
+Resume the remaining 446 configured regions with
+`python3 scripts/run_regions.py --supervise --tier city` then `--tier cdp`.

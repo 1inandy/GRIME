@@ -3,8 +3,8 @@
   {
    "geometry": {
     "coordinates": [
-     -78.248845,
-     35.516734
+     -78.248171,
+     35.517279
     ],
     "type": "Point"
    },
@@ -20,6 +20,8 @@
     "channel_width_score": 1.0,
     "composite_score": 59.3599,
     "cso_density": 0.0,
+    "dem_lat": 35.516734,
+    "dem_lon": -78.248845,
     "ej_index": 0.3439,
     "elevation_m": 44.7699,
     "estuary_dist_km": 206.22,
@@ -42,6 +44,7 @@
     "position_along": 0.1667,
     "protected_area_score": 6.6521,
     "rank": 1,
+    "river_name": "Moccasin Creek",
     "road_access_m": 102.7,
     "road_access_score": 1.0,
     "road_density_km_km2": 3.695,
@@ -50,6 +53,7 @@
     "seasonal_cv": 0.4162,
     "segment_id": 0,
     "segment_length_m": 4916.1936,
+    "snap_dist_m": 86.0,
     "stream_order": 1,
     "superfund_score": 0.0245,
     "tourism_amenity_density": 0.6366,
@@ -63,8 +67,8 @@
   {
    "geometry": {
     "coordinates": [
-     -78.227913,
-     35.500567
+     -78.227784,
+     35.50056
     ],
     "type": "Point"
    },
@@ -80,6 +84,8 @@
     "channel_width_score": 1.0,
     "composite_score": 58.2821,
     "cso_density": 0.0,
+    "dem_lat": 35.500567,
+    "dem_lon": -78.227913,
     "ej_index": 0.4863,
     "elevation_m": 40.6904,
     "estuary_dist_km": 203.95,
@@ -102,6 +108,7 @@
     "position_along": 0.8333,
     "protected_area_score": 6.4115,
     "rank": 2,
+    "river_name": "Moccasin Creek",
     "road_access_m": 370.7,
     "road_access_score": 0.8,
     "road_density_km_km2": 1.96,
@@ -110,6 +117,7 @@
     "seasonal_cv": 0.4394,
     "segment_id": 0,
     "segment_length_m": 4916.1936,
+    "snap_dist_m": 11.7,
     "stream_order": 1,
     "superfund_score": 0.0076,
     "tourism_amenity_density": 0.6366,
@@ -123,8 +131,8 @@
   {
    "geometry": {
     "coordinates": [
-     -78.235441,
-     35.51247
+     -78.235308,
+     35.512524
     ],
     "type": "Point"
    },
@@ -140,6 +148,8 @@
     "channel_width_score": 1.0,
     "composite_score": 42.7019,
     "cso_density": 0.0,
+    "dem_lat": 35.51247,
+    "dem_lon": -78.235441,
     "ej_index": 0.37,
     "elevation_m": 42.2601,
     "estuary_dist_km": 204.93,
@@ -162,6 +172,7 @@
     "position_along": 0.5,
     "protected_area_score": 6.5167,
     "rank": 3,
+    "river_name": "Moccasin Creek",
     "road_access_m": 414.8,
     "road_access_score": 0.8,
     "road_density_km_km2": 3.754,
@@ -170,6 +181,7 @@
     "seasonal_cv": 0.4394,
     "segment_id": 0,
     "segment_length_m": 4916.1936,
+    "snap_dist_m": 13.5,
     "stream_order": 1,
     "superfund_score": 0.0124,
     "tourism_amenity_density": 0.6366,
@@ -183,8 +195,8 @@
   {
    "geometry": {
     "coordinates": [
-     -78.246417,
-     35.487736
+     -78.246255,
+     35.487681
     ],
     "type": "Point"
    },
@@ -200,6 +212,8 @@
     "channel_width_score": 1.0,
     "composite_score": 34.311,
     "cso_density": 0.0,
+    "dem_lat": 35.487736,
+    "dem_lon": -78.246417,
     "ej_index": 0.6521,
     "elevation_m": 45.2379,
     "estuary_dist_km": 205.25,
@@ -222,6 +236,7 @@
     "position_along": 0.5,
     "protected_area_score": 6.4885,
     "rank": 4,
+    "river_name": "Quincosin Swamp",
     "road_access_m": 406.5,
     "road_access_score": 0.8,
     "road_density_km_km2": 2.549,
@@ -230,6 +245,7 @@
     "seasonal_cv": 0.4368,
     "segment_id": 1,
     "segment_length_m": 1632.501,
+    "snap_dist_m": 15.9,
     "stream_order": 1,
     "superfund_score": 0.0079,
     "tourism_amenity_density": 0.0796,
@@ -506,5 +522,94 @@
    "source": "Bieger et al. 2015 JAWRA Table 3, Atlantic Plain"
   }
  },
+ "streams": {"type": "FeatureCollection", "features": [
+{"geometry":{"coordinates":[[-78.28545,35.52928],[-78.2834,35.5279],[-78.28286,35.52701],[-78.28274,35.52651],[-78.28244,35.5264],[-78.28243,35.52604],[-78.28194,35.52534],[-78.27631,35.52277],[-78.27616,35.52213],[-78.2757,35.52173],[-78.27566,35.5173],[-78.27718,35.51586],[-78.27902,35.51445],[-78.27924,35.51265],[-78.27962,35.51107],[-78.27967,35.51039],[-78.27948,35.50979],[-78.27952,35.50934],[-78.27971,35.50872],[-78.28017,35.50795],[-78.28065,35.50683],[-78.28064,35.50529],[-78.27996,35.50332],[-78.27969,35.50183],[-78.27947,35.50116],[-78.27826,35.50046],[-78.27731,35.50016],[-78.27694,35.49996],[-78.27642,35.49938],[-78.27563,35.49874],[-78.27523,35.49831],[-78.27465,35.49734],[-78.274,35.4953],[-78.27376,35.49505],[-78.27332,35.49423],[-78.27333,35.49372],[-78.27288,35.49318],[-78.2723,35.49281],[-78.27249,35.49214],[-78.27239,35.4919],[-78.27206,35.49168],[-78.27196,35.49071],[-78.27112,35.48967],[-78.27093,35.48916],[-78.27026,35.48875],[-78.27019,35.48807],[-78.26999,35.48773],[-78.26943,35.48743],[-78.26917,35.48627],[-78.26877,35.48577],[-78.26874,35.48557],[-78.26888,35.48494],[-78.26906,35.48478],[-78.26946,35.48463],[-78.26952,35.48452],[-78.26925,35.48366],[-78.26975,35.48289],[-78.26977,35.48246],[-78.2692,35.48137],[-78.26853,35.48091],[-78.26849,35.48011],[-78.26796,35.47995],[-78.2674,35.47961],[-78.26698,35.47854],[-78.26728,35.47789],[-78.26809,35.4774],[-78.26818,35.47723],[-78.26822,35.47658],[-78.26902,35.47586],[-78.26908,35.47556],[-78.26897,35.47534],[-78.26876,35.4752],[-78.26743,35.47476],[-78.26737,35.4744],[-78.26694,35.47395],[-78.26693,35.47385],[-78.26723,35.47349],[-78.26714,35.47339],[-78.26656,35.47326],[-78.26648,35.47313],[-78.26667,35.47274],[-78.26658,35.47253],[-78.26663,35.47216],[-78.26634,35.47159],[-78.26648,35.47112],[-78.26642,35.47092],[-78.26584,35.47069],[-78.2654,35.47027],[-78.26503,35.47014],[-78.26472,35.46981],[-78.26438,35.46973],[-78.26428,35.46962],[-78.2637,35.46939],[-78.26341,35.46935],[-78.26163,35.4684],[-78.26064,35.4682],[-78.26001,35.46788],[-78.25919,35.46784],[-78.25773,35.46739],[-78.25729,35.46665],[-78.25715,35.46611],[-78.25718,35.46574],[-78.25736,35.46508],[-78.25741,35.46432],[-78.25782,35.46331],[-78.25777,35.46223],[-78.2575,35.46174],[-78.25745,35.46145],[-78.25772,35.46051],[-78.25754,35.45997],[-78.25768,35.45957],[-78.25782,35.45861],[-78.25758,35.45713],[-78.25757,35.45628],[-78.25763,35.456],[-78.25811,35.4552]],"type":"LineString"},"properties":{"length_km":10.17,"n_sites":0,"name":"Bawdy Creek","order":2,"riverKey":"bawdy creek","underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23897,35.54477],[-78.23823,35.54431],[-78.2378,35.54417],[-78.2362,35.54305],[-78.23597,35.54277],[-78.23571,35.54214],[-78.235,35.541],[-78.23396,35.54042],[-78.23223,35.53832],[-78.23075,35.53779],[-78.23043,35.5376],[-78.22988,35.53709],[-78.22963,35.53698],[-78.22891,35.53686],[-78.22801,35.53702],[-78.22695,35.537],[-78.22487,35.53643],[-78.22371,35.53597],[-78.22324,35.53572],[-78.22269,35.53525],[-78.22252,35.53491],[-78.2226,35.53441],[-78.22302,35.53347],[-78.22299,35.53313],[-78.22288,35.53294],[-78.22241,35.53274],[-78.22165,35.53276],[-78.22094,35.53228],[-78.22006,35.53197],[-78.21992,35.53186],[-78.21983,35.53162],[-78.2198,35.53112],[-78.21938,35.53093],[-78.21928,35.53071],[-78.21876,35.53044],[-78.2184,35.53058],[-78.21784,35.53032],[-78.21764,35.53029],[-78.21737,35.53032],[-78.21695,35.53052],[-78.21679,35.53051],[-78.21634,35.53007],[-78.21537,35.52947],[-78.21475,35.52935],[-78.21434,35.52963],[-78.21422,35.52964],[-78.21397,35.52925],[-78.21328,35.52892],[-78.21268,35.52886],[-78.21245,35.52859],[-78.21234,35.52862],[-78.21227,35.52894],[-78.21188,35.52874],[-78.21116,35.52905],[-78.21053,35.52898],[-78.20905,35.52898],[-78.20802,35.52876],[-78.20678,35.52864],[-78.20621,35.52836],[-78.20556,35.52825],[-78.20486,35.52776],[-78.20443,35.52722],[-78.20432,35.52718],[-78.20394,35.52726],[-78.2036,35.52716],[-78.20325,35.52733],[-78.20289,35.52723],[-78.20259,35.52748],[-78.20115,35.52834],[-78.20063,35.52887],[-78.19966,35.52904]],"type":"LineString"},"properties":{"length_km":4.77,"n_sites":0,"name":"Burnt Stocking Branch","order":2,"riverKey":"burnt stocking branch","underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.20544,35.5465],[-78.20507,35.54629],[-78.20462,35.5459],[-78.2046,35.54544],[-78.20474,35.54497],[-78.2039,35.54373],[-78.2039,35.54337],[-78.20371,35.54302],[-78.20392,35.54258],[-78.2038,35.54235],[-78.2038,35.54177],[-78.20345,35.54078],[-78.20355,35.54054],[-78.20391,35.54016],[-78.2039,35.54004],[-78.20349,35.53984],[-78.20315,35.53939],[-78.20244,35.53884],[-78.20201,35.53825],[-78.20116,35.53769],[-78.20096,35.53749],[-78.20092,35.5372],[-78.20072,35.53696],[-78.20078,35.53671],[-78.20055,35.53663],[-78.2006,35.53651],[-78.20081,35.53648],[-78.20089,35.53629],[-78.20103,35.53624],[-78.20083,35.53607],[-78.20089,35.53596],[-78.20119,35.53593],[-78.20116,35.53546],[-78.20055,35.53468],[-78.20021,35.53367],[-78.20031,35.53225],[-78.19962,35.53107],[-78.19954,35.53048],[-78.19962,35.52986]],"type":"LineString"},"properties":{"length_km":2.15,"n_sites":0,"name":"Little Creek","order":2,"riverKey":"little creek","underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25473,35.53576],[-78.25982,35.53368],[-78.26006,35.53351],[-78.26007,35.53342],[-78.25983,35.533],[-78.25938,35.53259],[-78.25704,35.53097],[-78.25691,35.53065],[-78.25684,35.52946],[-78.2566,35.52902],[-78.25356,35.52761],[-78.25343,35.52741],[-78.25224,35.52282],[-78.25244,35.52209],[-78.25249,35.52104],[-78.25228,35.52059],[-78.2519,35.52008],[-78.25101,35.51936],[-78.25008,35.51886],[-78.24814,35.51726],[-78.24775,35.51718],[-78.24668,35.51742],[-78.24614,35.51729],[-78.24511,35.51693],[-78.24465,35.51663],[-78.24414,35.5161],[-78.24366,35.51591],[-78.24188,35.51589],[-78.24097,35.51608],[-78.23947,35.51575],[-78.236,35.51365],[-78.23281,35.50845],[-78.23284,35.50831],[-78.23014,35.50553],[-78.23062,35.50475],[-78.23058,35.50458],[-78.22894,35.50314],[-78.22834,35.50164],[-78.22776,35.50085],[-78.2278,35.50036],[-78.22825,35.4992],[-78.22354,35.4932],[-78.221,35.49179],[-78.21741,35.49058],[-78.21644,35.49157],[-78.21471,35.49094],[-78.21394,35.4905],[-78.21144,35.48688],[-78.20917,35.48662],[-78.20717,35.48556],[-78.20248,35.48382]],"type":"LineString"},"properties":{"length_km":9.09,"n_sites":3,"name":"Moccasin Creek","order":2,"riverKey":"moccasin creek","underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25197,35.50346],[-78.25136,35.50258],[-78.24972,35.50134],[-78.24924,35.50124],[-78.24864,35.5006],[-78.24849,35.50016],[-78.24804,35.49943],[-78.24744,35.4982],[-78.24744,35.49703],[-78.24734,35.49648],[-78.24574,35.4944],[-78.2453,35.49364],[-78.24516,35.49328],[-78.24532,35.4923],[-78.24629,35.49043],[-78.24652,35.48974],[-78.24653,35.48898],[-78.24616,35.48788],[-78.24689,35.48642],[-78.24695,35.486],[-78.24689,35.48577],[-78.24665,35.4853],[-78.2461,35.48479],[-78.24587,35.48407],[-78.24469,35.4834],[-78.24442,35.48304],[-78.24371,35.48245],[-78.24285,35.48091],[-78.24145,35.48024],[-78.24113,35.47893],[-78.24095,35.47873],[-78.24056,35.47859],[-78.24025,35.47838],[-78.2401,35.47817],[-78.24026,35.47728],[-78.2402,35.47692],[-78.24,35.47672],[-78.23902,35.47616],[-78.23892,35.47598],[-78.23908,35.47509],[-78.23861,35.4739],[-78.23838,35.47356],[-78.23784,35.4735],[-78.2377,35.47322],[-78.23774,35.47233],[-78.23789,35.47211],[-78.23789,35.47179],[-78.2383,35.47077],[-78.23826,35.46978],[-78.23798,35.46866],[-78.23718,35.46773],[-78.23688,35.46709],[-78.23633,35.46691],[-78.23555,35.46635],[-78.23519,35.46562],[-78.2354,35.46325],[-78.23585,35.46268],[-78.23606,35.462],[-78.23603,35.46178],[-78.23573,35.46136],[-78.2357,35.46112],[-78.23581,35.46077],[-78.23617,35.46047],[-78.2362,35.46017],[-78.23518,35.45921],[-78.23497,35.45909],[-78.2345,35.459],[-78.23401,35.45846],[-78.23368,35.45778],[-78.23364,35.45675],[-78.23342,35.45646],[-78.23313,35.45624],[-78.23194,35.45559]],"type":"LineString"},"properties":{"length_km":6.25,"n_sites":1,"name":"Quincosin Swamp","order":2,"riverKey":"quincosin swamp","underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.29157,35.47874],[-78.29138,35.47899],[-78.29101,35.4791],[-78.29117,35.48002],[-78.29287,35.48023],[-78.29337,35.48078],[-78.29419,35.48088],[-78.2949,35.48131],[-78.29556,35.48117],[-78.29662,35.48005],[-78.29757,35.47998],[-78.29829,35.48016],[-78.30048,35.48109],[-78.30164,35.48132]],"type":"LineString"},"properties":{"length_km":1.27,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.29415,35.46441],[-78.29524,35.4637],[-78.29536,35.46196],[-78.29614,35.46091],[-78.29715,35.4603],[-78.29796,35.46027],[-78.29899,35.4605],[-78.29939,35.46034],[-78.30014,35.45945],[-78.3,35.45821],[-78.30107,35.45657],[-78.30118,35.45554],[-78.30155,35.45446],[-78.30152,35.4538],[-78.30018,35.45213],[-78.29998,35.4516],[-78.29982,35.45155]],"type":"LineString"},"properties":{"length_km":1.86,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.28011,35.4623],[-78.28062,35.4603],[-78.28107,35.45955],[-78.2821,35.45859],[-78.2828,35.45827],[-78.28373,35.45797],[-78.28596,35.4577],[-78.28717,35.4577],[-78.28845,35.45837],[-78.28951,35.45857],[-78.29052,35.45818],[-78.29184,35.45736],[-78.29374,35.45517],[-78.29478,35.4548],[-78.29587,35.45533],[-78.29626,35.45533],[-78.29701,35.45494]],"type":"LineString"},"properties":{"length_km":2.06,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.29492,35.48456],[-78.29229,35.48441],[-78.29125,35.48353],[-78.29013,35.48301],[-78.28835,35.48327],[-78.28752,35.4832],[-78.28402,35.48214],[-78.28289,35.48144],[-78.28056,35.47883],[-78.27867,35.47761],[-78.27831,35.47705]],"type":"LineString"},"properties":{"length_km":1.85,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.28691,35.4663],[-78.28655,35.46672],[-78.28514,35.46667],[-78.28451,35.46764],[-78.28728,35.46945],[-78.288,35.46835],[-78.28976,35.46721],[-78.29056,35.46571],[-78.29103,35.46578],[-78.29141,35.46565],[-78.29319,35.46462],[-78.29353,35.46457],[-78.29517,35.46347]],"type":"LineString"},"properties":{"length_km":1.65,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.29236,35.46219],[-78.29303,35.46207],[-78.29337,35.46135],[-78.2932,35.46113],[-78.29305,35.45698],[-78.2928,35.45644]],"type":"LineString"},"properties":{"length_km":0.7,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.29126,35.47479],[-78.29061,35.47484],[-78.28918,35.47462]],"type":"LineString"},"properties":{"length_km":0.19,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.28971,35.50365],[-78.28886,35.50366],[-78.28749,35.50474],[-78.28546,35.50511],[-78.28467,35.50604],[-78.2823,35.50649]],"type":"LineString"},"properties":{"length_km":0.79,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.29014,35.47168],[-78.29013,35.47251],[-78.28918,35.47462]],"type":"LineString"},"properties":{"length_km":0.34,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.28918,35.47462],[-78.28644,35.47624],[-78.28597,35.47625],[-78.28434,35.4757],[-78.2829,35.47565],[-78.27924,35.47658],[-78.27831,35.47705]],"type":"LineString"},"properties":{"length_km":1.09,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.28,35.46266],[-78.27992,35.46133]],"type":"LineString"},"properties":{"length_km":0.15,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.27831,35.47705],[-78.27744,35.47648],[-78.27559,35.47577],[-78.27342,35.47419],[-78.27268,35.47392]],"type":"LineString"},"properties":{"length_km":0.62,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.27544,35.4833],[-78.273,35.48254]],"type":"LineString"},"properties":{"length_km":0.24,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.27386,35.49034],[-78.27256,35.49056],[-78.2718,35.49049]],"type":"LineString"},"properties":{"length_km":0.19,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.27417,35.47244],[-78.27357,35.47274],[-78.27303,35.47371],[-78.27268,35.47392]],"type":"LineString"},"properties":{"length_km":0.22,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.27331,35.47988],[-78.273,35.48254]],"type":"LineString"},"properties":{"length_km":0.3,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.273,35.48254],[-78.26938,35.48173]],"type":"LineString"},"properties":{"length_km":0.34,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.27268,35.47392],[-78.27226,35.4729],[-78.27095,35.4724],[-78.26987,35.47217],[-78.26934,35.47175],[-78.2685,35.47175],[-78.26772,35.47145],[-78.26646,35.4713]],"type":"LineString"},"properties":{"length_km":0.69,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26534,35.49565],[-78.26693,35.49572],[-78.26697,35.4948],[-78.26713,35.49447],[-78.26969,35.49375],[-78.27113,35.49307]],"type":"LineString"},"properties":{"length_km":0.68,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.27005,35.49475],[-78.27084,35.49351]],"type":"LineString"},"properties":{"length_km":0.16,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26258,35.48661],[-78.26429,35.48662],[-78.2654,35.48735],[-78.26574,35.48742],[-78.26926,35.48657]],"type":"LineString"},"properties":{"length_km":0.65,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26283,35.47616],[-78.26405,35.47599],[-78.26468,35.47609],[-78.26557,35.47703],[-78.26692,35.47745],[-78.26745,35.4778]],"type":"LineString"},"properties":{"length_km":0.49,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26717,35.46739],[-78.26791,35.46765],[-78.26796,35.46794],[-78.2672,35.46964],[-78.26653,35.47018],[-78.26623,35.47081]],"type":"LineString"},"properties":{"length_km":0.47,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26464,35.52458],[-78.26443,35.52579],[-78.26422,35.52597],[-78.26281,35.52638],[-78.26058,35.52634],[-78.25892,35.52724],[-78.25763,35.52717],[-78.25578,35.52863]],"type":"LineString"},"properties":{"length_km":1.03,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26256,35.47357],[-78.26362,35.47308],[-78.26425,35.47307],[-78.26469,35.47278],[-78.26603,35.47113],[-78.26613,35.47079]],"type":"LineString"},"properties":{"length_km":0.48,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26473,35.50592],[-78.26507,35.50016]],"type":"LineString"},"properties":{"length_km":0.64,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26473,35.50614],[-78.25824,35.50605],[-78.25792,35.50428],[-78.25815,35.50234]],"type":"LineString"},"properties":{"length_km":1.0,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26139,35.52202],[-78.26149,35.52028]],"type":"LineString"},"properties":{"length_km":0.19,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26143,35.51877],[-78.26078,35.51718],[-78.25907,35.51632],[-78.25797,35.51665],[-78.25637,35.51606],[-78.25406,35.51606],[-78.25117,35.51523],[-78.25077,35.51528],[-78.24992,35.51589]],"type":"LineString"},"properties":{"length_km":1.26,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25363,35.53673],[-78.26061,35.53403]],"type":"LineString"},"properties":{"length_km":0.7,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.26106,35.46507],[-78.26065,35.46562],[-78.26071,35.46649],[-78.26052,35.4673]],"type":"LineString"},"properties":{"length_km":0.26,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25975,35.47685],[-78.25966,35.47672],[-78.25895,35.4767],[-78.25888,35.47742],[-78.25812,35.47828],[-78.25662,35.47742],[-78.25486,35.47731],[-78.25302,35.4767]],"type":"LineString"},"properties":{"length_km":0.79,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25794,35.46889],[-78.25766,35.46735]],"type":"LineString"},"properties":{"length_km":0.17,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25423,35.47257],[-78.25562,35.47116],[-78.25627,35.47099],[-78.2577,35.46939]],"type":"LineString"},"properties":{"length_km":0.48,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25452,35.46331],[-78.2552,35.46281],[-78.25782,35.46264]],"type":"LineString"},"properties":{"length_km":0.32,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25413,35.46612],[-78.25556,35.46527],[-78.25611,35.46528],[-78.25685,35.46563]],"type":"LineString"},"properties":{"length_km":0.29,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25265,35.47235],[-78.25423,35.47257]],"type":"LineString"},"properties":{"length_km":0.15,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25302,35.4767],[-78.2537,35.47516],[-78.25482,35.4742],[-78.25472,35.47333],[-78.25423,35.47257]],"type":"LineString"},"properties":{"length_km":0.52,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.25301,35.48008],[-78.25306,35.47863],[-78.25273,35.47742],[-78.25302,35.4767]],"type":"LineString"},"properties":{"length_km":0.38,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24988,35.51592],[-78.24802,35.51722]],"type":"LineString"},"properties":{"length_km":0.22,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24972,35.48544],[-78.24791,35.48598],[-78.24689,35.48577]],"type":"LineString"},"properties":{"length_km":0.27,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24642,35.53665],[-78.24639,35.53622],[-78.24341,35.53314],[-78.24301,35.52851]],"type":"LineString"},"properties":{"length_km":1.0,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24844,35.46458],[-78.24693,35.46496],[-78.24604,35.46483],[-78.24489,35.46335],[-78.24464,35.46248],[-78.24487,35.46158],[-78.24565,35.46039],[-78.24578,35.45942],[-78.24626,35.45886],[-78.24667,35.45769],[-78.24716,35.457],[-78.24816,35.45626],[-78.24844,35.45557]],"type":"LineString"},"properties":{"length_km":1.38,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24785,35.47118],[-78.24682,35.47061],[-78.24572,35.4704],[-78.24346,35.47088],[-78.24286,35.47178],[-78.24212,35.47223],[-78.2412,35.47248],[-78.23914,35.47214],[-78.23809,35.47138]],"type":"LineString"},"properties":{"length_km":1.03,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24573,35.53004],[-78.24301,35.52851]],"type":"LineString"},"properties":{"length_km":0.3,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23679,35.4946],[-78.23874,35.4948],[-78.23894,35.49544],[-78.23957,35.4956],[-78.24109,35.49592],[-78.24244,35.49584],[-78.24298,35.49572],[-78.24496,35.49379]],"type":"LineString"},"properties":{"length_km":0.91,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24414,35.51016],[-78.24273,35.51049],[-78.24244,35.51069],[-78.24129,35.51064],[-78.24074,35.51022],[-78.24053,35.50938],[-78.2382,35.50782],[-78.23828,35.50752]],"type":"LineString"},"properties":{"length_km":0.74,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24514,35.47874],[-78.24475,35.47879],[-78.24347,35.47857],[-78.24225,35.47803],[-78.24016,35.47776]],"type":"LineString"},"properties":{"length_km":0.47,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.2438,35.50852],[-78.2429,35.50845],[-78.2425,35.50724],[-78.23871,35.50717],[-78.23828,35.50752]],"type":"LineString"},"properties":{"length_km":0.62,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24476,35.48026],[-78.24345,35.48072],[-78.24254,35.48077]],"type":"LineString"},"properties":{"length_km":0.21,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24301,35.52851],[-78.24286,35.52683],[-78.24102,35.52536],[-78.24085,35.52336],[-78.23768,35.51597]],"type":"LineString"},"properties":{"length_km":1.51,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.24244,35.46658],[-78.24164,35.46629],[-78.24079,35.46622],[-78.23969,35.46671],[-78.23814,35.46652],[-78.23601,35.46672]],"type":"LineString"},"properties":{"length_km":0.61,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23901,35.48259],[-78.23981,35.48086],[-78.24145,35.48024]],"type":"LineString"},"properties":{"length_km":0.37,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23828,35.50752],[-78.23737,35.50733],[-78.23701,35.50755],[-78.23517,35.5076],[-78.23046,35.50501]],"type":"LineString"},"properties":{"length_km":0.81,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22672,35.52628],[-78.22695,35.52552],[-78.22736,35.52508],[-78.22765,35.52433],[-78.22828,35.5238],[-78.22877,35.52382],[-78.23082,35.52478],[-78.23107,35.52475],[-78.23193,35.52288],[-78.23298,35.52123],[-78.23327,35.52097],[-78.23416,35.52076],[-78.23493,35.52007],[-78.23528,35.51636],[-78.23768,35.51597]],"type":"LineString"},"properties":{"length_km":1.89,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23768,35.51597],[-78.23747,35.51456]],"type":"LineString"},"properties":{"length_km":0.16,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.2373,35.48728],[-78.23857,35.48715],[-78.23869,35.48572],[-78.23917,35.48452],[-78.23877,35.48299]],"type":"LineString"},"properties":{"length_km":0.59,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23642,35.49054],[-78.23489,35.49035],[-78.23434,35.49061],[-78.2314,35.49097],[-78.22946,35.49015],[-78.22822,35.49088],[-78.22705,35.49115],[-78.22596,35.49204],[-78.2225,35.49262]],"type":"LineString"},"properties":{"length_km":1.38,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23603,35.49814],[-78.23506,35.49802],[-78.23445,35.49895],[-78.23327,35.50005],[-78.23235,35.50005],[-78.23175,35.49975],[-78.22825,35.4992]],"type":"LineString"},"properties":{"length_km":0.84,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22886,35.51514],[-78.23145,35.51483],[-78.2355,35.51287]],"type":"LineString"},"properties":{"length_km":0.66,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22442,35.4689],[-78.22487,35.46836],[-78.22504,35.46756],[-78.22662,35.46625],[-78.22847,35.46582],[-78.23019,35.46502],[-78.23108,35.46484],[-78.23228,35.46434],[-78.23533,35.46415]],"type":"LineString"},"properties":{"length_km":1.21,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23344,35.48526],[-78.22974,35.48451],[-78.22828,35.48359],[-78.22697,35.48324],[-78.22462,35.48439],[-78.22451,35.48541],[-78.22434,35.4856],[-78.22323,35.48553],[-78.22247,35.4866],[-78.22041,35.48674],[-78.21736,35.48853],[-78.21654,35.4883],[-78.21561,35.48836],[-78.21487,35.48899],[-78.21317,35.48935]],"type":"LineString"},"properties":{"length_km":2.21,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.23088,35.47366],[-78.23132,35.47493],[-78.2287,35.47559],[-78.22711,35.47573],[-78.22535,35.47639]],"type":"LineString"},"properties":{"length_km":0.72,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22905,35.51878],[-78.2287,35.51752],[-78.22886,35.51514]],"type":"LineString"},"properties":{"length_km":0.41,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22534,35.51629],[-78.22886,35.51514]],"type":"LineString"},"properties":{"length_km":0.34,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22061,35.51214],[-78.22427,35.51165],[-78.22576,35.51036],[-78.22591,35.50916],[-78.22559,35.50847],[-78.22632,35.50809],[-78.22651,35.50741],[-78.22687,35.50699],[-78.22706,35.50606],[-78.22858,35.50491],[-78.22873,35.50462],[-78.22853,35.50418],[-78.22864,35.50395]],"type":"LineString"},"properties":{"length_km":1.37,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22759,35.49318],[-78.22742,35.49368],[-78.22546,35.49426]],"type":"LineString"},"properties":{"length_km":0.25,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22396,35.49856],[-78.22419,35.4982],[-78.22542,35.49751],[-78.22561,35.49701]],"type":"LineString"},"properties":{"length_km":0.24,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.2256,35.4813],[-78.22451,35.4805],[-78.22419,35.4784],[-78.22462,35.47642],[-78.22365,35.47534],[-78.22302,35.47507],[-78.2199,35.47485],[-78.2192,35.4745],[-78.21858,35.47442],[-78.21742,35.47484],[-78.21635,35.4758],[-78.216,35.47592],[-78.21404,35.47488],[-78.21356,35.47394]],"type":"LineString"},"properties":{"length_km":1.84,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.22115,35.46391],[-78.22185,35.46303],[-78.22237,35.46295],[-78.22263,35.46275],[-78.22278,35.4618],[-78.22357,35.4606]],"type":"LineString"},"properties":{"length_km":0.45,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.21692,35.49789],[-78.21725,35.4976],[-78.21707,35.4973],[-78.21719,35.49536],[-78.21697,35.49417],[-78.21739,35.49325],[-78.21735,35.49271]],"type":"LineString"},"properties":{"length_km":0.6,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.21638,35.52004],[-78.21473,35.51973]],"type":"LineString"},"properties":{"length_km":0.15,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.2101,35.46392],[-78.20983,35.46429],[-78.20999,35.46636],[-78.21339,35.46714],[-78.21324,35.46801],[-78.21341,35.46846],[-78.21574,35.47008],[-78.21588,35.47042]],"type":"LineString"},"properties":{"length_km":1.07,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.21142,35.49434],[-78.21163,35.49413],[-78.2127,35.49394],[-78.21339,35.49306],[-78.21468,35.49218],[-78.21516,35.4911]],"type":"LineString"},"properties":{"length_km":0.53,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.21587,35.47046],[-78.21524,35.47199],[-78.21456,35.47273],[-78.2139,35.47381],[-78.21356,35.47394]],"type":"LineString"},"properties":{"length_km":0.45,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.21243,35.51931],[-78.21063,35.51844],[-78.20802,35.51813],[-78.20791,35.51689],[-78.20737,35.51661],[-78.20642,35.51511],[-78.20602,35.51493],[-78.20504,35.51516],[-78.20469,35.51571],[-78.20326,35.51642],[-78.20216,35.5163],[-78.2008,35.51545],[-78.19985,35.51551],[-78.19843,35.51595],[-78.19815,35.51628],[-78.19769,35.51615],[-78.19728,35.51631],[-78.19695,35.51665],[-78.19701,35.51728],[-78.19672,35.51764],[-78.19593,35.51731]],"type":"LineString"},"properties":{"length_km":2.02,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.21312,35.48923],[-78.21154,35.48682],[-78.20928,35.48654],[-78.20744,35.48559],[-78.20291,35.48383]],"type":"LineString"},"properties":{"length_km":1.16,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.21356,35.47394],[-78.2116,35.47302],[-78.21093,35.47367],[-78.2095,35.474],[-78.20915,35.47449],[-78.20841,35.47491],[-78.20811,35.47544],[-78.20782,35.47551],[-78.20749,35.47538],[-78.20713,35.4748],[-78.20663,35.47457],[-78.2051,35.4748],[-78.20422,35.4751],[-78.2029,35.47472],[-78.20193,35.47493],[-78.20066,35.47417],[-78.20026,35.47351],[-78.19989,35.47333],[-78.19815,35.47298],[-78.19589,35.47324]],"type":"LineString"},"properties":{"length_km":1.91,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.20893,35.49792],[-78.20967,35.49777],[-78.2122,35.49655],[-78.21229,35.49511],[-78.21128,35.49455],[-78.21135,35.49442]],"type":"LineString"},"properties":{"length_km":0.62,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.21086,35.5083],[-78.20986,35.50737],[-78.20951,35.50678],[-78.20957,35.50584],[-78.2093,35.50557],[-78.20767,35.50547],[-78.2068,35.50504],[-78.20619,35.50555],[-78.20408,35.50559],[-78.20286,35.50522],[-78.20252,35.50531],[-78.20128,35.50636],[-78.20021,35.50673],[-78.19909,35.50786],[-78.19717,35.50817],[-78.19654,35.50921],[-78.19565,35.50999],[-78.19514,35.51002],[-78.19436,35.50981],[-78.19386,35.50992]],"type":"LineString"},"properties":{"length_km":2.04,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.20444,35.48744],[-78.20463,35.48714],[-78.2053,35.48703],[-78.20587,35.48672],[-78.20681,35.48589]],"type":"LineString"},"properties":{"length_km":0.29,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"},
+{"geometry":{"coordinates":[[-78.20275,35.46716],[-78.20233,35.46848],[-78.20101,35.46825],[-78.20062,35.46875]],"type":"LineString"},"properties":{"length_km":0.34,"n_sites":0,"name":null,"order":2,"riverKey":null,"underground":0,"waterway":"stream"},"type":"Feature"}
+ ]},
  "type": "FeatureCollection"
 }

@@ -1,0 +1,38 @@
+{
+ "features": [],
+ "note": "GRIME region 'Long Beach, CA' \u2014 real-data pipeline produced 0 deployable candidate sites. no waterway above the 2 km\u00b2 channel threshold in this bbox. This is an honest zero (the model targets small urban waterways and does not force sites where none qualify), not a failure.",
+ "provenance": {
+  "candidates_pre_gate": 0,
+  "constant": [],
+  "hard_gate_removed": 0,
+  "n_parameters": 27,
+  "parameters": {},
+  "varying": [],
+  "zero_reason": "no waterway above the 2 km\u00b2 channel threshold in this bbox"
+ },
+ "region": {
+  "bbox": [
+   -118.3327,
+   33.6817,
+   -118.049,
+   33.9336
+  ],
+  "center": [
+   -118.16818,
+   33.780791
+  ],
+  "flood_method": "none",
+  "name": "Long Beach, CA",
+  "notes": "Pacific Mountain System (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer; merged nearby places: Carson, Lakewood, Bellflower, Paramount",
+  "slug": "long-beach-ca",
+  "state": "CA",
+  "utm_epsg": 32611,
+  "width_curve": {
+   "a": 2.76,
+   "b": 0.399,
+   "code": "PMS",
+   "source": "Bieger et al. 2015 JAWRA Table 3, Pacific Mountain System"
+  }
+ },
+ "type": "FeatureCollection"
+}

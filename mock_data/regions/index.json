@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-19 06:47 UTC",
+ "generated": "2026-12-27 19:07 UTC",
  "regions": [
   {
    "bbox": [
@@ -25,11 +25,11 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 56.3385,
-    "lat": 35.2389,
-    "lon": -80.8529,
+    "composite": 56.9122,
+    "lat": 35.2184,
+    "lon": -80.8724,
     "rank": 1,
-    "segment_id": 29
+    "segment_id": 39
    }
   },
   {
@@ -56,7 +56,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 59.0521,
+    "composite": 59.3259,
     "lat": 35.7635,
     "lon": -78.6423,
     "rank": 1,
@@ -87,7 +87,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 54.1624,
+    "composite": 54.3354,
     "lat": 36.0474,
     "lon": -79.8497,
     "rank": 1,
@@ -118,7 +118,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 52.147,
+    "composite": 53.1236,
     "lat": 36.0153,
     "lon": -78.8865,
     "rank": 1,
@@ -149,7 +149,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 58.544,
+    "composite": 58.8545,
     "lat": 36.1081,
     "lon": -80.253,
     "rank": 1,
@@ -180,7 +180,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 60.1394,
+    "composite": 60.3557,
     "lat": 35.0594,
     "lon": -78.8864,
     "rank": 1,
@@ -211,7 +211,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 54.1746,
+    "composite": 55.2277,
     "lat": 35.7597,
     "lon": -78.6648,
     "rank": 1,
@@ -242,7 +242,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 47.7752,
+    "composite": 49.1009,
     "lat": 34.2376,
     "lon": -77.9211,
     "rank": 1,
@@ -273,7 +273,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 52.5653,
+    "composite": 54.2971,
     "lat": 35.984,
     "lon": -79.9879,
     "rank": 1,
@@ -304,7 +304,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 49.9011,
+    "composite": 50.0772,
     "lat": 35.6098,
     "lon": -82.5661,
     "rank": 1,
@@ -335,7 +335,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 64.8732,
+    "composite": 65.9537,
     "lat": 35.5949,
     "lon": -77.3759,
     "rank": 1,
@@ -366,11 +366,11 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 52.5285,
-    "lat": 35.4162,
-    "lon": -80.6055,
+    "composite": 50.2037,
+    "lat": 35.4114,
+    "lon": -80.6088,
     "rank": 1,
-    "segment_id": 33
+    "segment_id": 41
    }
   },
   {
@@ -397,7 +397,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 54.9383,
+    "composite": 55.6595,
     "lat": 35.2489,
     "lon": -81.1889,
     "rank": 1,
@@ -428,7 +428,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 48.6177,
+    "composite": 48.7558,
     "lat": 34.7329,
     "lon": -77.3858,
     "rank": 1,
@@ -459,7 +459,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 56.7759,
+    "composite": 57.9199,
     "lat": 35.9568,
     "lon": -78.9681,
     "rank": 1,
@@ -490,11 +490,11 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 55.0307,
-    "lat": 35.9598,
-    "lon": -77.8066,
+    "composite": 53.2706,
+    "lat": 35.9422,
+    "lon": -77.7864,
     "rank": 1,
-    "segment_id": 27
+    "segment_id": 47
    }
   },
   {
@@ -521,7 +521,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 50.6887,
+    "composite": 51.583,
     "lat": 35.3503,
     "lon": -80.862,
     "rank": 1,
@@ -552,7 +552,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 56.8543,
+    "composite": 58.6701,
     "lat": 36.1009,
     "lon": -79.4158,
     "rank": 1,
@@ -583,11 +583,11 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 53.0146,
-    "lat": 40.739,
-    "lon": -74.0888,
+    "composite": 51.9187,
+    "lat": 40.662,
+    "lon": -74.0052,
     "rank": 1,
-    "segment_id": 15
+    "segment_id": 41
    }
   },
   {
@@ -645,7 +645,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 64.9939,
+    "composite": 67.7026,
     "lat": 37.7697,
     "lon": -122.405,
     "rank": 1,
@@ -676,7 +676,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 72.1581,
+    "composite": 69.2511,
     "lat": 34.0105,
     "lon": -118.2194,
     "rank": 1,
@@ -707,7 +707,7 @@
    "status": "ok",
    "tier": "metro",
    "top_site": {
-    "composite": 64.4247,
+    "composite": 64.9382,
     "lat": 29.7713,
     "lon": -95.3642,
     "rank": 1,
@@ -738,7 +738,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 63.029,
+    "composite": 64.2949,
     "lat": 35.7185,
     "lon": -77.92,
     "rank": 1,
@@ -769,11 +769,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.2325,
-    "lat": 35.4163,
-    "lon": -80.6056,
+    "composite": 51.9357,
+    "lat": 35.4869,
+    "lon": -80.6061,
     "rank": 1,
-    "segment_id": 88
+    "segment_id": 58
    }
   },
   {
@@ -800,7 +800,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.5632,
+    "composite": 54.414,
     "lat": 35.7974,
     "lon": -78.8109,
     "rank": 1,
@@ -831,7 +831,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 55.6198,
+    "composite": 54.0197,
     "lat": 35.7401,
     "lon": -81.3665,
     "rank": 1,
@@ -862,7 +862,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.4389,
+    "composite": 54.5881,
     "lat": 35.8907,
     "lon": -78.5664,
     "rank": 1,
@@ -893,7 +893,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.9084,
+    "composite": 53.8223,
     "lat": 35.1483,
     "lon": -80.7457,
     "rank": 1,
@@ -924,7 +924,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 48.3331,
+    "composite": 49.8715,
     "lat": 35.588,
     "lon": -80.827,
     "rank": 1,
@@ -955,7 +955,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.1033,
+    "composite": 62.4827,
     "lat": 35.3725,
     "lon": -77.9953,
     "rank": 1,
@@ -986,7 +986,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.0563,
+    "composite": 54.8462,
     "lat": 34.9819,
     "lon": -80.5172,
     "rank": 1,
@@ -1017,7 +1017,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.4861,
+    "composite": 61.2349,
     "lat": 35.6584,
     "lon": -80.4638,
     "rank": 1,
@@ -1048,7 +1048,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.8523,
+    "composite": 53.5747,
     "lat": 35.6645,
     "lon": -78.8142,
     "rank": 1,
@@ -1079,7 +1079,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.49,
+    "composite": 51.9824,
     "lat": 35.1981,
     "lon": -80.7411,
     "rank": 1,
@@ -1110,7 +1110,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.9311,
+    "composite": 59.1005,
     "lat": 35.095,
     "lon": -77.1056,
     "rank": 1,
@@ -1141,7 +1141,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 55.3912,
+    "composite": 57.4129,
     "lat": 35.4728,
     "lon": -79.1634,
     "rank": 1,
@@ -1172,11 +1172,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.2046,
-    "lat": 35.7562,
-    "lon": -78.6357,
+    "composite": 52.1737,
+    "lat": 35.7593,
+    "lon": -78.6407,
     "rank": 1,
-    "segment_id": 6
+    "segment_id": 7
    }
   },
   {
@@ -1203,7 +1203,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.8536,
+    "composite": 52.6758,
     "lat": 35.933,
     "lon": -79.9985,
     "rank": 1,
@@ -1234,7 +1234,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.3305,
+    "composite": 51.6867,
     "lat": 35.7852,
     "lon": -80.8703,
     "rank": 1,
@@ -1265,7 +1265,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.9613,
+    "composite": 60.6067,
     "lat": 35.7542,
     "lon": -79.8102,
     "rank": 1,
@@ -1296,7 +1296,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.1956,
+    "composite": 54.0388,
     "lat": 35.5789,
     "lon": -78.7983,
     "rank": 1,
@@ -1327,7 +1327,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.4698,
+    "composite": 60.8891,
     "lat": 36.043,
     "lon": -80.0088,
     "rank": 1,
@@ -1389,7 +1389,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.3216,
+    "composite": 59.5872,
     "lat": 35.2627,
     "lon": -77.5646,
     "rank": 1,
@@ -1420,7 +1420,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 63.0579,
+    "composite": 64.9677,
     "lat": 34.8874,
     "lon": -76.9068,
     "rank": 1,
@@ -1451,7 +1451,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.5233,
+    "composite": 61.9105,
     "lat": 35.3014,
     "lon": -81.5163,
     "rank": 1,
@@ -1482,7 +1482,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.2427,
+    "composite": 53.3398,
     "lat": 36.0223,
     "lon": -80.3565,
     "rank": 1,
@@ -1513,7 +1513,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.3513,
+    "composite": 54.4492,
     "lat": 35.8269,
     "lon": -80.2723,
     "rank": 1,
@@ -1544,7 +1544,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.0076,
+    "composite": 53.2822,
     "lat": 35.6511,
     "lon": -78.4739,
     "rank": 1,
@@ -1575,7 +1575,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.0034,
+    "composite": 57.1413,
     "lat": 36.2069,
     "lon": -81.6726,
     "rank": 1,
@@ -1606,7 +1606,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 70.4586,
+    "composite": 72.3846,
     "lat": 36.3079,
     "lon": -76.2434,
     "rank": 1,
@@ -1637,7 +1637,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.7508,
+    "composite": 51.329,
     "lat": 34.208,
     "lon": -77.9994,
     "rank": 1,
@@ -1668,7 +1668,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.3397,
+    "composite": 50.9907,
     "lat": 35.8771,
     "lon": -81.515,
     "rank": 1,
@@ -1699,11 +1699,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.6574,
-    "lat": 35.7471,
-    "lon": -81.7064,
+    "composite": 58.1521,
+    "lat": 35.7386,
+    "lon": -81.711,
     "rank": 1,
-    "segment_id": 53
+    "segment_id": 52
    }
   },
   {
@@ -1730,11 +1730,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.034,
-    "lat": 34.9916,
-    "lon": -78.9581,
+    "composite": 61.5721,
+    "lat": 35.0076,
+    "lon": -78.9415,
     "rank": 1,
-    "segment_id": 4
+    "segment_id": 0
    }
   },
   {
@@ -1761,7 +1761,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.3538,
+    "composite": 56.0734,
     "lat": 35.3446,
     "lon": -80.2027,
     "rank": 1,
@@ -1792,7 +1792,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 55.8929,
+    "composite": 57.3305,
     "lat": 35.1465,
     "lon": -79.4359,
     "rank": 1,
@@ -1823,7 +1823,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 55.8266,
+    "composite": 56.6478,
     "lat": 34.7667,
     "lon": -79.4462,
     "rank": 1,
@@ -1837,7 +1837,7 @@
     -79.6652,
     36.5632
    ],
-   "candidates_pre_gate": 61,
+   "candidates_pre_gate": 60,
    "center": [
     -79.74002,
     36.503042
@@ -1846,19 +1846,19 @@
    "mask_removed": 0,
    "name": "Eden, NC",
    "params_varying": 23,
-   "runtime_min": 0.6,
-   "scored_date": "2026-07-16",
-   "site_count": 61,
+   "runtime_min": 3.0,
+   "scored_date": "2026-12-27",
+   "site_count": 60,
    "slug": "eden",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.2635,
-    "lat": 36.4953,
-    "lon": -79.752,
+    "composite": 53.2585,
+    "lat": 36.5113,
+    "lon": -79.7642,
     "rank": 1,
-    "segment_id": 16
+    "segment_id": 20
    }
   },
   {
@@ -1885,7 +1885,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.6786,
+    "composite": 56.7933,
     "lat": 36.4304,
     "lon": -77.608,
     "rank": 1,
@@ -1947,7 +1947,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 43.9007,
+    "composite": 45.5623,
     "lat": 35.0573,
     "lon": -80.6196,
     "rank": 1,
@@ -1978,7 +1978,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.0217,
+    "composite": 57.3112,
     "lat": 36.1347,
     "lon": -79.8689,
     "rank": 1,
@@ -2009,7 +2009,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.9654,
+    "composite": 56.1283,
     "lat": 34.0364,
     "lon": -78.0508,
     "rank": 1,
@@ -2040,7 +2040,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.196,
+    "composite": 53.5429,
     "lat": 35.1732,
     "lon": -78.988,
     "rank": 1,
@@ -2071,11 +2071,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.5165,
-    "lat": 35.4194,
-    "lon": -82.5163,
+    "composite": 58.0415,
+    "lat": 35.4064,
+    "lon": -82.5309,
     "rank": 1,
-    "segment_id": 14
+    "segment_id": 49
    }
   },
   {
@@ -2093,7 +2093,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Red Oak, NC",
-   "params_varying": 24,
+   "params_varying": 23,
    "runtime_min": 1.1,
    "scored_date": "2026-07-16",
    "site_count": 94,
@@ -2102,7 +2102,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.784,
+    "composite": 55.2828,
     "lat": 35.9836,
     "lon": -77.823,
     "rank": 1,
@@ -2133,7 +2133,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 49.573,
+    "composite": 51.4057,
     "lat": 33.9287,
     "lon": -78.1052,
     "rank": 1,
@@ -2156,15 +2156,15 @@
    "mask_removed": 1,
    "name": "Weddington, NC",
    "params_varying": 24,
-   "runtime_min": 0.9,
-   "scored_date": "2026-07-16",
+   "runtime_min": 2.9,
+   "scored_date": "2026-12-27",
    "site_count": 93,
    "slug": "weddington",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.4682,
+    "composite": 57.4812,
     "lat": 35.0716,
     "lon": -80.8482,
     "rank": 1,
@@ -2195,7 +2195,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.4283,
+    "composite": 59.3593,
     "lat": 36.0129,
     "lon": -79.8175,
     "rank": 1,
@@ -2226,11 +2226,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.767,
-    "lat": 36.3339,
-    "lon": -79.6585,
+    "composite": 52.002,
+    "lat": 36.3439,
+    "lon": -79.6809,
     "rank": 1,
-    "segment_id": 22
+    "segment_id": 13
    }
   },
   {
@@ -2257,7 +2257,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.6011,
+    "composite": 53.9473,
     "lat": 35.2439,
     "lon": -81.3169,
     "rank": 1,
@@ -2288,9 +2288,9 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 66.9271,
-    "lat": 36.0519,
-    "lon": -80.3685,
+    "composite": 66.34,
+    "lat": 36.0797,
+    "lon": -80.3645,
     "rank": 1,
     "segment_id": 29
    }
@@ -2319,7 +2319,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.4954,
+    "composite": 61.3945,
     "lat": 36.3715,
     "lon": -79.6913,
     "rank": 1,
@@ -2350,7 +2350,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.7767,
+    "composite": 55.0805,
     "lat": 35.6273,
     "lon": -81.2308,
     "rank": 1,
@@ -2381,11 +2381,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.7023,
-    "lat": 36.1474,
-    "lon": -78.7763,
+    "composite": 51.8532,
+    "lat": 36.149,
+    "lon": -78.7457,
     "rank": 1,
-    "segment_id": 18
+    "segment_id": 16
    }
   },
   {
@@ -2412,7 +2412,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.8812,
+    "composite": 51.7651,
     "lat": 35.2227,
     "lon": -80.5041,
     "rank": 1,
@@ -2443,7 +2443,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.5708,
+    "composite": 53.467,
     "lat": 35.4234,
     "lon": -82.1689,
     "rank": 1,
@@ -2474,11 +2474,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.2741,
-    "lat": 35.52,
-    "lon": -78.3406,
+    "composite": 59.1779,
+    "lat": 35.5077,
+    "lon": -78.3475,
     "rank": 1,
-    "segment_id": 20
+    "segment_id": 27
    }
   },
   {
@@ -2505,7 +2505,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 48.9476,
+    "composite": 49.7028,
     "lat": 35.3143,
     "lon": -80.6612,
     "rank": 1,
@@ -2536,11 +2536,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.1299,
-    "lat": 35.4121,
-    "lon": -81.5672,
+    "composite": 54.5372,
+    "lat": 35.4349,
+    "lon": -81.481,
     "rank": 1,
-    "segment_id": 38
+    "segment_id": 28
    }
   },
   {
@@ -2567,7 +2567,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.5521,
+    "composite": 53.028,
     "lat": 36.0745,
     "lon": -79.2634,
     "rank": 1,
@@ -2598,7 +2598,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.6021,
+    "composite": 50.1021,
     "lat": 35.2454,
     "lon": -81.0204,
     "rank": 1,
@@ -2621,19 +2621,19 @@
    "mask_removed": 0,
    "name": "Waxhaw, NC",
    "params_varying": 23,
-   "runtime_min": 0.3,
-   "scored_date": "2026-07-16",
+   "runtime_min": 4.2,
+   "scored_date": "2026-12-27",
    "site_count": 67,
    "slug": "waxhaw",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.3552,
-    "lat": 34.9431,
-    "lon": -80.773,
+    "composite": 57.2774,
+    "lat": 34.9536,
+    "lon": -80.7673,
     "rank": 1,
-    "segment_id": 35
+    "segment_id": 7
    }
   },
   {
@@ -2652,19 +2652,19 @@
    "mask_removed": 1,
    "name": "Mount Airy, NC",
    "params_varying": 24,
-   "runtime_min": 0.3,
-   "scored_date": "2026-07-16",
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
    "site_count": 48,
    "slug": "mount-airy",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.7482,
-    "lat": 36.4979,
-    "lon": -80.5983,
+    "composite": 60.3458,
+    "lat": 36.5045,
+    "lon": -80.6189,
     "rank": 1,
-    "segment_id": 14
+    "segment_id": 10
    }
   },
   {
@@ -2722,7 +2722,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.7161,
+    "composite": 57.1983,
     "lat": 35.2982,
     "lon": -80.9792,
     "rank": 1,
@@ -2753,11 +2753,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.4943,
-    "lat": 33.9798,
-    "lon": -78.3768,
+    "composite": 53.2121,
+    "lat": 33.9695,
+    "lon": -78.3829,
     "rank": 1,
-    "segment_id": 10
+    "segment_id": 9
    }
   },
   {
@@ -2784,7 +2784,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.1411,
+    "composite": 53.6057,
     "lat": 35.7739,
     "lon": -78.53,
     "rank": 1,
@@ -2815,7 +2815,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.4828,
+    "composite": 50.5532,
     "lat": 35.8008,
     "lon": -78.3415,
     "rank": 1,
@@ -2846,7 +2846,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.2563,
+    "composite": 63.3244,
     "lat": 35.4838,
     "lon": -81.2562,
     "rank": 1,
@@ -2877,11 +2877,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.6254,
-    "lat": 35.4608,
-    "lon": -83.0027,
+    "composite": 51.7685,
+    "lat": 35.4984,
+    "lon": -82.9869,
     "rank": 1,
-    "segment_id": 21
+    "segment_id": 28
    }
   },
   {
@@ -2908,7 +2908,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.7349,
+    "composite": 52.8724,
     "lat": 35.7588,
     "lon": -79.1534,
     "rank": 1,
@@ -2939,7 +2939,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.2743,
+    "composite": 61.8295,
     "lat": 35.3231,
     "lon": -81.8691,
     "rank": 1,
@@ -2970,7 +2970,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.2258,
+    "composite": 56.3698,
     "lat": 35.6782,
     "lon": -80.8847,
     "rank": 1,
@@ -3001,7 +3001,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 48.7105,
+    "composite": 50.5846,
     "lat": 35.2335,
     "lon": -80.433,
     "rank": 1,
@@ -3032,11 +3032,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 64.8155,
-    "lat": 35.5482,
-    "lon": -77.055,
+    "composite": 62.8769,
+    "lat": 35.5356,
+    "lon": -77.0438,
     "rank": 1,
-    "segment_id": 9
+    "segment_id": 11
    }
   },
   {
@@ -3094,7 +3094,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 62.0403,
+    "composite": 62.8628,
     "lat": 35.2899,
     "lon": -82.4102,
     "rank": 1,
@@ -3125,7 +3125,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.7808,
+    "composite": 59.1523,
     "lat": 35.9161,
     "lon": -80.5276,
     "rank": 1,
@@ -3156,11 +3156,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 48.8098,
-    "lat": 35.3363,
-    "lon": -82.4653,
+    "composite": 50.6077,
+    "lat": 35.3044,
+    "lon": -82.4594,
     "rank": 1,
-    "segment_id": 9
+    "segment_id": 27
    }
   },
   {
@@ -3187,7 +3187,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.8829,
+    "composite": 54.6128,
     "lat": 34.7517,
     "lon": -76.831,
     "rank": 1,
@@ -3249,11 +3249,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.0923,
-    "lat": 36.0111,
-    "lon": -80.2701,
+    "composite": 58.6476,
+    "lat": 36.0104,
+    "lon": -80.2725,
     "rank": 1,
-    "segment_id": 1
+    "segment_id": 8
    }
   },
   {
@@ -3280,7 +3280,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.7631,
+    "composite": 63.5171,
     "lat": 35.0025,
     "lon": -78.3422,
     "rank": 1,
@@ -3342,7 +3342,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 62.1961,
+    "composite": 59.6961,
     "lat": 35.4076,
     "lon": -78.8135,
     "rank": 1,
@@ -3373,7 +3373,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.2095,
+    "composite": 60.0527,
     "lat": 36.192,
     "lon": -80.3328,
     "rank": 1,
@@ -3404,7 +3404,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 55.9136,
+    "composite": 57.4513,
     "lat": 34.9268,
     "lon": -79.7653,
     "rank": 1,
@@ -3426,7 +3426,7 @@
    "gate_removed": 0,
    "mask_removed": 9,
    "name": "Morehead City, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 0.7,
    "scored_date": "2026-07-16",
    "site_count": 3,
@@ -3435,7 +3435,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 73.0517,
+    "composite": 71.4984,
     "lat": 34.7294,
     "lon": -76.7343,
     "rank": 1,
@@ -3489,19 +3489,19 @@
    "mask_removed": 1,
    "name": "Calabash, NC",
    "params_varying": 21,
-   "runtime_min": 0.4,
-   "scored_date": "2026-07-16",
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
    "site_count": 25,
    "slug": "calabash",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.3128,
-    "lat": 33.9423,
-    "lon": -78.4596,
+    "composite": 57.3043,
+    "lat": 33.9212,
+    "lon": -78.5832,
     "rank": 1,
-    "segment_id": 4
+    "segment_id": 12
    }
   },
   {
@@ -3528,7 +3528,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 55.0959,
+    "composite": 55.9116,
     "lat": 34.2838,
     "lon": -78.1142,
     "rank": 1,
@@ -3559,7 +3559,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.4895,
+    "composite": 55.5361,
     "lat": 35.1377,
     "lon": -79.5426,
     "rank": 1,
@@ -3581,7 +3581,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Dunn, NC",
-   "params_varying": 24,
+   "params_varying": 23,
    "runtime_min": 2.0,
    "scored_date": "2026-07-16",
    "site_count": 16,
@@ -3590,7 +3590,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.7221,
+    "composite": 50.4803,
     "lat": 35.3116,
     "lon": -78.6456,
     "rank": 1,
@@ -3621,11 +3621,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.8966,
-    "lat": 36.3866,
-    "lon": -79.3362,
+    "composite": 56.7041,
+    "lat": 36.3938,
+    "lon": -79.3512,
     "rank": 1,
-    "segment_id": 12
+    "segment_id": 8
    }
   },
   {
@@ -3674,7 +3674,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Elkin, NC",
-   "params_varying": 23,
+   "params_varying": 22,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 31,
@@ -3683,7 +3683,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 65.849,
+    "composite": 69.7017,
     "lat": 36.2436,
     "lon": -80.8544,
     "rank": 1,
@@ -3714,7 +3714,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.8948,
+    "composite": 59.8025,
     "lat": 35.6771,
     "lon": -82.0027,
     "rank": 1,
@@ -3745,7 +3745,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.5882,
+    "composite": 54.656,
     "lat": 35.6048,
     "lon": -82.3612,
     "rank": 1,
@@ -3776,7 +3776,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 63.6384,
+    "composite": 63.7782,
     "lat": 35.7238,
     "lon": -79.4663,
     "rank": 1,
@@ -3807,7 +3807,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.9126,
+    "composite": 55.6054,
     "lat": 35.5873,
     "lon": -81.2376,
     "rank": 1,
@@ -3830,15 +3830,15 @@
    "mask_removed": 0,
    "name": "Pineville, NC",
    "params_varying": 25,
-   "runtime_min": 0.2,
-   "scored_date": "2026-07-16",
+   "runtime_min": 1.0,
+   "scored_date": "2026-12-27",
    "site_count": 26,
    "slug": "pineville",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.7332,
+    "composite": 50.733,
     "lat": 35.1197,
     "lon": -80.8676,
     "rank": 1,
@@ -3869,7 +3869,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.4697,
+    "composite": 58.9697,
     "lat": 36.1537,
     "lon": -81.148,
     "rank": 1,
@@ -3900,7 +3900,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.3125,
+    "composite": 55.8125,
     "lat": 35.8009,
     "lon": -78.3418,
     "rank": 1,
@@ -3955,11 +3955,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.6194,
-    "lat": 35.804,
-    "lon": -81.4263,
+    "composite": 51.9867,
+    "lat": 35.8378,
+    "lon": -81.4756,
     "rank": 1,
-    "segment_id": 8
+    "segment_id": 3
    }
   },
   {
@@ -3986,7 +3986,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.857,
+    "composite": 58.4525,
     "lat": 34.9622,
     "lon": -80.0516,
     "rank": 1,
@@ -4017,11 +4017,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 65.279,
-    "lat": 36.1531,
-    "lon": -81.1579,
+    "composite": 66.4297,
+    "lat": 36.1448,
+    "lon": -81.1517,
     "rank": 1,
-    "segment_id": 16
+    "segment_id": 14
    }
   },
   {
@@ -4048,7 +4048,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.8726,
+    "composite": 60.9509,
     "lat": 35.4507,
     "lon": -80.8624,
     "rank": 1,
@@ -4079,7 +4079,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 68.1782,
+    "composite": 69.1547,
     "lat": 36.2139,
     "lon": -81.8774,
     "rank": 1,
@@ -4141,7 +4141,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.4684,
+    "composite": 49.9684,
     "lat": 35.5788,
     "lon": -78.3201,
     "rank": 1,
@@ -4172,7 +4172,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.9172,
+    "composite": 52.1046,
     "lat": 35.4215,
     "lon": -82.513,
     "rank": 1,
@@ -4194,7 +4194,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Highlands, NC",
-   "params_varying": 20,
+   "params_varying": 19,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 20,
@@ -4203,7 +4203,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.5755,
+    "composite": 63.001,
     "lat": 35.063,
     "lon": -83.2124,
     "rank": 1,
@@ -4256,7 +4256,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "King, NC",
-   "params_varying": 23,
+   "params_varying": 22,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 17,
@@ -4265,7 +4265,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 63.7455,
+    "composite": 66.9598,
     "lat": 36.2513,
     "lon": -80.3226,
     "rank": 1,
@@ -4296,7 +4296,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.6709,
+    "composite": 56.1164,
     "lat": 35.4155,
     "lon": -81.3705,
     "rank": 1,
@@ -4327,7 +4327,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.8797,
+    "composite": 54.2398,
     "lat": 36.0746,
     "lon": -79.1141,
     "rank": 1,
@@ -4358,7 +4358,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.2563,
+    "composite": 57.0182,
     "lat": 34.5563,
     "lon": -77.9243,
     "rank": 1,
@@ -4380,7 +4380,7 @@
    "gate_removed": 0,
    "mask_removed": 5,
    "name": "Kill Devil Hills, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -4389,7 +4389,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 69.6213,
+    "composite": 71.9163,
     "lat": 36.0238,
     "lon": -75.6772,
     "rank": 1,
@@ -4451,7 +4451,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 64.1804,
+    "composite": 64.4786,
     "lat": 34.3327,
     "lon": -78.7141,
     "rank": 1,
@@ -4513,7 +4513,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.3827,
+    "composite": 51.0796,
     "lat": 35.3592,
     "lon": -81.9579,
     "rank": 1,
@@ -4575,11 +4575,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.4222,
-    "lat": 35.2688,
-    "lon": -82.7007,
+    "composite": 55.6706,
+    "lat": 35.2302,
+    "lon": -82.7404,
     "rank": 1,
-    "segment_id": 2
+    "segment_id": 9
    }
   },
   {
@@ -4628,7 +4628,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Hamlet, NC",
-   "params_varying": 22,
+   "params_varying": 21,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 16,
@@ -4637,7 +4637,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.4776,
+    "composite": 63.6918,
     "lat": 34.8746,
     "lon": -79.7012,
     "rank": 1,
@@ -4730,7 +4730,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.4414,
+    "composite": 56.5345,
     "lat": 35.1866,
     "lon": -83.3716,
     "rank": 1,
@@ -4761,11 +4761,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 48.1438,
-    "lat": 35.7706,
-    "lon": -81.4216,
+    "composite": 49.5692,
+    "lat": 35.819,
+    "lon": -81.4493,
     "rank": 1,
-    "segment_id": 7
+    "segment_id": 0
    }
   },
   {
@@ -4792,7 +4792,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.9555,
+    "composite": 54.9116,
     "lat": 35.5389,
     "lon": -77.3726,
     "rank": 1,
@@ -4823,7 +4823,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.8056,
+    "composite": 58.8986,
     "lat": 34.6892,
     "lon": -77.0417,
     "rank": 1,
@@ -4854,11 +4854,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.46,
-    "lat": 35.9766,
-    "lon": -77.9434,
+    "composite": 56.8158,
+    "lat": 35.9812,
+    "lon": -77.9339,
     "rank": 1,
-    "segment_id": 5
+    "segment_id": 8
    }
   },
   {
@@ -4885,7 +4885,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.7512,
+    "composite": 50.2512,
     "lat": 35.7114,
     "lon": -81.0954,
     "rank": 1,
@@ -4978,7 +4978,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 73.1826,
+    "composite": 75.8519,
     "lat": 35.8642,
     "lon": -77.0627,
     "rank": 1,
@@ -5040,11 +5040,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.6179,
-    "lat": 36.2801,
-    "lon": -76.9995,
+    "composite": 53.042,
+    "lat": 36.2867,
+    "lon": -77.004,
     "rank": 1,
-    "segment_id": 3
+    "segment_id": 2
    }
   },
   {
@@ -5102,7 +5102,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.1039,
+    "composite": 56.3324,
     "lat": 35.3327,
     "lon": -78.682,
     "rank": 1,
@@ -5133,7 +5133,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.8129,
+    "composite": 62.1574,
     "lat": 34.9747,
     "lon": -79.2171,
     "rank": 1,
@@ -5195,7 +5195,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.6546,
+    "composite": 61.1129,
     "lat": 35.8213,
     "lon": -79.8095,
     "rank": 1,
@@ -5226,7 +5226,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.45,
+    "composite": 50.5431,
     "lat": 35.9199,
     "lon": -82.0795,
     "rank": 1,
@@ -5319,11 +5319,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 64.2165,
-    "lat": 35.7931,
-    "lon": -82.6732,
+    "composite": 64.0266,
+    "lat": 35.7963,
+    "lon": -82.6666,
     "rank": 1,
-    "segment_id": 9
+    "segment_id": 3
    }
   },
   {
@@ -5341,7 +5341,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Weaverville, NC",
-   "params_varying": 22,
+   "params_varying": 21,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 15,
@@ -5350,7 +5350,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.248,
+    "composite": 62.5041,
     "lat": 35.6868,
     "lon": -82.5684,
     "rank": 1,
@@ -5443,7 +5443,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 64.7622,
+    "composite": 66.2478,
     "lat": 35.139,
     "lon": -76.801,
     "rank": 1,
@@ -5474,7 +5474,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.4076,
+    "composite": 53.5095,
     "lat": 35.4661,
     "lon": -77.4003,
     "rank": 1,
@@ -5505,7 +5505,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.9836,
+    "composite": 53.1176,
     "lat": 35.2253,
     "lon": -82.2285,
     "rank": 1,
@@ -5536,7 +5536,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.4564,
+    "composite": 57.7423,
     "lat": 35.5236,
     "lon": -82.8399,
     "rank": 1,
@@ -5558,7 +5558,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Red Cross, NC",
-   "params_varying": 22,
+   "params_varying": 21,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 11,
@@ -5567,7 +5567,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.5363,
+    "composite": 61.0886,
     "lat": 35.2723,
     "lon": -80.3317,
     "rank": 1,
@@ -5598,7 +5598,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.7439,
+    "composite": 55.9262,
     "lat": 35.3749,
     "lon": -79.868,
     "rank": 1,
@@ -5629,7 +5629,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.0786,
+    "composite": 53.5786,
     "lat": 35.4074,
     "lon": -80.4544,
     "rank": 1,
@@ -5660,11 +5660,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 48.1698,
-    "lat": 34.752,
-    "lon": -77.1015,
+    "composite": 49.2292,
+    "lat": 34.7251,
+    "lon": -77.0852,
     "rank": 1,
-    "segment_id": 0
+    "segment_id": 3
    }
   },
   {
@@ -5691,7 +5691,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.8769,
+    "composite": 63.7653,
     "lat": 36.3885,
     "lon": -79.9798,
     "rank": 1,
@@ -5775,7 +5775,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Mount Gilead, NC",
-   "params_varying": 21,
+   "params_varying": 20,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 11,
@@ -5784,7 +5784,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.0701,
+    "composite": 60.6876,
     "lat": 35.2147,
     "lon": -80.0249,
     "rank": 1,
@@ -5815,7 +5815,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.9475,
+    "composite": 60.5446,
     "lat": 35.0009,
     "lon": -76.8444,
     "rank": 1,
@@ -5877,7 +5877,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 62.3441,
+    "composite": 59.8441,
     "lat": 35.2375,
     "lon": -79.2871,
     "rank": 1,
@@ -5900,19 +5900,19 @@
    "mask_removed": 0,
    "name": "Tabor City, NC",
    "params_varying": 19,
-   "runtime_min": 0.2,
-   "scored_date": "2026-07-16",
+   "runtime_min": 2.0,
+   "scored_date": "2026-12-27",
    "site_count": 7,
    "slug": "tabor-city",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.1881,
-    "lat": 34.1568,
-    "lon": -78.8657,
+    "composite": 51.5815,
+    "lat": 34.1443,
+    "lon": -78.8498,
     "rank": 1,
-    "segment_id": 2
+    "segment_id": 5
    }
   },
   {
@@ -6001,11 +6001,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.0051,
-    "lat": 35.6106,
-    "lon": -77.5905,
+    "composite": 58.4295,
+    "lat": 35.5755,
+    "lon": -77.5999,
     "rank": 1,
-    "segment_id": 0
+    "segment_id": 4
    }
   },
   {
@@ -6063,7 +6063,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 62.6765,
+    "composite": 63.7234,
     "lat": 34.7247,
     "lon": -77.9825,
     "rank": 1,
@@ -6125,7 +6125,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.0824,
+    "composite": 56.7616,
     "lat": 35.3742,
     "lon": -83.222,
     "rank": 1,
@@ -6249,7 +6249,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 74.655,
+    "composite": 75.7052,
     "lat": 36.4731,
     "lon": -77.0076,
     "rank": 1,
@@ -6311,7 +6311,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.8794,
+    "composite": 57.3794,
     "lat": 36.0954,
     "lon": -78.2987,
     "rank": 1,
@@ -6435,7 +6435,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.1954,
+    "composite": 58.4654,
     "lat": 35.3368,
     "lon": -81.0643,
     "rank": 1,
@@ -6466,7 +6466,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 48.8165,
+    "composite": 46.3165,
     "lat": 35.0106,
     "lon": -80.1702,
     "rank": 1,
@@ -6559,7 +6559,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.5565,
+    "composite": 56.9517,
     "lat": 36.1314,
     "lon": -80.6366,
     "rank": 1,
@@ -6590,9 +6590,9 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.4504,
-    "lat": 35.6948,
-    "lon": -81.1486,
+    "composite": 54.1279,
+    "lat": 35.6966,
+    "lon": -81.1591,
     "rank": 1,
     "segment_id": 3
    }
@@ -6683,11 +6683,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.096,
-    "lat": 35.8903,
-    "lon": -82.8256,
+    "composite": 58.3208,
+    "lat": 35.889,
+    "lon": -82.8101,
     "rank": 1,
-    "segment_id": 7
+    "segment_id": 3
    }
   },
   {
@@ -6798,7 +6798,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Four Oaks, NC",
-   "params_varying": 21,
+   "params_varying": 20,
    "runtime_min": 0.3,
    "scored_date": "2026-07-16",
    "site_count": 7,
@@ -6807,11 +6807,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 51.0205,
-    "lat": 35.4663,
-    "lon": -78.4046,
+    "composite": 51.6953,
+    "lat": 35.4297,
+    "lon": -78.4146,
     "rank": 1,
-    "segment_id": 0
+    "segment_id": 1
    }
   },
   {
@@ -6869,7 +6869,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 55.6696,
+    "composite": 55.6758,
     "lat": 34.4999,
     "lon": -79.1064,
     "rank": 1,
@@ -6953,7 +6953,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Grifton, NC",
-   "params_varying": 20,
+   "params_varying": 19,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 4,
@@ -6962,7 +6962,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 65.2311,
+    "composite": 67.4535,
     "lat": 35.3628,
     "lon": -77.4278,
     "rank": 1,
@@ -6984,7 +6984,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Wingate, NC",
-   "params_varying": 22,
+   "params_varying": 21,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 8,
@@ -6993,7 +6993,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.1215,
+    "composite": 58.1181,
     "lat": 34.9955,
     "lon": -80.4431,
     "rank": 1,
@@ -7024,7 +7024,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.987,
+    "composite": 60.3358,
     "lat": 35.3988,
     "lon": -81.1996,
     "rank": 1,
@@ -7086,7 +7086,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.4824,
+    "composite": 60.3512,
     "lat": 36.0767,
     "lon": -79.5434,
     "rank": 1,
@@ -7108,7 +7108,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Murphy, NC",
-   "params_varying": 18,
+   "params_varying": 17,
    "runtime_min": 0.3,
    "scored_date": "2026-07-16",
    "site_count": 9,
@@ -7117,7 +7117,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.604,
+    "composite": 58.1761,
     "lat": 35.0994,
     "lon": -84.0242,
     "rank": 1,
@@ -7179,7 +7179,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.9166,
+    "composite": 59.2674,
     "lat": 36.2914,
     "lon": -80.1424,
     "rank": 1,
@@ -7265,7 +7265,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.0696,
+    "composite": 59.1693,
     "lat": 35.4812,
     "lon": -80.2318,
     "rank": 1,
@@ -7382,11 +7382,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.2296,
-    "lat": 36.4919,
-    "lon": -81.1065,
+    "composite": 54.6214,
+    "lat": 36.4967,
+    "lon": -81.1164,
     "rank": 1,
-    "segment_id": 4
+    "segment_id": 3
    }
   },
   {
@@ -7444,11 +7444,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.8258,
-    "lat": 35.2896,
-    "lon": -77.8038,
+    "composite": 58.1594,
+    "lat": 35.308,
+    "lon": -77.7662,
     "rank": 1,
-    "segment_id": 5
+    "segment_id": 2
    }
   },
   {
@@ -7537,7 +7537,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 65.0537,
+    "composite": 67.5115,
     "lat": 34.539,
     "lon": -78.7898,
     "rank": 1,
@@ -7623,7 +7623,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.2175,
+    "composite": 54.7452,
     "lat": 35.4281,
     "lon": -83.4467,
     "rank": 1,
@@ -7685,7 +7685,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.549,
+    "composite": 53.9129,
     "lat": 36.405,
     "lon": -81.4898,
     "rank": 1,
@@ -7862,7 +7862,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Pilot Mountain, NC",
-   "params_varying": 20,
+   "params_varying": 19,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 6,
@@ -7871,7 +7871,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.3228,
+    "composite": 64.33,
     "lat": 36.3804,
     "lon": -80.4827,
     "rank": 1,
@@ -7902,7 +7902,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.9629,
+    "composite": 63.0133,
     "lat": 36.3752,
     "lon": -80.7223,
     "rank": 1,
@@ -7964,11 +7964,11 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.0412,
-    "lat": 35.7304,
-    "lon": -79.6562,
+    "composite": 57.903,
+    "lat": 35.7347,
+    "lon": -79.6626,
     "rank": 1,
-    "segment_id": 4
+    "segment_id": 2
    }
   },
   {
@@ -8018,15 +8018,15 @@
    "mask_removed": 0,
    "name": "Tryon, NC",
    "params_varying": 22,
-   "runtime_min": 0.2,
-   "scored_date": "2026-07-16",
+   "runtime_min": 2.3,
+   "scored_date": "2026-12-27",
    "site_count": 7,
    "slug": "tryon",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.0809,
+    "composite": 54.1655,
     "lat": 35.2194,
     "lon": -82.2346,
     "rank": 1,
@@ -8141,7 +8141,7 @@
    "gate_removed": 0,
    "mask_removed": 2,
    "name": "Kenly, NC",
-   "params_varying": 19,
+   "params_varying": 18,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -8150,7 +8150,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 50.2387,
+    "composite": 52.5337,
     "lat": 35.6205,
     "lon": -78.1177,
     "rank": 1,
@@ -8227,7 +8227,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Bayboro, NC",
-   "params_varying": 18,
+   "params_varying": 17,
    "runtime_min": 0.3,
    "scored_date": "2026-07-16",
    "site_count": 4,
@@ -8236,7 +8236,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 69.23,
+    "composite": 68.159,
     "lat": 35.1446,
     "lon": -76.7664,
     "rank": 1,
@@ -8391,7 +8391,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.932,
+    "composite": 62.7583,
     "lat": 35.2834,
     "lon": -81.6819,
     "rank": 1,
@@ -8475,7 +8475,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Wade, NC",
-   "params_varying": 19,
+   "params_varying": 18,
    "runtime_min": 0.7,
    "scored_date": "2026-07-16",
    "site_count": 4,
@@ -8484,7 +8484,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 69.8537,
+    "composite": 71.1694,
     "lat": 35.1608,
     "lon": -78.75,
     "rank": 1,
@@ -8506,7 +8506,7 @@
    "gate_removed": 0,
    "mask_removed": 1,
    "name": "Vanceboro, NC",
-   "params_varying": 19,
+   "params_varying": 18,
    "runtime_min": 0.6,
    "scored_date": "2026-07-16",
    "site_count": 3,
@@ -8515,7 +8515,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 68.1594,
+    "composite": 67.3816,
     "lat": 35.301,
     "lon": -77.1504,
     "rank": 1,
@@ -8608,7 +8608,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.1092,
+    "composite": 54.2022,
     "lat": 36.4839,
     "lon": -77.6529,
     "rank": 1,
@@ -8661,7 +8661,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Richlands, NC",
-   "params_varying": 20,
+   "params_varying": 19,
    "runtime_min": 0.7,
    "scored_date": "2026-07-16",
    "site_count": 3,
@@ -8670,7 +8670,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 63.9443,
+    "composite": 66.2393,
     "lat": 34.8861,
     "lon": -77.5345,
     "rank": 1,
@@ -8692,7 +8692,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Andrews, NC",
-   "params_varying": 22,
+   "params_varying": 21,
    "runtime_min": 0.4,
    "scored_date": "2026-07-16",
    "site_count": 6,
@@ -8701,7 +8701,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.4425,
+    "composite": 57.0776,
     "lat": 35.2069,
     "lon": -83.8156,
     "rank": 1,
@@ -8763,7 +8763,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 63.0982,
+    "composite": 65.1503,
     "lat": 35.916,
     "lon": -82.2849,
     "rank": 1,
@@ -8794,7 +8794,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.1399,
+    "composite": 55.0257,
     "lat": 35.4365,
     "lon": -79.583,
     "rank": 1,
@@ -8880,7 +8880,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.0028,
+    "composite": 63.8722,
     "lat": 35.4465,
     "lon": -77.66,
     "rank": 1,
@@ -8942,7 +8942,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.8289,
+    "composite": 57.7251,
     "lat": 35.7189,
     "lon": -80.6719,
     "rank": 1,
@@ -9174,7 +9174,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Wagram, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -9183,7 +9183,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.1774,
+    "composite": 62.4723,
     "lat": 34.886,
     "lon": -79.3842,
     "rank": 1,
@@ -9236,7 +9236,7 @@
    "gate_removed": 0,
    "mask_removed": 1,
    "name": "Roseboro, NC",
-   "params_varying": 20,
+   "params_varying": 19,
    "runtime_min": 0.3,
    "scored_date": "2026-07-16",
    "site_count": 4,
@@ -9245,7 +9245,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.0872,
+    "composite": 58.0588,
     "lat": 34.9412,
     "lon": -78.5288,
     "rank": 1,
@@ -9572,7 +9572,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.0638,
+    "composite": 59.9522,
     "lat": 36.1934,
     "lon": -77.6745,
     "rank": 1,
@@ -9696,7 +9696,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.4897,
+    "composite": 56.91,
     "lat": 35.3423,
     "lon": -81.7401,
     "rank": 1,
@@ -9749,7 +9749,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Clarkton, NC",
-   "params_varying": 19,
+   "params_varying": 18,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 4,
@@ -9758,7 +9758,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.5021,
+    "composite": 62.7021,
     "lat": 34.4783,
     "lon": -78.6522,
     "rank": 1,
@@ -9842,7 +9842,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Old Fort, NC",
-   "params_varying": 20,
+   "params_varying": 19,
    "runtime_min": 0.3,
    "scored_date": "2026-07-16",
    "site_count": 4,
@@ -9851,7 +9851,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 57.3841,
+    "composite": 59.6791,
     "lat": 35.6324,
     "lon": -82.1666,
     "rank": 1,
@@ -10153,19 +10153,19 @@
    "mask_removed": 0,
    "name": "Marietta, NC",
    "params_varying": 11,
-   "runtime_min": 0.2,
-   "scored_date": "2026-07-16",
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
    "site_count": 2,
    "slug": "marietta",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.8509,
-    "lat": 34.3553,
-    "lon": -79.1064,
+    "composite": 51.3665,
+    "lat": 34.3605,
+    "lon": -79.1309,
     "rank": 1,
-    "segment_id": 1
+    "segment_id": 0
    }
   },
   {
@@ -10245,7 +10245,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Ronda, NC",
-   "params_varying": 18,
+   "params_varying": 17,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 4,
@@ -10254,7 +10254,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.7207,
+    "composite": 62.9864,
     "lat": 36.2209,
     "lon": -80.9317,
     "rank": 1,
@@ -10307,7 +10307,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Magnolia, NC",
-   "params_varying": 16,
+   "params_varying": 15,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -10316,7 +10316,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.9277,
+    "composite": 58.6327,
     "lat": 34.9127,
     "lon": -78.0361,
     "rank": 1,
@@ -10648,7 +10648,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Pinetops, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -10657,7 +10657,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.1573,
+    "composite": 63.4523,
     "lat": 35.8081,
     "lon": -77.6264,
     "rank": 1,
@@ -10889,7 +10889,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Peachland, NC",
-   "params_varying": 18,
+   "params_varying": 17,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 3,
@@ -10898,7 +10898,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.398,
+    "composite": 53.327,
     "lat": 35.0058,
     "lon": -80.2617,
     "rank": 1,
@@ -10920,7 +10920,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Oak City, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -10929,7 +10929,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 54.0723,
+    "composite": 56.3673,
     "lat": 35.945,
     "lon": -77.3053,
     "rank": 1,
@@ -10982,7 +10982,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Chocowinity, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 0.2,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -10991,7 +10991,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 52.4419,
+    "composite": 54.7368,
     "lat": 35.5026,
     "lon": -77.0884,
     "rank": 1,
@@ -11106,16 +11106,16 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Gibson, NC",
-   "params_varying": 17,
-   "runtime_min": 0.3,
-   "scored_date": "2026-07-16",
+   "params_varying": 16,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
    "site_count": 3,
    "slug": "gibson",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 71.1788,
+    "composite": 72.6529,
     "lat": 34.7552,
     "lon": -79.6158,
     "rank": 1,
@@ -11200,8 +11200,8 @@
    "mask_removed": 0,
    "name": "Grover, NC",
    "params_varying": 17,
-   "runtime_min": 0.4,
-   "scored_date": "2026-07-16",
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
    "site_count": 2,
    "slug": "grover",
    "state": "NC",
@@ -11261,7 +11261,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Garysburg, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 0.3,
    "scored_date": "2026-07-16",
    "site_count": 3,
@@ -11270,7 +11270,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 64.0904,
+    "composite": 66.3854,
     "lat": 36.438,
     "lon": -77.5434,
     "rank": 1,
@@ -11354,16 +11354,16 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "McFarlan, NC",
-   "params_varying": 16,
-   "runtime_min": 6.8,
-   "scored_date": "2026-07-16",
+   "params_varying": 17,
+   "runtime_min": 1.8,
+   "scored_date": "2026-12-27",
    "site_count": 2,
    "slug": "mcfarlan",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 67.931,
+    "composite": 68.1919,
     "lat": 34.8218,
     "lon": -79.9623,
     "rank": 1,
@@ -11471,7 +11471,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Clyde, NC",
-   "params_varying": 16,
+   "params_varying": 15,
    "runtime_min": 8.2,
    "scored_date": "2026-07-16",
    "site_count": 3,
@@ -11480,7 +11480,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 59.9947,
+    "composite": 61.5628,
     "lat": 35.5343,
     "lon": -82.9147,
     "rank": 1,
@@ -11502,7 +11502,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Earl, NC",
-   "params_varying": 19,
+   "params_varying": 18,
    "runtime_min": 11.8,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -11511,7 +11511,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.4235,
+    "composite": 51.1285,
     "lat": 35.1921,
     "lon": -81.5136,
     "rank": 1,
@@ -11564,7 +11564,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Maysville, NC",
-   "params_varying": 16,
+   "params_varying": 15,
    "runtime_min": 1.1,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -11573,7 +11573,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.049,
+    "composite": 63.344,
     "lat": 34.8912,
     "lon": -77.2258,
     "rank": 1,
@@ -11719,7 +11719,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Cerro Gordo, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 8.4,
    "scored_date": "2026-07-16",
    "site_count": 2,
@@ -11728,7 +11728,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 62.1339,
+    "composite": 64.4289,
     "lat": 34.3187,
     "lon": -78.9214,
     "rank": 1,
@@ -11852,7 +11852,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 63.138,
+    "composite": 65.645,
     "lat": 36.0143,
     "lon": -82.1669,
     "rank": 1,
@@ -11976,7 +11976,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 67.1925,
+    "composite": 64.2855,
     "lat": 36.4096,
     "lon": -80.1951,
     "rank": 1,
@@ -12029,7 +12029,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Black Creek, NC",
-   "params_varying": 16,
+   "params_varying": 15,
    "runtime_min": 3.7,
    "scored_date": "2026-07-17",
    "site_count": 2,
@@ -12038,7 +12038,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 81.3849,
+    "composite": 83.6799,
     "lat": 35.6466,
     "lon": -77.9187,
     "rank": 1,
@@ -12123,17 +12123,17 @@
    "mask_removed": 0,
    "name": "Elk Park, NC",
    "params_varying": 19,
-   "runtime_min": 0.6,
-   "scored_date": "2026-07-17",
+   "runtime_min": 2.5,
+   "scored_date": "2026-12-27",
    "site_count": 4,
    "slug": "elk-park",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 48.8408,
-    "lat": 36.158,
-    "lon": -81.9635,
+    "composite": 49.1141,
+    "lat": 36.1579,
+    "lon": -81.9636,
     "rank": 1,
     "segment_id": 3
    }
@@ -12153,7 +12153,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Grimesland, NC",
-   "params_varying": 16,
+   "params_varying": 15,
    "runtime_min": 13.9,
    "scored_date": "2026-07-17",
    "site_count": 2,
@@ -12162,7 +12162,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.9119,
+    "composite": 59.9829,
     "lat": 35.5664,
     "lon": -77.2169,
     "rank": 1,
@@ -12215,7 +12215,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Lumber Bridge, NC",
-   "params_varying": 16,
+   "params_varying": 15,
    "runtime_min": 0.7,
    "scored_date": "2026-07-17",
    "site_count": 2,
@@ -12224,7 +12224,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.0651,
+    "composite": 56.4586,
     "lat": 34.8934,
     "lon": -79.0648,
     "rank": 1,
@@ -12277,7 +12277,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Robbinsville, NC",
-   "params_varying": 18,
+   "params_varying": 17,
    "runtime_min": 1.4,
    "scored_date": "2026-07-17",
    "site_count": 3,
@@ -12286,7 +12286,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 55.3953,
+    "composite": 57.0125,
     "lat": 35.3212,
     "lon": -83.8132,
     "rank": 1,
@@ -12339,7 +12339,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Hayesville, NC",
-   "params_varying": 19,
+   "params_varying": 18,
    "runtime_min": 11.0,
    "scored_date": "2026-07-17",
    "site_count": 5,
@@ -12348,7 +12348,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.5773,
+    "composite": 59.8566,
     "lat": 35.0436,
     "lon": -83.8147,
     "rank": 1,
@@ -12463,7 +12463,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Bunn, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 26.3,
    "scored_date": "2026-07-17",
    "site_count": 2,
@@ -12472,7 +12472,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 67.6213,
+    "composite": 66.5503,
     "lat": 35.9473,
     "lon": -78.2639,
     "rank": 1,
@@ -12983,7 +12983,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Proctorville, NC",
-   "params_varying": 18,
+   "params_varying": 17,
    "runtime_min": 10.9,
    "scored_date": "2026-07-17",
    "site_count": 3,
@@ -12992,7 +12992,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 64.6917,
+    "composite": 62.8366,
     "lat": 34.4747,
     "lon": -79.0417,
     "rank": 1,
@@ -13076,7 +13076,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Micro, NC",
-   "params_varying": 19,
+   "params_varying": 18,
    "runtime_min": 5.1,
    "scored_date": "2026-07-17",
    "site_count": 2,
@@ -13085,7 +13085,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 58.8991,
+    "composite": 60.9825,
     "lat": 35.5695,
     "lon": -78.1931,
     "rank": 1,
@@ -13169,7 +13169,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Turkey, NC",
-   "params_varying": 15,
+   "params_varying": 14,
    "runtime_min": 6.2,
    "scored_date": "2026-07-17",
    "site_count": 3,
@@ -13178,7 +13178,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 64.7904,
+    "composite": 62.7774,
     "lat": 35.0047,
     "lon": -78.1833,
     "rank": 1,
@@ -13201,15 +13201,15 @@
    "mask_removed": 0,
    "name": "Milton, NC",
    "params_varying": 12,
-   "runtime_min": 5.7,
-   "scored_date": "2026-07-17",
+   "runtime_min": 1.0,
+   "scored_date": "2026-12-27",
    "site_count": 3,
    "slug": "milton",
    "state": "NC",
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 69.0606,
+    "composite": 65.5266,
     "lat": 36.5345,
     "lon": -79.208,
     "rank": 1,
@@ -13231,7 +13231,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Lansing, NC",
-   "params_varying": 18,
+   "params_varying": 17,
    "runtime_min": 31.5,
    "scored_date": "2026-07-17",
    "site_count": 4,
@@ -13240,7 +13240,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 60.2735,
+    "composite": 58.7054,
     "lat": 36.4856,
     "lon": -81.494,
     "rank": 1,
@@ -13379,7 +13379,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Seven Springs, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 22.3,
    "scored_date": "2026-07-17",
    "site_count": 3,
@@ -13388,7 +13388,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.902,
+    "composite": 60.831,
     "lat": 35.233,
     "lon": -77.832,
     "rank": 1,
@@ -13410,7 +13410,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Pollocksville, NC",
-   "params_varying": 13,
+   "params_varying": 12,
    "runtime_min": 21.3,
    "scored_date": "2026-07-17",
    "site_count": 2,
@@ -13419,7 +13419,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 61.548,
+    "composite": 60.477,
     "lat": 35.0036,
     "lon": -77.2163,
     "rank": 1,
@@ -13450,7 +13450,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 53.182,
+    "composite": 50.275,
     "lat": 35.9582,
     "lon": -77.4587,
     "rank": 1,
@@ -13658,7 +13658,7 @@
    "gate_removed": 0,
    "mask_removed": 1,
    "name": "Tar Heel, NC",
-   "params_varying": 18,
+   "params_varying": 17,
    "runtime_min": 17.2,
    "scored_date": "2026-07-17",
    "site_count": 2,
@@ -13667,7 +13667,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 56.5605,
+    "composite": 55.4895,
     "lat": 34.7238,
     "lon": -78.8011,
     "rank": 1,
@@ -13689,7 +13689,7 @@
    "gate_removed": 0,
    "mask_removed": 0,
    "name": "Falkland, NC",
-   "params_varying": 17,
+   "params_varying": 16,
    "runtime_min": 0.6,
    "scored_date": "2026-07-17",
    "site_count": 2,
@@ -13698,7 +13698,7 @@
    "status": "ok",
    "tier": "town",
    "top_site": {
-    "composite": 71.4274,
+    "composite": 73.7223,
     "lat": 35.6881,
     "lon": -77.506,
     "rank": 1,
@@ -13853,7 +13853,7 @@
    "status": "ok",
    "tier": "cdp",
    "top_site": {
-    "composite": 63.7593,
+    "composite": 63.9049,
     "lat": 34.2578,
     "lon": -77.8831,
     "rank": 1,
@@ -13915,7 +13915,7 @@
    "status": "ok",
    "tier": "cdp",
    "top_site": {
-    "composite": 48.0501,
+    "composite": 49.0874,
     "lat": 35.2341,
     "lon": -78.9453,
     "rank": 1,
@@ -13977,7 +13977,7 @@
    "status": "ok",
    "tier": "cdp",
    "top_site": {
-    "composite": 64.4599,
+    "composite": 66.9037,
     "lat": 34.1593,
     "lon": -77.9318,
     "rank": 1,
@@ -14008,7 +14008,7 @@
    "status": "ok",
    "tier": "city",
    "top_site": {
-    "composite": 67.8131,
+    "composite": 64.9061,
     "lat": 33.4912,
     "lon": -112.117,
     "rank": 1,
@@ -14022,28 +14022,28 @@
     -75.004,
     40.1085
    ],
-   "candidates_pre_gate": 101,
+   "candidates_pre_gate": 106,
    "center": [
     -75.133346,
     40.009376
    ],
    "gate_removed": 0,
-   "mask_removed": 53,
+   "mask_removed": 55,
    "name": "Philadelphia, PA",
-   "params_varying": 22,
+   "params_varying": 21,
    "runtime_min": 2.8,
-   "scored_date": "2026-10-19",
-   "site_count": 101,
+   "scored_date": "2026-12-27",
+   "site_count": 106,
    "slug": "philadelphia-pa",
    "state": "PA",
    "status": "ok",
    "tier": "city",
    "top_site": {
-    "composite": 69.219,
-    "lat": 40.0145,
-    "lon": -75.0944,
+    "composite": 64.2589,
+    "lat": 40.0144,
+    "lon": -75.0943,
     "rank": 1,
-    "segment_id": 30
+    "segment_id": 32
    }
   },
   {
@@ -14070,7 +14070,7 @@
    "status": "ok",
    "tier": "city",
    "top_site": {
-    "composite": 69.7118,
+    "composite": 70.4959,
     "lat": 29.3882,
     "lon": -98.499,
     "rank": 1,
@@ -14101,7 +14101,7 @@
    "status": "ok",
    "tier": "city",
    "top_site": {
-    "composite": 54.2733,
+    "composite": 54.6134,
     "lat": 32.7449,
     "lon": -117.0891,
     "rank": 1,
@@ -14132,11 +14132,3326 @@
    "status": "ok",
    "tier": "city",
    "top_site": {
-    "composite": 53.2266,
+    "composite": 54.7491,
     "lat": 32.7263,
     "lon": -96.7364,
     "rank": 1,
     "segment_id": 77
+   }
+  },
+  {
+   "bbox": [
+    -121.9391,
+    37.1969,
+    -121.69,
+    37.3951
+   ],
+   "candidates_pre_gate": 137,
+   "center": [
+    -121.814552,
+    37.296011
+   ],
+   "gate_removed": 0,
+   "mask_removed": 80,
+   "name": "San Jose, CA",
+   "params_varying": 22,
+   "runtime_min": 2.7,
+   "scored_date": "2026-12-27",
+   "site_count": 137,
+   "slug": "san-jose-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 66.3383,
+    "lat": 37.3257,
+    "lon": -121.8908,
+    "rank": 1,
+    "segment_id": 121
+   }
+  },
+  {
+   "bbox": [
+    -97.8689,
+    30.1995,
+    -97.6394,
+    30.3977
+   ],
+   "candidates_pre_gate": 159,
+   "center": [
+    -97.754134,
+    30.298622
+   ],
+   "gate_removed": 0,
+   "mask_removed": 6,
+   "name": "Austin, TX",
+   "params_varying": 21,
+   "runtime_min": 3.2,
+   "scored_date": "2026-12-27",
+   "site_count": 159,
+   "slug": "austin-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.7753,
+    "lat": 30.2682,
+    "lon": -97.7506,
+    "rank": 1,
+    "segment_id": 40
+   }
+  },
+  {
+   "bbox": [
+    -81.7764,
+    30.2378,
+    -81.5468,
+    30.436
+   ],
+   "candidates_pre_gate": 69,
+   "center": [
+    -81.661603,
+    30.336864
+   ],
+   "gate_removed": 0,
+   "mask_removed": 14,
+   "name": "Jacksonville, FL",
+   "params_varying": 20,
+   "runtime_min": 2.9,
+   "scored_date": "2026-12-27",
+   "site_count": 69,
+   "slug": "jacksonville-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 57.347,
+    "lat": 30.3272,
+    "lon": -81.6696,
+    "rank": 1,
+    "segment_id": 32
+   }
+  },
+  {
+   "bbox": [
+    -97.4664,
+    32.6829,
+    -97.2045,
+    32.8811
+   ],
+   "candidates_pre_gate": 127,
+   "center": [
+    -97.348573,
+    32.781954
+   ],
+   "gate_removed": 0,
+   "mask_removed": 43,
+   "name": "Fort Worth, TX",
+   "params_varying": 20,
+   "runtime_min": 3.1,
+   "scored_date": "2026-12-27",
+   "site_count": 127,
+   "slug": "fort-worth-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.48,
+    "lat": 32.7843,
+    "lon": -97.3389,
+    "rank": 1,
+    "segment_id": 65
+   }
+  },
+  {
+   "bbox": [
+    -83.1359,
+    39.8848,
+    -82.8555,
+    40.083
+   ],
+   "candidates_pre_gate": 117,
+   "center": [
+    -82.984882,
+    39.983938
+   ],
+   "gate_removed": 0,
+   "mask_removed": 66,
+   "name": "Columbus, OH",
+   "params_varying": 21,
+   "runtime_min": 3.4,
+   "scored_date": "2026-12-27",
+   "site_count": 117,
+   "slug": "columbus-oh",
+   "state": "OH",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 52.8632,
+    "lat": 39.9592,
+    "lon": -83.0041,
+    "rank": 1,
+    "segment_id": 76
+   }
+  },
+  {
+   "bbox": [
+    -86.2749,
+    39.6776,
+    -86.017,
+    39.8758
+   ],
+   "candidates_pre_gate": 115,
+   "center": [
+    -86.145935,
+    39.776664
+   ],
+   "gate_removed": 0,
+   "mask_removed": 60,
+   "name": "Indianapolis, IN",
+   "params_varying": 22,
+   "runtime_min": 2.3,
+   "scored_date": "2026-12-27",
+   "site_count": 115,
+   "slug": "indianapolis-in",
+   "state": "IN",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 66.4419,
+    "lat": 39.7484,
+    "lon": -86.1262,
+    "rank": 1,
+    "segment_id": 77
+   }
+  },
+  {
+   "bbox": [
+    -122.4986,
+    47.5202,
+    -122.2045,
+    47.7184
+   ],
+   "candidates_pre_gate": 23,
+   "center": [
+    -122.351538,
+    47.619335
+   ],
+   "gate_removed": 0,
+   "mask_removed": 38,
+   "name": "Seattle, WA",
+   "params_varying": 22,
+   "runtime_min": 1.7,
+   "scored_date": "2026-12-27",
+   "site_count": 23,
+   "slug": "seattle-wa",
+   "state": "WA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 52.7205,
+    "lat": 47.661,
+    "lon": -122.2977,
+    "rank": 1,
+    "segment_id": 10
+   }
+  },
+  {
+   "bbox": [
+    -105.01,
+    39.6628,
+    -104.7522,
+    39.8609
+   ],
+   "candidates_pre_gate": 110,
+   "center": [
+    -104.881105,
+    39.76185
+   ],
+   "gate_removed": 0,
+   "mask_removed": 95,
+   "name": "Denver, CO",
+   "params_varying": 22,
+   "runtime_min": 2.4,
+   "scored_date": "2026-12-27",
+   "site_count": 110,
+   "slug": "denver-co",
+   "state": "CO",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 55.6367,
+    "lat": 39.7323,
+    "lon": -104.8889,
+    "rank": 1,
+    "segment_id": 93
+   }
+  },
+  {
+   "bbox": [
+    -97.6353,
+    35.368,
+    -97.392,
+    35.5662
+   ],
+   "candidates_pre_gate": 136,
+   "center": [
+    -97.513657,
+    35.467079
+   ],
+   "gate_removed": 0,
+   "mask_removed": 23,
+   "name": "Oklahoma City, OK",
+   "params_varying": 20,
+   "runtime_min": 3.6,
+   "scored_date": "2026-12-27",
+   "site_count": 136,
+   "slug": "oklahoma-city-ok",
+   "state": "OK",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 56.8636,
+    "lat": 35.4374,
+    "lon": -97.5129,
+    "rank": 1,
+    "segment_id": 111
+   }
+  },
+  {
+   "bbox": [
+    -86.9078,
+    36.0727,
+    -86.6622,
+    36.2709
+   ],
+   "candidates_pre_gate": 113,
+   "center": [
+    -86.785002,
+    36.1718
+   ],
+   "gate_removed": 0,
+   "mask_removed": 17,
+   "name": "Nashville, TN",
+   "params_varying": 21,
+   "runtime_min": 4.4,
+   "scored_date": "2026-12-27",
+   "site_count": 113,
+   "slug": "nashville-tn",
+   "state": "TN",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 56.5768,
+    "lat": 36.1755,
+    "lon": -86.7811,
+    "rank": 1,
+    "segment_id": 61
+   }
+  },
+  {
+   "bbox": [
+    -106.5478,
+    31.7487,
+    -106.3144,
+    31.9469
+   ],
+   "candidates_pre_gate": 81,
+   "center": [
+    -106.431106,
+    31.84778
+   ],
+   "gate_removed": 0,
+   "mask_removed": 97,
+   "name": "El Paso, TX",
+   "params_varying": 22,
+   "runtime_min": 1.0,
+   "scored_date": "2026-12-27",
+   "site_count": 81,
+   "slug": "el-paso-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 57.8607,
+    "lat": 31.7716,
+    "lon": -106.4524,
+    "rank": 1,
+    "segment_id": 106
+   }
+  },
+  {
+   "bbox": [
+    -77.1628,
+    38.7576,
+    -76.8892,
+    39.0033
+   ],
+   "candidates_pre_gate": 175,
+   "center": [
+    -77.016517,
+    38.904247
+   ],
+   "gate_removed": 0,
+   "mask_removed": 28,
+   "name": "Washington, DC",
+   "params_varying": 22,
+   "runtime_min": 6.3,
+   "scored_date": "2026-12-27",
+   "site_count": 175,
+   "slug": "washington-dc",
+   "state": "DC",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 61.6925,
+    "lat": 38.934,
+    "lon": -77.0494,
+    "rank": 1,
+    "segment_id": 43
+   }
+  },
+  {
+   "bbox": [
+    -71.1981,
+    42.1961,
+    -70.8842,
+    42.4377
+   ],
+   "candidates_pre_gate": 86,
+   "center": [
+    -71.018253,
+    42.338551
+   ],
+   "gate_removed": 0,
+   "mask_removed": 37,
+   "name": "Boston, MA",
+   "params_varying": 21,
+   "runtime_min": 2.6,
+   "scored_date": "2026-12-27",
+   "site_count": 86,
+   "slug": "boston-ma",
+   "state": "MA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 63.4465,
+    "lat": 42.3501,
+    "lon": -71.0924,
+    "rank": 1,
+    "segment_id": 43
+   }
+  },
+  {
+   "bbox": [
+    -115.3869,
+    36.1344,
+    -115.1412,
+    36.3326
+   ],
+   "candidates_pre_gate": 65,
+   "center": [
+    -115.264037,
+    36.233499
+   ],
+   "gate_removed": 0,
+   "mask_removed": 164,
+   "name": "Las Vegas, NV",
+   "params_varying": 21,
+   "runtime_min": 1.3,
+   "scored_date": "2026-12-27",
+   "site_count": 65,
+   "slug": "las-vegas-nv",
+   "state": "NV",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 57.7328,
+    "lat": 36.1715,
+    "lon": -115.157,
+    "rank": 1,
+    "segment_id": 107
+   }
+  },
+  {
+   "bbox": [
+    -122.7915,
+    45.4379,
+    -122.5085,
+    45.6361
+   ],
+   "candidates_pre_gate": 77,
+   "center": [
+    -122.649971,
+    45.536951
+   ],
+   "gate_removed": 0,
+   "mask_removed": 55,
+   "name": "Portland, OR",
+   "params_varying": 22,
+   "runtime_min": 2.0,
+   "scored_date": "2026-12-27",
+   "site_count": 77,
+   "slug": "portland-or",
+   "state": "OR",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.6793,
+    "lat": 45.519,
+    "lon": -122.6689,
+    "rank": 1,
+    "segment_id": 79
+   }
+  },
+  {
+   "bbox": [
+    -83.2364,
+    42.2839,
+    -82.9681,
+    42.4821
+   ],
+   "candidates_pre_gate": 3,
+   "center": [
+    -83.102237,
+    42.383037
+   ],
+   "gate_removed": 0,
+   "mask_removed": 108,
+   "name": "Detroit, MI",
+   "params_varying": 13,
+   "runtime_min": 1.3,
+   "scored_date": "2026-12-27",
+   "site_count": 3,
+   "slug": "detroit-mi",
+   "state": "MI",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 70.0509,
+    "lat": 42.3073,
+    "lon": -83.0845,
+    "rank": 1,
+    "segment_id": 69
+   }
+  },
+  {
+   "bbox": [
+    -90.0897,
+    35.0101,
+    -89.8474,
+    35.2083
+   ],
+   "candidates_pre_gate": 117,
+   "center": [
+    -89.968511,
+    35.109164
+   ],
+   "gate_removed": 0,
+   "mask_removed": 35,
+   "name": "Memphis, TN",
+   "params_varying": 21,
+   "runtime_min": 1.2,
+   "scored_date": "2026-12-27",
+   "site_count": 117,
+   "slug": "memphis-tn",
+   "state": "TN",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 56.3225,
+    "lat": 35.0698,
+    "lon": -90.0052,
+    "rank": 1,
+    "segment_id": 113
+   }
+  },
+  {
+   "bbox": [
+    -85.7734,
+    38.0663,
+    -85.5213,
+    38.2645
+   ],
+   "candidates_pre_gate": 131,
+   "center": [
+    -85.647377,
+    38.165376
+   ],
+   "gate_removed": 0,
+   "mask_removed": 27,
+   "name": "Louisville, KY",
+   "params_varying": 22,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 131,
+   "slug": "louisville-ky",
+   "state": "KY",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 70.6931,
+    "lat": 38.2468,
+    "lon": -85.7348,
+    "rank": 1,
+    "segment_id": 20
+   }
+  },
+  {
+   "bbox": [
+    -76.7385,
+    39.2009,
+    -76.422,
+    39.3991
+   ],
+   "candidates_pre_gate": 140,
+   "center": [
+    -76.610476,
+    39.300032
+   ],
+   "gate_removed": 0,
+   "mask_removed": 15,
+   "name": "Baltimore, MD",
+   "params_varying": 20,
+   "runtime_min": 2.2,
+   "scored_date": "2026-12-27",
+   "site_count": 140,
+   "slug": "baltimore-md",
+   "state": "MD",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 64.1861,
+    "lat": 39.2956,
+    "lon": -76.6107,
+    "rank": 1,
+    "segment_id": 49
+   }
+  },
+  {
+   "bbox": [
+    -88.115,
+    42.9534,
+    -87.8311,
+    43.1624
+   ],
+   "candidates_pre_gate": 98,
+   "center": [
+    -87.966695,
+    43.063348
+   ],
+   "gate_removed": 0,
+   "mask_removed": 50,
+   "name": "Milwaukee, WI",
+   "params_varying": 22,
+   "runtime_min": 1.7,
+   "scored_date": "2026-12-27",
+   "site_count": 98,
+   "slug": "milwaukee-wi",
+   "state": "WI",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 74.2374,
+    "lat": 43.0265,
+    "lon": -87.9539,
+    "rank": 1,
+    "segment_id": 87
+   }
+  },
+  {
+   "bbox": [
+    -106.7679,
+    35.0057,
+    -106.5257,
+    35.2039
+   ],
+   "candidates_pre_gate": 135,
+   "center": [
+    -106.646809,
+    35.10478
+   ],
+   "gate_removed": 0,
+   "mask_removed": 85,
+   "name": "Albuquerque, NM",
+   "params_varying": 21,
+   "runtime_min": 1.9,
+   "scored_date": "2026-12-27",
+   "site_count": 135,
+   "slug": "albuquerque-nm",
+   "state": "NM",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.2081,
+    "lat": 35.123,
+    "lon": -106.6873,
+    "rank": 1,
+    "segment_id": 95
+   }
+  },
+  {
+   "bbox": [
+    -119.9171,
+    36.6836,
+    -119.6696,
+    36.8818
+   ],
+   "candidates_pre_gate": 42,
+   "center": [
+    -119.793359,
+    36.782684
+   ],
+   "gate_removed": 0,
+   "mask_removed": 110,
+   "name": "Fresno, CA",
+   "params_varying": 19,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 42,
+   "slug": "fresno-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 62.0827,
+    "lat": 36.7142,
+    "lon": -119.7604,
+    "rank": 1,
+    "segment_id": 76
+   }
+  },
+  {
+   "bbox": [
+    -110.9878,
+    32.0539,
+    -110.7537,
+    32.2521
+   ],
+   "candidates_pre_gate": 166,
+   "center": [
+    -110.870773,
+    32.153036
+   ],
+   "gate_removed": 0,
+   "mask_removed": 54,
+   "name": "Tucson, AZ",
+   "params_varying": 22,
+   "runtime_min": 4.0,
+   "scored_date": "2026-12-27",
+   "site_count": 166,
+   "slug": "tucson-az",
+   "state": "AZ",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 68.4296,
+    "lat": 32.218,
+    "lon": -110.9529,
+    "rank": 1,
+    "segment_id": 51
+   }
+  },
+  {
+   "bbox": [
+    -121.5949,
+    38.4361,
+    -121.3033,
+    38.6668
+   ],
+   "candidates_pre_gate": 98,
+   "center": [
+    -121.468161,
+    38.567694
+   ],
+   "gate_removed": 0,
+   "mask_removed": 77,
+   "name": "Sacramento, CA",
+   "params_varying": 21,
+   "runtime_min": 1.9,
+   "scored_date": "2026-12-27",
+   "site_count": 98,
+   "slug": "sacramento-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 61.2237,
+    "lat": 38.6279,
+    "lon": -121.4349,
+    "rank": 1,
+    "segment_id": 15
+   }
+  },
+  {
+   "bbox": [
+    -94.6781,
+    39.0261,
+    -94.4226,
+    39.2243
+   ],
+   "candidates_pre_gate": 106,
+   "center": [
+    -94.550313,
+    39.125155
+   ],
+   "gate_removed": 0,
+   "mask_removed": 49,
+   "name": "Kansas City, MO",
+   "params_varying": 21,
+   "runtime_min": 2.1,
+   "scored_date": "2026-12-27",
+   "site_count": 106,
+   "slug": "kansas-city-mo",
+   "state": "MO",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.9,
+    "lat": 39.0394,
+    "lon": -94.5843,
+    "rank": 1,
+    "segment_id": 107
+   }
+  },
+  {
+   "bbox": [
+    -111.8352,
+    33.3015,
+    -111.5978,
+    33.4997
+   ],
+   "candidates_pre_gate": 82,
+   "center": [
+    -111.716487,
+    33.400626
+   ],
+   "gate_removed": 0,
+   "mask_removed": 145,
+   "name": "Mesa, AZ",
+   "params_varying": 21,
+   "runtime_min": 0.7,
+   "scored_date": "2026-12-27",
+   "site_count": 82,
+   "slug": "mesa-az",
+   "source_failures": [
+    "nldi"
+   ],
+   "state": "AZ",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.7401,
+    "lat": 33.3862,
+    "lon": -111.8052,
+    "rank": 1,
+    "segment_id": 86
+   }
+  },
+  {
+   "bbox": [
+    -84.547,
+    33.6099,
+    -84.3035,
+    33.862
+   ],
+   "candidates_pre_gate": 175,
+   "center": [
+    -84.422675,
+    33.762909
+   ],
+   "gate_removed": 0,
+   "mask_removed": 21,
+   "name": "Atlanta, GA",
+   "params_varying": 23,
+   "runtime_min": 2.7,
+   "scored_date": "2026-12-27",
+   "site_count": 175,
+   "slug": "atlanta-ga",
+   "state": "GA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 50.737,
+    "lat": 33.8025,
+    "lon": -84.4012,
+    "rank": 1,
+    "segment_id": 38
+   }
+  },
+  {
+   "bbox": [
+    -96.1853,
+    41.1636,
+    -95.9216,
+    41.3618
+   ],
+   "candidates_pre_gate": 109,
+   "center": [
+    -96.053475,
+    41.262705
+   ],
+   "gate_removed": 0,
+   "mask_removed": 33,
+   "name": "Omaha, NE",
+   "params_varying": 22,
+   "runtime_min": 2.4,
+   "scored_date": "2026-12-27",
+   "site_count": 109,
+   "slug": "omaha-ne",
+   "state": "NE",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 58.1662,
+    "lat": 41.2271,
+    "lon": -96.0126,
+    "rank": 1,
+    "segment_id": 73
+   }
+  },
+  {
+   "bbox": [
+    -104.888,
+    38.7682,
+    -104.6335,
+    38.9664
+   ],
+   "candidates_pre_gate": 168,
+   "center": [
+    -104.760749,
+    38.867255
+   ],
+   "gate_removed": 0,
+   "mask_removed": 27,
+   "name": "Colorado Springs, CO",
+   "params_varying": 22,
+   "runtime_min": 1.7,
+   "scored_date": "2026-12-27",
+   "site_count": 168,
+   "slug": "colorado-springs-co",
+   "state": "CO",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 55.6414,
+    "lat": 38.8308,
+    "lon": -104.7559,
+    "rank": 1,
+    "segment_id": 83
+   }
+  },
+  {
+   "bbox": [
+    -118.3327,
+    33.6817,
+    -118.049,
+    33.9336
+   ],
+   "candidates_pre_gate": 0,
+   "center": [
+    -118.16818,
+    33.780791
+   ],
+   "gate_removed": 0,
+   "name": "Long Beach, CA",
+   "params_varying": 0,
+   "scored_date": "2026-12-27",
+   "site_count": 0,
+   "slug": "long-beach-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": null,
+   "zero_reason": "no waterway above the 2 km\u00b2 channel threshold in this bbox"
+  },
+  {
+   "bbox": [
+    -76.1529,
+    36.6804,
+    -75.9054,
+    36.8786
+   ],
+   "candidates_pre_gate": 51,
+   "center": [
+    -76.029142,
+    36.779525
+   ],
+   "gate_removed": 0,
+   "mask_removed": 26,
+   "name": "Virginia Beach, VA",
+   "params_varying": 20,
+   "runtime_min": 1.7,
+   "scored_date": "2026-12-27",
+   "site_count": 51,
+   "slug": "virginia-beach-va",
+   "state": "VA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.5595,
+    "lat": 36.8365,
+    "lon": -76.0595,
+    "rank": 1,
+    "segment_id": 14
+   }
+  },
+  {
+   "bbox": [
+    -80.3149,
+    25.6795,
+    -80.0997,
+    25.8708
+   ],
+   "candidates_pre_gate": 17,
+   "center": [
+    -80.208615,
+    25.775163
+   ],
+   "gate_removed": 0,
+   "mask_removed": 50,
+   "name": "Miami, FL",
+   "params_varying": 20,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 17,
+   "slug": "miami-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 66.8287,
+    "lat": 25.7951,
+    "lon": -80.2459,
+    "rank": 1,
+    "segment_id": 30
+   }
+  },
+  {
+   "bbox": [
+    -122.3511,
+    37.6452,
+    -122.0895,
+    37.8689
+   ],
+   "candidates_pre_gate": 95,
+   "center": [
+    -122.22569,
+    37.769846
+   ],
+   "gate_removed": 0,
+   "mask_removed": 62,
+   "name": "Oakland, CA",
+   "params_varying": 20,
+   "runtime_min": 2.0,
+   "scored_date": "2026-12-27",
+   "site_count": 95,
+   "slug": "oakland-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 57.7097,
+    "lat": 37.8337,
+    "lon": -122.2912,
+    "rank": 1,
+    "segment_id": 16
+   }
+  },
+  {
+   "bbox": [
+    -93.4483,
+    44.8284,
+    -93.1283,
+    45.0624
+   ],
+   "candidates_pre_gate": 102,
+   "center": [
+    -93.26832,
+    44.963324
+   ],
+   "gate_removed": 0,
+   "mask_removed": 107,
+   "name": "Minneapolis, MN",
+   "params_varying": 21,
+   "runtime_min": 2.1,
+   "scored_date": "2026-12-27",
+   "site_count": 102,
+   "slug": "minneapolis-mn",
+   "state": "MN",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 71.2188,
+    "lat": 44.9839,
+    "lon": -93.2914,
+    "rank": 1,
+    "segment_id": 57
+   }
+  },
+  {
+   "bbox": [
+    -96.025,
+    36.0288,
+    -95.7796,
+    36.227
+   ],
+   "candidates_pre_gate": 140,
+   "center": [
+    -95.902316,
+    36.127949
+   ],
+   "gate_removed": 0,
+   "mask_removed": 30,
+   "name": "Tulsa, OK",
+   "params_varying": 20,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 140,
+   "slug": "tulsa-ok",
+   "state": "OK",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 57.1698,
+    "lat": 36.1592,
+    "lon": -95.8681,
+    "rank": 1,
+    "segment_id": 97
+   }
+  },
+  {
+   "bbox": [
+    -119.1594,
+    35.2541,
+    -118.9164,
+    35.4523
+   ],
+   "candidates_pre_gate": 36,
+   "center": [
+    -119.037919,
+    35.353171
+   ],
+   "gate_removed": 0,
+   "mask_removed": 123,
+   "name": "Bakersfield, CA",
+   "params_varying": 14,
+   "runtime_min": 1.1,
+   "scored_date": "2026-12-27",
+   "site_count": 36,
+   "slug": "bakersfield-ca",
+   "source_failures": [
+    "nldi"
+   ],
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 67.5627,
+    "lat": 35.3072,
+    "lon": -119.0542,
+    "rank": 1,
+    "segment_id": 33
+   }
+  },
+  {
+   "bbox": [
+    -97.4711,
+    37.5915,
+    -97.2206,
+    37.7897
+   ],
+   "candidates_pre_gate": 123,
+   "center": [
+    -97.345836,
+    37.690638
+   ],
+   "gate_removed": 0,
+   "mask_removed": 35,
+   "name": "Wichita, KS",
+   "params_varying": 20,
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
+   "site_count": 123,
+   "slug": "wichita-ks",
+   "state": "KS",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 57.5529,
+    "lat": 37.6844,
+    "lon": -97.3127,
+    "rank": 1,
+    "segment_id": 48
+   }
+  },
+  {
+   "bbox": [
+    -97.2425,
+    32.6016,
+    -97.0069,
+    32.7998
+   ],
+   "candidates_pre_gate": 146,
+   "center": [
+    -97.124691,
+    32.700708
+   ],
+   "gate_removed": 0,
+   "mask_removed": 27,
+   "name": "Arlington, TX",
+   "params_varying": 21,
+   "runtime_min": 1.8,
+   "scored_date": "2026-12-27",
+   "site_count": 146,
+   "slug": "arlington-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 58.3341,
+    "lat": 32.7646,
+    "lon": -97.062,
+    "rank": 1,
+    "segment_id": 49
+   }
+  },
+  {
+   "bbox": [
+    -82.5919,
+    27.871,
+    -82.3675,
+    28.0692
+   ],
+   "candidates_pre_gate": 51,
+   "center": [
+    -82.479673,
+    27.970086
+   ],
+   "gate_removed": 0,
+   "mask_removed": 39,
+   "name": "Tampa, FL",
+   "params_varying": 20,
+   "runtime_min": 1.8,
+   "scored_date": "2026-12-27",
+   "site_count": 51,
+   "slug": "tampa-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.4545,
+    "lat": 28.0141,
+    "lon": -82.5454,
+    "rank": 1,
+    "segment_id": 28
+   }
+  },
+  {
+   "bbox": [
+    -104.8493,
+    39.6104,
+    -104.5917,
+    39.8086
+   ],
+   "candidates_pre_gate": 153,
+   "center": [
+    -104.720509,
+    39.709537
+   ],
+   "gate_removed": 0,
+   "mask_removed": 34,
+   "name": "Aurora, CO",
+   "params_varying": 22,
+   "runtime_min": 2.1,
+   "scored_date": "2026-12-27",
+   "site_count": 153,
+   "slug": "aurora-co",
+   "state": "CO",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.6584,
+    "lat": 39.7498,
+    "lon": -104.8047,
+    "rank": 1,
+    "segment_id": 99
+   }
+  },
+  {
+   "bbox": [
+    -90.049,
+    29.9543,
+    -89.82,
+    30.1525
+   ],
+   "candidates_pre_gate": 13,
+   "center": [
+    -89.934502,
+    30.05342
+   ],
+   "gate_removed": 0,
+   "mask_removed": 28,
+   "name": "New Orleans, LA",
+   "params_varying": 19,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 13,
+   "slug": "new-orleans-la",
+   "state": "LA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 65.3526,
+    "lat": 30.0249,
+    "lon": -90.0074,
+    "rank": 1,
+    "segment_id": 21
+   }
+  },
+  {
+   "bbox": [
+    -81.8117,
+    41.3794,
+    -81.5013,
+    41.5776
+   ],
+   "candidates_pre_gate": 101,
+   "center": [
+    -81.679435,
+    41.478462
+   ],
+   "gate_removed": 0,
+   "mask_removed": 102,
+   "name": "Cleveland, OH",
+   "params_varying": 23,
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
+   "site_count": 101,
+   "slug": "cleveland-oh",
+   "state": "OH",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 64.9542,
+    "lat": 41.4463,
+    "lon": -81.703,
+    "rank": 1,
+    "segment_id": 130
+   }
+  },
+  {
+   "bbox": [
+    -117.9335,
+    33.7564,
+    -117.6393,
+    33.9819
+   ],
+   "candidates_pre_gate": 202,
+   "center": [
+    -117.758657,
+    33.855502
+   ],
+   "gate_removed": 0,
+   "mask_removed": 71,
+   "name": "Anaheim, CA",
+   "params_varying": 22,
+   "runtime_min": 2.5,
+   "scored_date": "2026-12-27",
+   "site_count": 202,
+   "slug": "anaheim-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.1388,
+    "lat": 33.7775,
+    "lon": -117.8872,
+    "rank": 1,
+    "segment_id": 168
+   }
+  },
+  {
+   "bbox": [
+    -115.1493,
+    35.9099,
+    -114.9043,
+    36.1424
+   ],
+   "candidates_pre_gate": 162,
+   "center": [
+    -115.0268,
+    36.008958
+   ],
+   "gate_removed": 0,
+   "mask_removed": 108,
+   "name": "Henderson, NV",
+   "params_varying": 21,
+   "runtime_min": 2.4,
+   "scored_date": "2026-12-27",
+   "site_count": 162,
+   "slug": "henderson-nv",
+   "state": "NV",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 49.5518,
+    "lat": 36.0857,
+    "lon": -115.0344,
+    "rank": 1,
+    "segment_id": 178
+   }
+  },
+  {
+   "bbox": [
+    -84.5841,
+    37.9416,
+    -84.3324,
+    38.1398
+   ],
+   "candidates_pre_gate": 113,
+   "center": [
+    -84.458272,
+    38.040678
+   ],
+   "gate_removed": 0,
+   "mask_removed": 32,
+   "name": "Lexington, KY",
+   "params_varying": 20,
+   "runtime_min": 2.3,
+   "scored_date": "2026-12-27",
+   "site_count": 113,
+   "slug": "lexington-ky",
+   "state": "KY",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 58.6622,
+    "lat": 38.0521,
+    "lon": -84.5067,
+    "rank": 1,
+    "segment_id": 41
+   }
+  },
+  {
+   "bbox": [
+    -121.4343,
+    37.8775,
+    -121.1829,
+    38.0757
+   ],
+   "candidates_pre_gate": 71,
+   "center": [
+    -121.308598,
+    37.976553
+   ],
+   "gate_removed": 0,
+   "mask_removed": 52,
+   "name": "Stockton, CA",
+   "params_varying": 20,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 71,
+   "slug": "stockton-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.612,
+    "lat": 37.9496,
+    "lon": -121.3074,
+    "rank": 1,
+    "segment_id": 60
+   }
+  },
+  {
+   "bbox": [
+    -97.2854,
+    27.6552,
+    -97.0614,
+    27.8534
+   ],
+   "candidates_pre_gate": 5,
+   "center": [
+    -97.173385,
+    27.754252
+   ],
+   "gate_removed": 0,
+   "mask_removed": 33,
+   "name": "Corpus Christi, TX",
+   "params_varying": 18,
+   "runtime_min": 0.9,
+   "scored_date": "2026-12-27",
+   "site_count": 5,
+   "slug": "corpus-christi-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 46.0119,
+    "lat": 27.8398,
+    "lon": -97.1807,
+    "rank": 1,
+    "segment_id": 4
+   }
+  },
+  {
+   "bbox": [
+    -117.5126,
+    33.839,
+    -117.2737,
+    34.0372
+   ],
+   "candidates_pre_gate": 123,
+   "center": [
+    -117.393168,
+    33.938143
+   ],
+   "gate_removed": 0,
+   "mask_removed": 53,
+   "name": "Riverside, CA",
+   "params_varying": 22,
+   "runtime_min": 1.8,
+   "scored_date": "2026-12-27",
+   "site_count": 123,
+   "slug": "riverside-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.7077,
+    "lat": 33.9722,
+    "lon": -117.5075,
+    "rank": 1,
+    "segment_id": 97
+   }
+  },
+  {
+   "bbox": [
+    -81.3943,
+    28.3096,
+    -81.1421,
+    28.5077
+   ],
+   "candidates_pre_gate": 60,
+   "center": [
+    -81.254805,
+    28.40865
+   ],
+   "gate_removed": 0,
+   "mask_removed": 73,
+   "name": "Orlando, FL",
+   "params_varying": 20,
+   "runtime_min": 2.2,
+   "scored_date": "2026-12-27",
+   "site_count": 60,
+   "slug": "orlando-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.5707,
+    "lat": 28.3469,
+    "lon": -81.3189,
+    "rank": 1,
+    "segment_id": 73
+   }
+  },
+  {
+   "bbox": [
+    -118.0546,
+    33.6529,
+    -117.764,
+    33.8678
+   ],
+   "candidates_pre_gate": 133,
+   "center": [
+    -117.8829,
+    33.736332
+   ],
+   "gate_removed": 0,
+   "mask_removed": 150,
+   "name": "Santa Ana, CA",
+   "params_varying": 20,
+   "runtime_min": 2.1,
+   "scored_date": "2026-12-27",
+   "site_count": 133,
+   "slug": "santa-ana-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.5097,
+    "lat": 33.6656,
+    "lon": -117.836,
+    "rank": 1,
+    "segment_id": 151
+   }
+  },
+  {
+   "bbox": [
+    -84.6336,
+    39.0411,
+    -84.3781,
+    39.2393
+   ],
+   "candidates_pre_gate": 93,
+   "center": [
+    -84.505829,
+    39.140183
+   ],
+   "gate_removed": 0,
+   "mask_removed": 43,
+   "name": "Cincinnati, OH",
+   "params_varying": 22,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 93,
+   "slug": "cincinnati-oh",
+   "state": "OH",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 65.0937,
+    "lat": 39.1584,
+    "lon": -84.536,
+    "rank": 1,
+    "segment_id": 60
+   }
+  },
+  {
+   "bbox": [
+    -117.8903,
+    33.5793,
+    -117.5975,
+    33.7841
+   ],
+   "candidates_pre_gate": 185,
+   "center": [
+    -117.771254,
+    33.678399
+   ],
+   "gate_removed": 0,
+   "mask_removed": 70,
+   "name": "Irvine, CA",
+   "params_varying": 22,
+   "runtime_min": 3.4,
+   "scored_date": "2026-12-27",
+   "site_count": 185,
+   "slug": "irvine-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 64.2907,
+    "lat": 33.6555,
+    "lon": -117.8451,
+    "rank": 1,
+    "segment_id": 131
+   }
+  },
+  {
+   "bbox": [
+    -93.2441,
+    44.8498,
+    -92.9379,
+    45.0849
+   ],
+   "candidates_pre_gate": 80,
+   "center": [
+    -93.104063,
+    44.948901
+   ],
+   "gate_removed": 0,
+   "mask_removed": 104,
+   "name": "St. Paul, MN",
+   "params_varying": 21,
+   "runtime_min": 1.7,
+   "scored_date": "2026-12-27",
+   "site_count": 80,
+   "slug": "st-paul-mn",
+   "state": "MN",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.6565,
+    "lat": 45.0083,
+    "lon": -93.0608,
+    "rank": 1,
+    "segment_id": 46
+   }
+  },
+  {
+   "bbox": [
+    -74.305,
+    40.5752,
+    -74.0595,
+    40.8026
+   ],
+   "candidates_pre_gate": 78,
+   "center": [
+    -74.172574,
+    40.72422
+   ],
+   "gate_removed": 0,
+   "mask_removed": 36,
+   "name": "Newark, NJ",
+   "params_varying": 23,
+   "runtime_min": 2.1,
+   "scored_date": "2026-12-27",
+   "site_count": 78,
+   "slug": "newark-nj",
+   "state": "NJ",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 53.2152,
+    "lat": 40.7096,
+    "lon": -74.1869,
+    "rank": 1,
+    "segment_id": 40
+   }
+  },
+  {
+   "bbox": [
+    -80.1059,
+    40.3408,
+    -79.8455,
+    40.539
+   ],
+   "candidates_pre_gate": 113,
+   "center": [
+    -79.975676,
+    40.439936
+   ],
+   "gate_removed": 0,
+   "mask_removed": 32,
+   "name": "Pittsburgh, PA",
+   "params_varying": 23,
+   "runtime_min": 2.1,
+   "scored_date": "2026-12-27",
+   "site_count": 113,
+   "slug": "pittsburgh-pa",
+   "state": "PA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.7656,
+    "lat": 40.442,
+    "lon": -80.0323,
+    "rank": 1,
+    "segment_id": 96
+   }
+  },
+  {
+   "bbox": [
+    -90.3714,
+    38.5366,
+    -90.1177,
+    38.7348
+   ],
+   "candidates_pre_gate": 57,
+   "center": [
+    -90.244582,
+    38.635699
+   ],
+   "gate_removed": 0,
+   "mask_removed": 77,
+   "name": "St. Louis, MO",
+   "params_varying": 22,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 57,
+   "slug": "st-louis-mo",
+   "state": "MO",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 58.056,
+    "lat": 38.6326,
+    "lon": -90.2685,
+    "rank": 1,
+    "segment_id": 34
+   }
+  },
+  {
+   "bbox": [
+    -96.8058,
+    40.7112,
+    -96.5439,
+    40.9094
+   ],
+   "candidates_pre_gate": 142,
+   "center": [
+    -96.674856,
+    40.810284
+   ],
+   "gate_removed": 0,
+   "mask_removed": 40,
+   "name": "Lincoln, NE",
+   "params_varying": 22,
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
+   "site_count": 142,
+   "slug": "lincoln-ne",
+   "state": "NE",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 64.9022,
+    "lat": 40.8158,
+    "lon": -96.6902,
+    "rank": 1,
+    "segment_id": 97
+   }
+  },
+  {
+   "bbox": [
+    -96.8662,
+    32.9517,
+    -96.5752,
+    33.1917
+   ],
+   "candidates_pre_gate": 214,
+   "center": [
+    -96.747944,
+    33.050769
+   ],
+   "gate_removed": 0,
+   "mask_removed": 13,
+   "name": "Plano, TX",
+   "params_varying": 20,
+   "runtime_min": 2.4,
+   "scored_date": "2026-12-27",
+   "site_count": 214,
+   "slug": "plano-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 61.7598,
+    "lat": 32.9556,
+    "lon": -96.811,
+    "rank": 1,
+    "segment_id": 137
+   }
+  },
+  {
+   "bbox": [
+    -111.9704,
+    33.1837,
+    -111.7333,
+    33.3819
+   ],
+   "candidates_pre_gate": 33,
+   "center": [
+    -111.851819,
+    33.282765
+   ],
+   "gate_removed": 0,
+   "mask_removed": 160,
+   "name": "Chandler, AZ",
+   "params_varying": 19,
+   "runtime_min": 1.7,
+   "scored_date": "2026-12-27",
+   "site_count": 33,
+   "slug": "chandler-az",
+   "source_failures": [
+    "nldi"
+   ],
+   "state": "AZ",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 66.3197,
+    "lat": 33.2911,
+    "lon": -111.9574,
+    "rank": 1,
+    "segment_id": 48
+   }
+  },
+  {
+   "bbox": [
+    -78.995,
+    42.7934,
+    -78.7244,
+    42.9916
+   ],
+   "candidates_pre_gate": 55,
+   "center": [
+    -78.859686,
+    42.892492
+   ],
+   "gate_removed": 0,
+   "mask_removed": 61,
+   "name": "Buffalo, NY",
+   "params_varying": 21,
+   "runtime_min": 1.9,
+   "scored_date": "2026-12-27",
+   "site_count": 55,
+   "slug": "buffalo-ny",
+   "state": "NY",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 63.8546,
+    "lat": 42.9348,
+    "lon": -78.8918,
+    "rank": 1,
+    "segment_id": 28
+   }
+  },
+  {
+   "bbox": [
+    -89.5656,
+    42.9887,
+    -89.2942,
+    43.1869
+   ],
+   "candidates_pre_gate": 88,
+   "center": [
+    -89.429856,
+    43.087815
+   ],
+   "gate_removed": 0,
+   "mask_removed": 51,
+   "name": "Madison, WI",
+   "params_varying": 20,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 88,
+   "slug": "madison-wi",
+   "state": "WI",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 64.5777,
+    "lat": 43.0919,
+    "lon": -89.3649,
+    "rank": 1,
+    "segment_id": 49
+   }
+  },
+  {
+   "bbox": [
+    -117.1487,
+    32.5286,
+    -116.8975,
+    32.7497
+   ],
+   "candidates_pre_gate": 137,
+   "center": [
+    -117.01517,
+    32.62767
+   ],
+   "gate_removed": 0,
+   "mask_removed": 46,
+   "name": "Chula Vista, CA",
+   "params_varying": 22,
+   "runtime_min": 2.0,
+   "scored_date": "2026-12-27",
+   "site_count": 137,
+   "slug": "chula-vista-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 62.6465,
+    "lat": 32.704,
+    "lon": -117.1214,
+    "rank": 1,
+    "segment_id": 17
+   }
+  },
+  {
+   "bbox": [
+    -111.8617,
+    33.2112,
+    -111.6245,
+    33.4094
+   ],
+   "candidates_pre_gate": 74,
+   "center": [
+    -111.743121,
+    33.310345
+   ],
+   "gate_removed": 0,
+   "mask_removed": 142,
+   "name": "Gilbert, AZ",
+   "params_varying": 22,
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
+   "site_count": 74,
+   "slug": "gilbert-az",
+   "source_failures": [
+    "nldi"
+   ],
+   "state": "AZ",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 56.5714,
+    "lat": 33.2786,
+    "lon": -111.7107,
+    "rank": 1,
+    "segment_id": 94
+   }
+  },
+  {
+   "bbox": [
+    -115.2121,
+    36.1908,
+    -114.9662,
+    36.389
+   ],
+   "candidates_pre_gate": 140,
+   "center": [
+    -115.089181,
+    36.289865
+   ],
+   "gate_removed": 0,
+   "mask_removed": 95,
+   "name": "North Las Vegas, NV",
+   "params_varying": 22,
+   "runtime_min": 2.9,
+   "scored_date": "2026-12-27",
+   "site_count": 140,
+   "slug": "north-las-vegas-nv",
+   "state": "NV",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 65.7903,
+    "lat": 36.2255,
+    "lon": -115.1188,
+    "rank": 1,
+    "segment_id": 131
+   }
+  },
+  {
+   "bbox": [
+    -119.9784,
+    39.45,
+    -119.7214,
+    39.6482
+   ],
+   "candidates_pre_gate": 145,
+   "center": [
+    -119.849907,
+    39.549097
+   ],
+   "gate_removed": 0,
+   "mask_removed": 59,
+   "name": "Reno, NV",
+   "params_varying": 22,
+   "runtime_min": 3.0,
+   "scored_date": "2026-12-27",
+   "site_count": 145,
+   "slug": "reno-nv",
+   "state": "NV",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 58.2355,
+    "lat": 39.5251,
+    "lon": -119.8129,
+    "rank": 1,
+    "segment_id": 131
+   }
+  },
+  {
+   "bbox": [
+    -83.7145,
+    41.565,
+    -83.4492,
+    41.7632
+   ],
+   "candidates_pre_gate": 100,
+   "center": [
+    -83.581861,
+    41.664071
+   ],
+   "gate_removed": 0,
+   "mask_removed": 44,
+   "name": "Toledo, OH",
+   "params_varying": 22,
+   "runtime_min": 2.6,
+   "scored_date": "2026-12-27",
+   "site_count": 100,
+   "slug": "toledo-oh",
+   "state": "OH",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 66.0047,
+    "lat": 41.6897,
+    "lon": -83.5425,
+    "rank": 1,
+    "segment_id": 58
+   }
+  },
+  {
+   "bbox": [
+    -85.2743,
+    40.9891,
+    -85.0113,
+    41.1873
+   ],
+   "candidates_pre_gate": 127,
+   "center": [
+    -85.142791,
+    41.088193
+   ],
+   "gate_removed": 0,
+   "mask_removed": 20,
+   "name": "Fort Wayne, IN",
+   "params_varying": 21,
+   "runtime_min": 2.0,
+   "scored_date": "2026-12-27",
+   "site_count": 127,
+   "slug": "fort-wayne-in",
+   "state": "IN",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 69.5271,
+    "lat": 41.0872,
+    "lon": -85.1364,
+    "rank": 1,
+    "segment_id": 49
+   }
+  },
+  {
+   "bbox": [
+    -102.0078,
+    33.4628,
+    -101.77,
+    33.661
+   ],
+   "candidates_pre_gate": 0,
+   "center": [
+    -101.888883,
+    33.561901
+   ],
+   "gate_removed": 0,
+   "name": "Lubbock, TX",
+   "params_varying": 0,
+   "scored_date": "2026-12-27",
+   "site_count": 0,
+   "slug": "lubbock-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": null,
+   "zero_reason": "no waterway above the 2 km\u00b2 channel threshold in this bbox"
+  },
+  {
+   "bbox": [
+    -82.7561,
+    27.6636,
+    -82.5321,
+    27.8618
+   ],
+   "candidates_pre_gate": 34,
+   "center": [
+    -82.644131,
+    27.762727
+   ],
+   "gate_removed": 0,
+   "mask_removed": 54,
+   "name": "St. Petersburg, FL",
+   "params_varying": 20,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 34,
+   "slug": "st-petersburg-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.6062,
+    "lat": 27.7614,
+    "lon": -82.6434,
+    "rank": 1,
+    "segment_id": 32
+   }
+  },
+  {
+   "bbox": [
+    -99.601,
+    27.4613,
+    -99.3774,
+    27.6595
+   ],
+   "candidates_pre_gate": 118,
+   "center": [
+    -99.489181,
+    27.560379
+   ],
+   "gate_removed": 0,
+   "mask_removed": 20,
+   "name": "Laredo, TX",
+   "params_varying": 21,
+   "runtime_min": 2.0,
+   "scored_date": "2026-12-27",
+   "site_count": 118,
+   "slug": "laredo-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.0343,
+    "lat": 27.5136,
+    "lon": -99.4979,
+    "rank": 1,
+    "segment_id": 73
+   }
+  },
+  {
+   "bbox": [
+    -97.088,
+    32.7586,
+    -96.813,
+    32.9828
+   ],
+   "candidates_pre_gate": 185,
+   "center": [
+    -96.970022,
+    32.857748
+   ],
+   "gate_removed": 0,
+   "mask_removed": 33,
+   "name": "Irving, TX",
+   "params_varying": 21,
+   "runtime_min": 1.9,
+   "scored_date": "2026-12-27",
+   "site_count": 185,
+   "slug": "irving-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.9253,
+    "lat": 32.7969,
+    "lon": -96.8337,
+    "rank": 1,
+    "segment_id": 117
+   }
+  },
+  {
+   "bbox": [
+    -76.4254,
+    36.5803,
+    -76.1782,
+    36.7785
+   ],
+   "candidates_pre_gate": 63,
+   "center": [
+    -76.301788,
+    36.679376
+   ],
+   "gate_removed": 0,
+   "mask_removed": 18,
+   "name": "Chesapeake, VA",
+   "params_varying": 20,
+   "runtime_min": 1.9,
+   "scored_date": "2026-12-27",
+   "site_count": 63,
+   "slug": "chesapeake-va",
+   "state": "VA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 57.2893,
+    "lat": 36.7687,
+    "lon": -76.2882,
+    "rank": 1,
+    "segment_id": 2
+   }
+  },
+  {
+   "bbox": [
+    -112.3088,
+    33.434,
+    -112.071,
+    33.6322
+   ],
+   "candidates_pre_gate": 64,
+   "center": [
+    -112.189901,
+    33.533111
+   ],
+   "gate_removed": 0,
+   "mask_removed": 137,
+   "name": "Glendale, AZ",
+   "params_varying": 21,
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
+   "site_count": 64,
+   "slug": "glendale-az",
+   "state": "AZ",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 55.2544,
+    "lat": 33.4911,
+    "lon": -112.1184,
+    "rank": 1,
+    "segment_id": 59
+   }
+  },
+  {
+   "bbox": [
+    -96.7484,
+    32.8107,
+    -96.4621,
+    33.0089
+   ],
+   "candidates_pre_gate": 123,
+   "center": [
+    -96.630334,
+    32.909826
+   ],
+   "gate_removed": 0,
+   "mask_removed": 14,
+   "name": "Garland, TX",
+   "params_varying": 20,
+   "runtime_min": 2.8,
+   "scored_date": "2026-12-27",
+   "site_count": 123,
+   "slug": "garland-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.8768,
+    "lat": 32.8941,
+    "lon": -96.6441,
+    "rank": 1,
+    "segment_id": 53
+   }
+  },
+  {
+   "bbox": [
+    -111.9805,
+    33.5852,
+    -111.7424,
+    33.7834
+   ],
+   "candidates_pre_gate": 101,
+   "center": [
+    -111.861448,
+    33.684272
+   ],
+   "gate_removed": 0,
+   "mask_removed": 100,
+   "name": "Scottsdale, AZ",
+   "params_varying": 21,
+   "runtime_min": 2.7,
+   "scored_date": "2026-12-27",
+   "site_count": 101,
+   "slug": "scottsdale-az",
+   "state": "AZ",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 65.6476,
+    "lat": 33.6404,
+    "lon": -111.931,
+    "rank": 1,
+    "segment_id": 72
+   }
+  },
+  {
+   "bbox": [
+    -116.3667,
+    43.5002,
+    -116.093,
+    43.6984
+   ],
+   "candidates_pre_gate": 156,
+   "center": [
+    -116.229817,
+    43.599335
+   ],
+   "gate_removed": 0,
+   "mask_removed": 60,
+   "name": "Boise City, ID",
+   "params_varying": 22,
+   "runtime_min": 2.1,
+   "scored_date": "2026-12-27",
+   "site_count": 156,
+   "slug": "boise-city-id",
+   "state": "ID",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 58.784,
+    "lat": 43.6137,
+    "lon": -116.2196,
+    "rank": 1,
+    "segment_id": 80
+   }
+  },
+  {
+   "bbox": [
+    -77.2536,
+    38.7881,
+    -76.9962,
+    38.9597
+   ],
+   "candidates_pre_gate": 106,
+   "center": [
+    -77.100703,
+    38.878337
+   ],
+   "gate_removed": 0,
+   "mask_removed": 14,
+   "name": "Arlington, VA",
+   "params_varying": 23,
+   "runtime_min": 2.5,
+   "scored_date": "2026-12-27",
+   "site_count": 106,
+   "slug": "arlington-va",
+   "state": "VA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 62.7731,
+    "lat": 38.9042,
+    "lon": -77.0562,
+    "rank": 1,
+    "segment_id": 33
+   }
+  },
+  {
+   "bbox": [
+    -76.3686,
+    36.8239,
+    -76.1207,
+    37.0221
+   ],
+   "candidates_pre_gate": 28,
+   "center": [
+    -76.244641,
+    36.923015
+   ],
+   "gate_removed": 0,
+   "mask_removed": 50,
+   "name": "Norfolk, VA",
+   "params_varying": 20,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 28,
+   "slug": "norfolk-va",
+   "state": "VA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 55.2182,
+    "lat": 36.9029,
+    "lon": -76.167,
+    "rank": 1,
+    "segment_id": 46
+   }
+  },
+  {
+   "bbox": [
+    -115.3503,
+    35.91,
+    -115.1053,
+    36.1082
+   ],
+   "candidates_pre_gate": 118,
+   "center": [
+    -115.227824,
+    36.009143
+   ],
+   "gate_removed": 0,
+   "mask_removed": 107,
+   "name": "Enterprise, NV",
+   "params_varying": 21,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 118,
+   "slug": "enterprise-nv",
+   "state": "NV",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 48.0863,
+    "lat": 36.0927,
+    "lon": -115.1828,
+    "rank": 1,
+    "segment_id": 42
+   }
+  },
+  {
+   "bbox": [
+    -117.5805,
+    47.5678,
+    -117.2862,
+    47.766
+   ],
+   "candidates_pre_gate": 72,
+   "center": [
+    -117.433322,
+    47.666935
+   ],
+   "gate_removed": 0,
+   "mask_removed": 96,
+   "name": "Spokane, WA",
+   "params_varying": 23,
+   "runtime_min": 1.7,
+   "scored_date": "2026-12-27",
+   "site_count": 72,
+   "slug": "spokane-wa",
+   "state": "WA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.2441,
+    "lat": 47.6637,
+    "lon": -117.4188,
+    "rank": 1,
+    "segment_id": 32
+   }
+  },
+  {
+   "bbox": [
+    -118.6208,
+    34.3174,
+    -118.3806,
+    34.5156
+   ],
+   "candidates_pre_gate": 166,
+   "center": [
+    -118.500693,
+    34.416504
+   ],
+   "gate_removed": 0,
+   "mask_removed": 19,
+   "name": "Santa Clarita, CA",
+   "params_varying": 22,
+   "runtime_min": 2.3,
+   "scored_date": "2026-12-27",
+   "site_count": 166,
+   "slug": "santa-clarita-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 51.5849,
+    "lat": 34.4098,
+    "lon": -118.4551,
+    "rank": 1,
+    "segment_id": 65
+   }
+  },
+  {
+   "bbox": [
+    -122.1069,
+    37.3746,
+    -121.8162,
+    37.5936
+   ],
+   "candidates_pre_gate": 143,
+   "center": [
+    -121.94115,
+    37.49446
+   ],
+   "gate_removed": 0,
+   "mask_removed": 78,
+   "name": "Fremont, CA",
+   "params_varying": 22,
+   "runtime_min": 1.9,
+   "scored_date": "2026-12-27",
+   "site_count": 143,
+   "slug": "fremont-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 53.0189,
+    "lat": 37.388,
+    "lon": -122.0129,
+    "rank": 1,
+    "segment_id": 151
+   }
+  },
+  {
+   "bbox": [
+    -77.601,
+    37.4323,
+    -77.351,
+    37.6305
+   ],
+   "candidates_pre_gate": 140,
+   "center": [
+    -77.476009,
+    37.531399
+   ],
+   "gate_removed": 0,
+   "mask_removed": 19,
+   "name": "Richmond, VA",
+   "params_varying": 23,
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
+   "site_count": 140,
+   "slug": "richmond-va",
+   "state": "VA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 62.6591,
+    "lat": 37.5296,
+    "lon": -77.426,
+    "rank": 1,
+    "segment_id": 43
+   }
+  },
+  {
+   "bbox": [
+    -91.2481,
+    30.3413,
+    -91.0182,
+    30.5395
+   ],
+   "candidates_pre_gate": 101,
+   "center": [
+    -91.133166,
+    30.440443
+   ],
+   "gate_removed": 0,
+   "mask_removed": 17,
+   "name": "Baton Rouge, LA",
+   "params_varying": 20,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 101,
+   "slug": "baton-rouge-la",
+   "state": "LA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 56.8431,
+    "lat": 30.3795,
+    "lon": -91.0751,
+    "rank": 1,
+    "segment_id": 64
+   }
+  },
+  {
+   "bbox": [
+    -80.3852,
+    25.7958,
+    -80.2205,
+    25.9721
+   ],
+   "candidates_pre_gate": 21,
+   "center": [
+    -80.302865,
+    25.869941
+   ],
+   "gate_removed": 0,
+   "mask_removed": 22,
+   "name": "Hialeah, FL",
+   "params_varying": 12,
+   "runtime_min": 1.0,
+   "scored_date": "2026-12-27",
+   "site_count": 21,
+   "slug": "hialeah-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.3121,
+    "lat": 25.8098,
+    "lon": -80.2635,
+    "rank": 1,
+    "segment_id": 34
+   }
+  },
+  {
+   "bbox": [
+    -117.4144,
+    33.9915,
+    -117.1749,
+    34.2402
+   ],
+   "candidates_pre_gate": 188,
+   "center": [
+    -117.294635,
+    34.14114
+   ],
+   "gate_removed": 0,
+   "mask_removed": 107,
+   "name": "San Bernardino, CA",
+   "params_varying": 22,
+   "runtime_min": 2.2,
+   "scored_date": "2026-12-27",
+   "site_count": 188,
+   "slug": "san-bernardino-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 55.9479,
+    "lat": 34.0447,
+    "lon": -117.3305,
+    "rank": 1,
+    "segment_id": 185
+   }
+  },
+  {
+   "bbox": [
+    -122.6058,
+    47.1531,
+    -122.3138,
+    47.3513
+   ],
+   "candidates_pre_gate": 62,
+   "center": [
+    -122.459832,
+    47.252199
+   ],
+   "gate_removed": 0,
+   "mask_removed": 58,
+   "name": "Tacoma, WA",
+   "params_varying": 22,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 62,
+   "slug": "tacoma-wa",
+   "state": "WA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.1112,
+    "lat": 47.1968,
+    "lon": -122.5271,
+    "rank": 1,
+    "segment_id": 79
+   }
+  },
+  {
+   "bbox": [
+    -80.4998,
+    27.1815,
+    -80.2768,
+    27.3797
+   ],
+   "candidates_pre_gate": 43,
+   "center": [
+    -80.388261,
+    27.280554
+   ],
+   "gate_removed": 0,
+   "mask_removed": 33,
+   "name": "Port St. Lucie, FL",
+   "params_varying": 20,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 43,
+   "slug": "port-st-lucie-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 58.0274,
+    "lat": 27.2172,
+    "lon": -80.3783,
+    "rank": 1,
+    "segment_id": 51
+   }
+  },
+  {
+   "bbox": [
+    -115.3812,
+    36.0001,
+    -115.146,
+    36.1902
+   ],
+   "candidates_pre_gate": 95,
+   "center": [
+    -115.263609,
+    36.095178
+   ],
+   "gate_removed": 0,
+   "mask_removed": 137,
+   "name": "Spring Valley, NV",
+   "params_varying": 21,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 95,
+   "slug": "spring-valley-nv",
+   "state": "NV",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.983,
+    "lat": 36.1156,
+    "lon": -115.1851,
+    "rank": 1,
+    "segment_id": 90
+   }
+  },
+  {
+   "bbox": [
+    -86.7972,
+    34.5986,
+    -86.5561,
+    34.7968
+   ],
+   "candidates_pre_gate": 126,
+   "center": [
+    -86.67667,
+    34.69772
+   ],
+   "gate_removed": 0,
+   "mask_removed": 25,
+   "name": "Huntsville, AL",
+   "params_varying": 21,
+   "runtime_min": 2.0,
+   "scored_date": "2026-12-27",
+   "site_count": 126,
+   "slug": "huntsville-al",
+   "state": "AL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 57.1613,
+    "lat": 34.6913,
+    "lon": -86.5966,
+    "rank": 1,
+    "segment_id": 59
+   }
+  },
+  {
+   "bbox": [
+    -121.1282,
+    37.5384,
+    -120.8779,
+    37.7366
+   ],
+   "candidates_pre_gate": 38,
+   "center": [
+    -121.003049,
+    37.637533
+   ],
+   "gate_removed": 0,
+   "mask_removed": 87,
+   "name": "Modesto, CA",
+   "params_varying": 14,
+   "runtime_min": 1.2,
+   "scored_date": "2026-12-27",
+   "site_count": 38,
+   "slug": "modesto-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 62.7145,
+    "lat": 37.6267,
+    "lon": -120.993,
+    "rank": 1,
+    "segment_id": 32
+   }
+  },
+  {
+   "bbox": [
+    -93.7427,
+    41.4735,
+    -93.4778,
+    41.6717
+   ],
+   "candidates_pre_gate": 124,
+   "center": [
+    -93.610243,
+    41.57259
+   ],
+   "gate_removed": 0,
+   "mask_removed": 23,
+   "name": "Des Moines, IA",
+   "params_varying": 21,
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
+   "site_count": 124,
+   "slug": "des-moines-ia",
+   "state": "IA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 52.9764,
+    "lat": 41.6004,
+    "lon": -93.6137,
+    "rank": 1,
+    "segment_id": 39
+   }
+  },
+  {
+   "bbox": [
+    -117.5826,
+    34.0106,
+    -117.2947,
+    34.2088
+   ],
+   "candidates_pre_gate": 131,
+   "center": [
+    -117.462888,
+    34.109686
+   ],
+   "gate_removed": 0,
+   "mask_removed": 144,
+   "name": "Fontana, CA",
+   "params_varying": 22,
+   "runtime_min": 2.2,
+   "scored_date": "2026-12-27",
+   "site_count": 131,
+   "slug": "fontana-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 52.8367,
+    "lat": 34.0943,
+    "lon": -117.5042,
+    "rank": 1,
+    "segment_id": 72
+   }
+  },
+  {
+   "bbox": [
+    -117.3251,
+    33.8242,
+    -117.0863,
+    34.0224
+   ],
+   "candidates_pre_gate": 106,
+   "center": [
+    -117.205685,
+    33.923253
+   ],
+   "gate_removed": 0,
+   "mask_removed": 53,
+   "name": "Moreno Valley, CA",
+   "params_varying": 21,
+   "runtime_min": 1.5,
+   "scored_date": "2026-12-27",
+   "site_count": 106,
+   "slug": "moreno-valley-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 54.9681,
+    "lat": 33.9484,
+    "lon": -117.2989,
+    "rank": 1,
+    "segment_id": 35
+   }
+  },
+  {
+   "bbox": [
+    -97.002,
+    33.0299,
+    -96.7042,
+    33.2611
+   ],
+   "candidates_pre_gate": 165,
+   "center": [
+    -96.822596,
+    33.155427
+   ],
+   "gate_removed": 0,
+   "mask_removed": 38,
+   "name": "Frisco, TX",
+   "params_varying": 20,
+   "runtime_min": 2.3,
+   "scored_date": "2026-12-27",
+   "site_count": 165,
+   "slug": "frisco-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.3411,
+    "lat": 33.1136,
+    "lon": -96.7333,
+    "rank": 1,
+    "segment_id": 94
+   }
+  },
+  {
+   "bbox": [
+    -77.7477,
+    43.0559,
+    -77.4861,
+    43.2716
+   ],
+   "candidates_pre_gate": 101,
+   "center": [
+    -77.616891,
+    43.169927
+   ],
+   "gate_removed": 0,
+   "mask_removed": 44,
+   "name": "Rochester, NY",
+   "params_varying": 21,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 101,
+   "slug": "rochester-ny",
+   "state": "NY",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.4284,
+    "lat": 43.1717,
+    "lon": -77.6231,
+    "rank": 1,
+    "segment_id": 42
+   }
+  },
+  {
+   "bbox": [
+    -73.957,
+    40.8782,
+    -73.7779,
+    41.0135
+   ],
+   "candidates_pre_gate": 42,
+   "center": [
+    -73.867446,
+    40.945862
+   ],
+   "gate_removed": 0,
+   "mask_removed": 11,
+   "name": "Yonkers, NY",
+   "params_varying": 21,
+   "runtime_min": 1.1,
+   "scored_date": "2026-12-27",
+   "site_count": 42,
+   "slug": "yonkers-ny",
+   "state": "NY",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.9253,
+    "lat": 40.9026,
+    "lon": -73.8152,
+    "rank": 1,
+    "segment_id": 29
+   }
+  },
+  {
+   "bbox": [
+    -82.1082,
+    26.5441,
+    -81.8865,
+    26.7423
+   ],
+   "candidates_pre_gate": 40,
+   "center": [
+    -81.997364,
+    26.643192
+   ],
+   "gate_removed": 0,
+   "mask_removed": 26,
+   "name": "Cape Coral, FL",
+   "params_varying": 20,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 40,
+   "slug": "cape-coral-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 56.2404,
+    "lat": 26.6292,
+    "lon": -81.9402,
+    "rank": 1,
+    "segment_id": 39
+   }
+  },
+  {
+   "bbox": [
+    -71.9395,
+    42.172,
+    -71.676,
+    42.367
+   ],
+   "candidates_pre_gate": 133,
+   "center": [
+    -71.807783,
+    42.269478
+   ],
+   "gate_removed": 0,
+   "mask_removed": 23,
+   "name": "Worcester, MA",
+   "params_varying": 23,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 133,
+   "slug": "worcester-ma",
+   "state": "MA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.561,
+    "lat": 42.2679,
+    "lon": -71.7985,
+    "rank": 1,
+    "segment_id": 38
+   }
+  },
+  {
+   "bbox": [
+    -84.9925,
+    32.4111,
+    -84.7574,
+    32.6093
+   ],
+   "candidates_pre_gate": 156,
+   "center": [
+    -84.874946,
+    32.510191
+   ],
+   "gate_removed": 0,
+   "mask_removed": 13,
+   "name": "Columbus, GA",
+   "params_varying": 22,
+   "runtime_min": 2.3,
+   "scored_date": "2026-12-27",
+   "site_count": 156,
+   "slug": "columbus-ga",
+   "state": "GA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 58.4296,
+    "lat": 32.4686,
+    "lon": -84.9283,
+    "rank": 1,
+    "segment_id": 90
+   }
+  },
+  {
+   "bbox": [
+    -112.0619,
+    40.6778,
+    -111.8001,
+    40.876
+   ],
+   "candidates_pre_gate": 71,
+   "center": [
+    -111.930991,
+    40.776928
+   ],
+   "gate_removed": 0,
+   "mask_removed": 91,
+   "name": "Salt Lake City, UT",
+   "params_varying": 21,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 71,
+   "slug": "salt-lake-city-ut",
+   "state": "UT",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 67.9476,
+    "lat": 40.7701,
+    "lon": -111.8892,
+    "rank": 1,
+    "segment_id": 19
+   }
+  },
+  {
+   "bbox": [
+    -92.4791,
+    34.6263,
+    -92.238,
+    34.8245
+   ],
+   "candidates_pre_gate": 144,
+   "center": [
+    -92.358556,
+    34.725393
+   ],
+   "gate_removed": 0,
+   "mask_removed": 17,
+   "name": "Little Rock, AR",
+   "params_varying": 21,
+   "runtime_min": 1.7,
+   "scored_date": "2026-12-27",
+   "site_count": 144,
+   "slug": "little-rock-ar",
+   "state": "AR",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 56.2423,
+    "lat": 34.6977,
+    "lon": -92.3592,
+    "rank": 1,
+    "segment_id": 112
+   }
+  },
+  {
+   "bbox": [
+    -96.7826,
+    33.102,
+    -96.5457,
+    33.3002
+   ],
+   "candidates_pre_gate": 121,
+   "center": [
+    -96.664161,
+    33.201125
+   ],
+   "gate_removed": 0,
+   "mask_removed": 25,
+   "name": "McKinney, TX",
+   "params_varying": 20,
+   "runtime_min": 2.7,
+   "scored_date": "2026-12-27",
+   "site_count": 121,
+   "slug": "mckinney-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.0,
+    "lat": 33.1163,
+    "lon": -96.7117,
+    "rank": 1,
+    "segment_id": 78
+   }
+  },
+  {
+   "bbox": [
+    -82.1921,
+    33.2664,
+    -81.9548,
+    33.4646
+   ],
+   "candidates_pre_gate": 138,
+   "center": [
+    -82.073422,
+    33.365531
+   ],
+   "gate_removed": 0,
+   "mask_removed": 20,
+   "name": "Augusta, GA",
+   "params_varying": 20,
+   "runtime_min": 1.8,
+   "scored_date": "2026-12-27",
+   "site_count": 138,
+   "slug": "augusta-ga",
+   "state": "GA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 59.6821,
+    "lat": 33.4286,
+    "lon": -82.0093,
+    "rank": 1,
+    "segment_id": 21
+   }
+  },
+  {
+   "bbox": [
+    -119.3069,
+    34.1173,
+    -119.1082,
+    34.2816
+   ],
+   "candidates_pre_gate": 32,
+   "center": [
+    -119.207515,
+    34.199436
+   ],
+   "gate_removed": 0,
+   "mask_removed": 65,
+   "name": "Oxnard, CA",
+   "params_varying": 19,
+   "runtime_min": 1.4,
+   "scored_date": "2026-12-27",
+   "site_count": 32,
+   "slug": "oxnard-ca",
+   "state": "CA",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 56.8878,
+    "lat": 34.1883,
+    "lon": -119.1683,
+    "rank": 1,
+    "segment_id": 37
+   }
+  },
+  {
+   "bbox": [
+    -101.9544,
+    35.099,
+    -101.7118,
+    35.2972
+   ],
+   "candidates_pre_gate": 39,
+   "center": [
+    -101.833107,
+    35.198064
+   ],
+   "gate_removed": 0,
+   "mask_removed": 110,
+   "name": "Amarillo, TX",
+   "params_varying": 20,
+   "runtime_min": 1.6,
+   "scored_date": "2026-12-27",
+   "site_count": 39,
+   "slug": "amarillo-tx",
+   "state": "TX",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 63.8299,
+    "lat": 35.2391,
+    "lon": -101.8391,
+    "rank": 1,
+    "segment_id": 51
+   }
+  },
+  {
+   "bbox": [
+    -84.3672,
+    30.3544,
+    -84.1373,
+    30.5526
+   ],
+   "candidates_pre_gate": 73,
+   "center": [
+    -84.252272,
+    30.453529
+   ],
+   "gate_removed": 0,
+   "mask_removed": 63,
+   "name": "Tallahassee, FL",
+   "params_varying": 20,
+   "runtime_min": 2.2,
+   "scored_date": "2026-12-27",
+   "site_count": 73,
+   "slug": "tallahassee-fl",
+   "state": "FL",
+   "status": "ok",
+   "tier": "city",
+   "top_site": {
+    "composite": 60.9461,
+    "lat": 30.4045,
+    "lon": -84.3084,
+    "rank": 1,
+    "segment_id": 66
    }
   },
   {
@@ -14163,11 +17478,11 @@
    "status": "ok",
    "tier": "city",
    "top_site": {
-    "composite": 52.3166,
-    "lat": 30.1791,
-    "lon": -93.2055,
+    "composite": 49.9794,
+    "lat": 30.2274,
+    "lon": -93.1744,
     "rank": 1,
-    "segment_id": 38
+    "segment_id": 28
    }
   }
  ]

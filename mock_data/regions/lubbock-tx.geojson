@@ -1,0 +1,38 @@
+{
+ "features": [],
+ "note": "GRIME region 'Lubbock, TX' \u2014 real-data pipeline produced 0 deployable candidate sites. no waterway above the 2 km\u00b2 channel threshold in this bbox. This is an honest zero (the model targets small urban waterways and does not force sites where none qualify), not a failure.",
+ "provenance": {
+  "candidates_pre_gate": 0,
+  "constant": [],
+  "hard_gate_removed": 0,
+  "n_parameters": 27,
+  "parameters": {},
+  "varying": [],
+  "zero_reason": "no waterway above the 2 km\u00b2 channel threshold in this bbox"
+ },
+ "region": {
+  "bbox": [
+   -102.0078,
+   33.4628,
+   -101.77,
+   33.661
+  ],
+  "center": [
+   -101.888883,
+   33.561901
+  ],
+  "flood_method": "none",
+  "name": "Lubbock, TX",
+  "notes": "Interior Plains (USGS physiographic division); flood fallback (SIR 2014-5030 is NC-calibrated here); no state parcel, litter or SWAP layer",
+  "slug": "lubbock-tx",
+  "state": "TX",
+  "utm_epsg": 32614,
+  "width_curve": {
+   "a": 2.56,
+   "b": 0.351,
+   "code": "IPL",
+   "source": "Bieger et al. 2015 JAWRA Table 3, Interior Plains"
+  }
+ },
+ "type": "FeatureCollection"
+}

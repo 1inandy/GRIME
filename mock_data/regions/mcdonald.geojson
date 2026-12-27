@@ -42,6 +42,7 @@
     "position_along": 0.5,
     "protected_area_score": 3.6812,
     "rank": 1,
+    "river_name": null,
     "road_access_m": 638.2,
     "road_access_score": 0.6,
     "road_density_km_km2": 0.683,
@@ -325,5 +326,6 @@
    "source": "Bieger et al. 2015 JAWRA Table 3, Atlantic Plain"
   }
  },
+ "streams": {"type": "FeatureCollection", "features": []},
  "type": "FeatureCollection"
 }
