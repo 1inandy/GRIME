@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GRIME Docs — Technical Documentation</title>
+<link rel="icon" type="image/png" href="/dashboard/images/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -105,9 +106,15 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
   .toc{display:none}
   main{padding:32px 20px 80px}
   nav{padding:12px 20px}
+  .nav-right{gap:12px}
+  .nav-right a{white-space:nowrap;font-size:10px}
   /* Wide data tables overflowed the phone viewport and got clipped by
      body{overflow-x:hidden}; make each table scroll horizontally instead. */
   table{display:block;overflow-x:auto}
+}
+@media(max-width:480px){
+  .nav-badge,.nav-logo span+span{display:none}
+  .nav-right a{letter-spacing:0}
 }
 </style>
 </head>
@@ -169,7 +176,7 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
   <div class="param-grid">
     <div class="param-chip"><div class="label">Parameters</div><div class="value">27</div></div>
     <div class="param-chip"><div class="label">Sub-scores</div><div class="value">4</div></div>
-    <div class="param-chip"><div class="label">Hard gates</div><div class="value">3</div></div>
+    <div class="param-chip"><div class="label">Hard gates</div><div class="value">4</div></div>
     <div class="param-chip"><div class="label">Places</div><div class="value">89,518</div></div>
     <div class="param-chip"><div class="label">Countries &amp; territories</div><div class="value">239</div></div>
     <div class="param-chip"><div class="label">Catch efficiency</div><div class="value">η = 0.65</div></div>
@@ -342,7 +349,7 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
       <span class="val" id="eta-val">0.65</span>
     </div>
     <canvas id="occlusion-chart" height="260"></canvas>
-    <div class="viz-caption">Each upstream net compounds the passthrough multiplicatively. At η=0.65, a 3rd net on the same stream sees only 4.3% of original trash — making it almost always better to place that net on a different stream.</div>
+    <div class="viz-caption">Each upstream net compounds the passthrough multiplicatively. At η=0.65, a 3rd net on the same stream sees only about 12% of original trash — making it almost always better to place that net on a different stream.</div>
   </div>
 
   <p>Only the <span class="hl">generation sub-score</span> is discounted. Flow, impact, and feasibility are intrinsic to the location — they don't change based on upstream nets.</p>
@@ -365,9 +372,9 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
         c.gen ← c.raw_gen × passthrough
         c.composite ← <span class="num">0.30</span>·c.gen + <span class="num">0.25</span>·c.flow + <span class="num">0.30</span>·c.impact + <span class="num">0.15</span>·c.feas</pre>
 
-  <div class="callout"><strong>Why greedy beats static percentile:</strong> A static top-N% cut would keep two candidates on the same stream — both scored before occlusion. The greedy approach recognizes that #2's value drops by 65% after #1 is placed. The re-sort after each placement captures this dynamic revaluation.</div>
+  <div class="callout"><strong>Why greedy beats static percentile:</strong> A static top-N% cut would keep two candidates on the same stream — both scored before occlusion. The greedy approach recognizes that #2's generation score drops by 65% after #1 is placed. The re-sort after each placement captures this dynamic revaluation.</div>
 
-  <div class="wl-fig">
+  <div class="wl-fig" id="decay-viz">
     <img src="/docs/static/exports/04_occlusion_surface.png" alt="3D occlusion decay surface">
     <div class="wl-caption">Upstream occlusion decay surface (1−η)^k · Color gradient red→teal = remaining trash load · Wolfram Language</div>
   </div>
@@ -601,7 +608,7 @@ candidates = extract_candidates(streams, spacing=<span class="num">200</span>)  
   <table>
     <tr><th>#</th><th>Parameter</th><th>Unit</th><th>Weight</th><th>Source</th></tr>
     <tr><td>1</td><td>Population density</td><td>persons/km²</td><td><code>0.18</code></td><td>US Census ACS</td></tr>
-    <tr><td>2</td><td>Impervious surface %</td><td>%</td><td><code>0.20</code></td><td>NLCD 2021</td></tr>
+    <tr><td>2</td><td>Impervious surface %</td><td>%</td><td><code>0.20</code></td><td>EPA StreamCat (NLCD 2019)</td></tr>
     <tr><td>3</td><td>Road density</td><td>km/km²</td><td><code>0.10</code></td><td>Census TIGER / OSMnx</td></tr>
     <tr><td>4</td><td>TRI facility count</td><td>per km²</td><td><code>0.18</code></td><td>EPA TRI API</td></tr>
     <tr><td>5</td><td>NPDES discharge points</td><td>count</td><td><code>0.12</code></td><td>EPA ECHO</td></tr>
@@ -612,25 +619,25 @@ candidates = extract_candidates(streams, spacing=<span class="num">200</span>)  
   <h3 style="color:var(--flow)">Flow Transport (ω = 0.25) — "How does water move trash?"</h3>
   <table>
     <tr><th>#</th><th>Parameter</th><th>Unit</th><th>Weight</th><th>Source</th></tr>
-    <tr><td>8</td><td>USGS mean discharge Q</td><td>cfs</td><td><code>0.22</code></td><td>USGS NWIS</td></tr>
+    <tr><td>8</td><td>USGS mean discharge Q</td><td>cfs</td><td><code>0.22</code></td><td>NHDPlus EROM</td></tr>
     <tr><td>9</td><td>Flow velocity</td><td>m/s</td><td><code>0.16</code></td><td>Manning's equation</td></tr>
     <tr><td>10</td><td>Stream order (confluence heuristic)</td><td>ordinal</td><td><code>0.14</code></td><td>Network topology (not true Strahler)</td></tr>
     <tr><td>11</td><td>Catchment area</td><td>km²</td><td><code>0.18</code></td><td>pysheds DEM</td></tr>
-    <tr><td>12</td><td>Flood return Q10</td><td>cfs</td><td><code>0.14</code></td><td>USGS StreamStats</td></tr>
-    <tr><td>13</td><td>Seasonal flow CV</td><td>ratio</td><td><code>0.10</code></td><td>USGS NWIS</td></tr>
+    <tr><td>12</td><td>Flood return Q10</td><td>cfs</td><td><code>0.14</code></td><td>USGS SIR 2014-5030 regression</td></tr>
+    <tr><td>13</td><td>Seasonal flow CV</td><td>ratio</td><td><code>0.10</code></td><td>NHDPlus EROM</td></tr>
     <tr><td>14</td><td>Runoff coefficient C</td><td>—</td><td><code>0.06</code></td><td>C = 0.05 + 0.009·I</td></tr>
   </table>
 
   <h3 style="color:var(--imp)">Downstream Impact (ω = 0.30) — "What's at stake?"</h3>
   <table>
     <tr><th>#</th><th>Parameter</th><th>Unit</th><th>Weight</th><th>Source</th></tr>
-    <tr><td>15</td><td>Water intake proximity</td><td>exp(−d/10)</td><td><code>0.22</code></td><td>EPA SDWIS</td></tr>
+    <tr><td>15</td><td>Water intake proximity</td><td>exp(−d/10)</td><td><code>0.22</code></td><td>NC DEQ SWAP intakes</td></tr>
     <tr><td>16</td><td>Protected area proximity</td><td>score</td><td><code>0.16</code></td><td>USGS PAD-US</td></tr>
     <tr><td>17</td><td>EJ index</td><td>[0,1]</td><td><code>0.18</code></td><td>Census ACS (EJSCREEN reconstruction)</td></tr>
-    <tr><td>18</td><td>Estuary proximity</td><td>km (inv)</td><td><code>0.14</code></td><td>NHD terminus</td></tr>
-    <tr><td>19</td><td>Beach proximity</td><td>km (inv)</td><td><code>0.12</code></td><td>EPA BEACH</td></tr>
+    <tr><td>18</td><td>Estuary proximity</td><td>km (inv)</td><td><code>0.14</code></td><td>Distance to regional estuary reference</td></tr>
+    <tr><td>19</td><td>Beach proximity</td><td>km (inv)</td><td><code>0.12</code></td><td>Distance to regional beach reference</td></tr>
     <tr><td>20</td><td>Tourism value</td><td>count</td><td><code>0.10</code></td><td>OSM amenities</td></tr>
-    <tr><td>21</td><td>Superfund proximity</td><td>score</td><td><code>0.08</code></td><td>EPA FRS</td></tr>
+    <tr><td>21</td><td>Superfund proximity</td><td>score</td><td><code>0.08</code></td><td>EPA SEMS</td></tr>
   </table>
 
   <h3 style="color:var(--feas)">Feasibility (ω = 0.15) — "Can we deploy here?"</h3>
@@ -639,12 +646,12 @@ candidates = extract_candidates(streams, spacing=<span class="num">200</span>)  
     <tr><td>22</td><td>Road access distance</td><td>m</td><td><code>0.25</code></td><td>OSMnx routing</td></tr>
     <tr><td>23</td><td>Channel width</td><td>m</td><td><code>0.20</code></td><td>NHD / NBI / OSM</td></tr>
     <tr><td>24</td><td>Velocity penalty</td><td>m/s</td><td><code>0.20</code></td><td>Manning's eq</td></tr>
-    <tr><td>25</td><td>Land ownership</td><td>binary</td><td><code>0.15</code></td><td>PAD-US</td></tr>
+    <tr><td>25</td><td>Land ownership</td><td>binary</td><td><code>0.15</code></td><td>NC OneMap / county parcels</td></tr>
     <tr><td>26</td><td>Bank slope</td><td>degrees</td><td><code>0.10</code></td><td>DEM gradient</td></tr>
     <tr><td>27</td><td>Bridge proximity</td><td>bonus</td><td><code>0.10</code></td><td>FHWA NBI</td></tr>
   </table>
 
-  <div class="callout"><strong>Hard gates (binary elimination):</strong> Velocity > 3.0 m/s → removed. Channel width > 30 m → removed. Way length below per-type minimum (river/canal 50 m, stream 120 m, drain/ditch 250 m) → removed. <code>intermittent=yes</code> on anything other than a river → removed. Confirmed private land → removed. Underground segment → no candidates on the segment itself; portals injected only if the parent waterway is a river/canal/stream, with bonus scaled by parent type. <strong>Every fetch (initial AND pan-autoload) runs through the per-fetch quality bar:</strong> surface-first sort, top 25 surface + at most 3 culverts kept.</div>
+  <div class="callout"><strong>Hard gates (binary elimination):</strong> Velocity > 3.0 m/s → removed. Channel width > 30 m → removed. Way length below per-type minimum (river/canal 50 m, stream 120 m, drain/ditch 250 m) → removed. <code>intermittent=yes</code> on anything other than a river → removed. Confirmed private land → removed. Within 100 m of a USACE navigable waterway → removed (pipeline). Underground segment → no candidates on the segment itself; portals injected only if the parent waterway is a river/canal/stream, with bonus scaled by parent type. <strong>Every fetch (initial AND pan-autoload) runs through the per-fetch quality bar:</strong> surface-first sort, top 25 surface + at most 3 culverts kept.</div>
 </div>
 
 <div style="text-align:center;padding:60px 0;border-top:1px solid var(--bdr);margin-top:80px">

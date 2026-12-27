@@ -403,7 +403,7 @@ The Generation sub-score estimates how much trash enters the waterway upstream o
 | Parameter | Weight | Source |
 |---|---|---|
 | `population_density` | 0.18 | Census ACS |
-| `impervious_pct` | 0.20 | NLCD via 3DEP |
+| `impervious_pct` | 0.20 | EPA StreamCat (NLCD 2019) |
 | `road_density_km_km2` | 0.10 | Census TIGER |
 | `tri_facility_density` | 0.18 | EPA TRI |
 | `npdes_points` | 0.12 | EPA ECHO |
@@ -496,12 +496,12 @@ The Flow sub-score characterizes how water moves through the candidate site — 
 
 | Parameter | Weight | Source |
 |---|---|---|
-| `usgs_mean_q_cfs` | 0.22 | USGS NWIS |
+| `usgs_mean_q_cfs` | 0.22 | NHDPlus EROM |
 | `flow_velocity_ms` | 0.16 | Manning's Eq. |
 | `stream_order` | 0.14 | Network topology (confluence-degree heuristic) |
 | `catchment_area_km2` | 0.18 | DEM-derived |
-| `flood_q10_cfs` | 0.14 | USGS Stats |
-| `seasonal_cv` | 0.10 | USGS NWIS |
+| `flood_q10_cfs` | 0.14 | USGS SIR 2014-5030 regression |
+| `seasonal_cv` | 0.10 | NHDPlus EROM |
 | `runoff_coeff_C` | 0.06 | Land cover |
 
 ### Manning's Equation
@@ -641,13 +641,13 @@ The Impact sub-score quantifies the downstream consequences of trash passing thr
 
 | Parameter | Weight | Source |
 |---|---|---|
-| `water_intake_score` | 0.22 | EPA SDWIS |
+| `water_intake_score` | 0.22 | NC DEQ SWAP intakes |
 | `protected_area_score` | 0.16 | USGS PAD-US |
 | `ej_index` | 0.18 | Census ACS (EJSCREEN demographic-index reconstruction) |
-| `estuary_dist_km` | 0.14 | NHD / OSM |
-| `beach_dist_km` | 0.12 | NHD / OSM |
+| `estuary_dist_km` | 0.14 | Distance to regional estuary reference |
+| `beach_dist_km` | 0.12 | Distance to regional beach reference |
 | `tourism_amenity_density` | 0.10 | OSM |
-| `superfund_score` | 0.08 | EPA |
+| `superfund_score` | 0.08 | EPA SEMS |
 
 Unlike other proximity parameters that use the Cauchy kernel, **drinking water intakes use exponential decay** for sharper distance sensitivity:
 
@@ -739,11 +739,11 @@ The Feasibility sub-score determines whether a net can physically be installed, 
 | `road_access_score` | 0.25 | OSM |
 | `channel_width_score` | 0.20 | OSM / heuristic |
 | `velocity_feasibility` | 0.20 | Manning's Eq. |
-| `land_ownership` | 0.15 | USGS PAD-US |
+| `land_ownership` | 0.15 | NC OneMap / county parcels |
 | `bank_slope_score` | 0.10 | DEM |
 | `bridge_proximity_bonus` | 0.10 | FHWA/BTS National Bridge Inventory |
 
-Fewer than 5% of OpenStreetMap waterways have explicit width tags, so GRIME uses a heuristic estimator based on waterway type (`ditch` → 1.5m, `stream` → 4m, `canal` → 8m, `river` → 15–40m depending on stream order).
+Fewer than 5% of OpenStreetMap waterways have explicit width tags, so GRIME uses a heuristic estimator based on waterway type (`ditch`/`drain` → 2m, `stream` → 3m, `canal` → 8m, `river` → 20m).
 
 ### Velocity Feasibility Function
 
@@ -897,13 +897,14 @@ The diagonal ridge shows that high scores require both trash presence *and* down
 
 ## Hard Gates & Constraint Satisfaction
 
-Before scoring begins, candidates are filtered through three hard gates. A site that fails **any** gate is eliminated regardless of its parameter scores:
+Before scoring begins, candidates are filtered through four hard gates. A site that fails **any** gate is eliminated regardless of its parameter scores:
 
 | Gate | Threshold | Rationale |
 |---|---|---|
 | Channel width | > 50 m | Cannot span with standard boom systems |
 | Flow velocity | > 3.0 m/s | Net structural failure |
 | Land ownership | Private (confirmed) | No legal deployment authority |
+| Navigable water | ≤ 100 m from a USACE National Waterway Network segment | Section 10 navigable water cannot be obstructed |
 
 ```Mathematica
 (* Hard gate constraint filtering *)
@@ -1071,11 +1072,10 @@ Histogram[robustness,
 > (`SeedRandom[77]` in the code block) to show the *expected shape* of a
 > robustness distribution — it is not model output. The real, reproducible
 > histogram comes from `python3 scripts/robustness_report.py` (n = 500 Dirichlet
-> draws over the offline demo candidate set) and is written to
-> `dashboard/docs/exports/robustness_hist.png`. On the shipped live 147-site
-> dataset, the stored `robustness_pct` values (n = 200 run) show the same shape:
-> only 23 of 147 sites ever enter the top 5 (the rest report 0%). The rank-1
-> site has 7.5% top-5 retention, while the maximum stored top-5 retention is 82%.
+> draws over the shipped 147-site dataset) and is written to
+> `dashboard/docs/exports/robustness_hist.png`. It shows the same shape: only 19
+> of 147 sites ever enter the top 5, and the top 4 sites keep a top-5 position in
+> 45–84% of draws.
 
 The paper-validation receipt is a different, broader metric: `scripts/validate_paper.py --dirichlet` checks whether the baseline top 10 stay inside the top 25 across 10,000 seeded draws.
 
@@ -1157,8 +1157,8 @@ From this DEM, the pipeline extracts streams, generates candidates every 200m, q
 The interactive dashboard lets anyone click on any of 89,518 places across 239 countries and territories. When a city is selected:
 
 1. An **Overpass API** query fetches real waterway geometry from OpenStreetMap
-2. Candidate sites are placed every 200m along each waterway using Haversine spacing
-3. **Hard gates** eliminate infeasible sites (width > 50m, velocity > 3.0 m/s)
+2. Candidate sites are placed every 500m along each waterway, and at least 300m from other placed sites, using Haversine spacing
+3. **Hard gates** eliminate infeasible sites (width > 30m, plus minimum-length, tidal, and intermittent filters)
 4. Each surviving candidate is scored using the 27-parameter model with OSM-derived proxies
 5. A **population-scaled risk percentile** threshold filters out low-scoring candidates
 6. Remaining candidates are color-coded by composite score and rendered on a Mapbox map

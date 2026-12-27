@@ -191,6 +191,7 @@ Some parameters act as binary disqualifiers rather than continuous scores. A cha
 | Velocity | V > 3.0 m/s | Trap will be damaged or torn loose |
 | Channel width | W > 50m or W < 0.5m | Too wide to span or too narrow for meaningful accumulation |
 | Land ownership | Confirmed private, no permission | Legal barrier to deployment |
+| Navigable water | Within 100 m of a USACE National Waterway Network segment | Section 10 navigable water cannot be obstructed |
 
 ### 4.3 Placement as constraint satisfaction + optimization
 
@@ -482,21 +483,17 @@ FUNCTION sensitivity_analysis(candidates, n_perturbations=50):
 ```
 
 **Real results (reproducible).** `python3 scripts/robustness_report.py` runs this at
-**n = 500** on the **offline demo candidate set** (26 synthetic-parameter sites — not
-the shipped live dataset) and writes an actual rank-stability histogram to
-`dashboard/docs/exports/robustness_hist.png` (not a synthetic mock). On that demo
-set, the top 4 sites retain a top-5 position in **81–99 %** of perturbed-weight
-runs. The shipped live 147-site dataset stores its own per-site `robustness_pct`
-from the n = 200 run that produced it: the rank-1 site retains top-5 in **7.5 %**
-of draws, the maximum stored top-5 retention is **82 %**, and only 23 of 147 sites
-ever enter the top 5 (the rest report 0 %), so top-5 membership is confined to a
-small stable pool while the exact order within
-it is weight-sensitive at the margin.
+**n = 500** on the **shipped 147-site Durham dataset** and writes an actual
+rank-stability histogram to `dashboard/docs/exports/robustness_hist.png` (not a
+synthetic mock). The top 4 sites retain a top-5 position in **45–84 %** of
+perturbed-weight runs, and only 19 of 147 sites ever enter the top 5, so top-5
+membership is confined to a small stable pool while the exact order within it is
+weight-sensitive at the margin.
 
-**Field-validation candidates (roadmap).** The top sites the model flags — South
-Ellerbe (composite 68, 99 % robust) and the upper Sandy Creek reaches — are the
-natural targets for ground-truthing against photographed accumulation points; that
-validation is the next step before any deployment claim.
+**Field-validation candidates (roadmap).** The top sites the model flags — segment
+23 (36.015, -78.887, composite 55.8) and segment 11 (36.023, -78.898, composite
+51.8) — are the natural targets for ground-truthing against photographed
+accumulation points; that validation is the next step before any deployment claim.
 
 ### 6.4 Bayesian Weight Optimization (Optional Enhancement)
 
@@ -559,7 +556,7 @@ FUNCTION optimize_weights(candidates, known_good_sites):
 
 **Alternatives considered:** Pre-generated GeoJSON per city (storage), procedural random-walk rivers (alignment), NHD (US-only).
 
-**Chosen approach:** Overpass API with 12s timeout and procedural fallback.
+**Chosen approach:** Overpass API with two mirrors: the second is asked when the first fails or stays silent for 2.5 s, with a retry panel if both fail.
 
 **Consequences:** Requires internet; waterway coverage follows OSM.
 
@@ -572,29 +569,25 @@ FUNCTION optimize_weights(candidates, known_good_sites):
 ```json
 {
   "type": "Feature",
-  "geometry": {"type": "Point", "coordinates": [-78.898, 35.994]},
+  "geometry": {"type": "Point", "coordinates": [-78.886543, 36.015293]},
   "properties": {
-    "id": 0,
-    "city": "durham",
-    "city_name": "Durham, NC",
-    "stream_name": "Ellerbe Creek",
-    "composite_score": 47.08,
-    "generation_score": 42.5,
-    "flow_score": 38.1,
-    "impact_score": 35.2,
-    "feasibility_score": 82.0,
-    "population_density": 1424.3,
-    "impervious_pct": 51.8,
-    "usgs_mean_q_cfs": 37.0,
-    "flow_velocity_ms": 1.377,
-    "stream_order": 5,
-    "catchment_area_km2": 63.5,
-    "channel_width_m": 13.1,
-    "ej_index": 0.595,
-    "road_access_m": 366.4,
-    "bank_slope_deg": 19.6,
-    "robustness_pct": 72.6,
-    "rank": 1
+    "rank": 1,
+    "segment_id": 23,
+    "composite_score": 55.8275,
+    "generation_score": 74.0151,
+    "flow_score": 42.4029,
+    "impact_score": 54.2407,
+    "feasibility_score": 45.0,
+    "population_density": 1248.7776,
+    "impervious_pct": 31.28,
+    "usgs_mean_q_cfs": 12.602,
+    "flow_velocity_ms": 0.2036,
+    "stream_order": 4,
+    "catchment_area_km2": 22.0207,
+    "channel_width_m": 13.7844,
+    "ej_index": 0.6217,
+    "road_access_m": 125.1691,
+    "bank_slope_deg": 30.19
   }
 }
 ```
@@ -602,7 +595,7 @@ FUNCTION optimize_weights(candidates, known_good_sites):
 ### Places database record (compact JSON)
 
 ```json
-{"n":"Durham","c":"US","p":278993,"la":35.994,"lo":-78.8986}
+{"n":"Durham","c":"US","p":257636,"la":35.994,"lo":-78.8986}
 ```
 
 Fields: **n**=name, **c**=ISO country code, **p**=population, **la**=latitude, **lo**=longitude.
@@ -612,51 +605,44 @@ Fields: **n**=name, **c**=ISO country code, **p**=population, **la**=latitude, *
 | # | Parameter | Unit | Family | Default Weight | Data Source |
 |---|-----------|------|--------|---------------|-------------|
 | 1 | Population density | persons/km² | Generation | 0.18 | US Census ACS |
-| 2 | Impervious surface % | % | Generation | 0.20 | NLCD 2021 |
+| 2 | Impervious surface % | % | Generation | 0.20 | EPA StreamCat (NLCD 2019) |
 | 3 | Road density | km/km² | Generation | 0.10 | Census TIGER / OSMnx |
 | 4 | EPA TRI facility count | facilities/km² | Generation | 0.18 | EPA TRI API |
 | 5 | NPDES discharge points | count | Generation | 0.12 | EPA ECHO API |
 | 6 | CSO/storm outfall density | points/km² | Generation | 0.12 | EPA ECHO |
 | 7 | Litter complaint density | reports/km² | Generation | 0.10 | Durham 311 / local GIS |
-| 8 | USGS mean discharge Q | cfs | Flow | 0.22 | USGS NWIS |
+| 8 | USGS mean discharge Q | cfs | Flow | 0.22 | NHDPlus EROM |
 | 9 | Flow velocity | m/s | Flow | 0.16 | Manning's eq from DEM |
 | 10 | Stream order (confluence-degree heuristic) | ordinal | Flow | 0.14 | Network topology (H3: not true Strahler) |
 | 11 | Catchment area A | km² | Flow | 0.18 | pysheds DEM analysis |
-| 12 | Flood return period Q10 | cfs | Flow | 0.14 | USGS StreamStats |
-| 13 | Seasonal flow variability | CV | Flow | 0.10 | USGS NWIS annual stats |
+| 12 | Flood return period Q10 | cfs | Flow | 0.14 | USGS SIR 2014-5030 regression |
+| 13 | Seasonal flow variability | CV | Flow | 0.10 | NHDPlus EROM |
 | 14 | Runoff coefficient C | dimensionless | Flow | 0.06 | Linear impervious→C (C=0.05+0.009·I) |
-| 15 | Drinking water intake proximity | exp(-d/10) | Impact | 0.22 | EPA SDWIS / ECHO |
+| 15 | Drinking water intake proximity | exp(-d/10) | Impact | 0.22 | NC DEQ SWAP intakes |
 | 16 | Protected area proximity | score | Impact | 0.16 | USGS PAD-US |
 | 17 | Environmental justice index | [0,1] | Impact | 0.18 | Census ACS (EJSCREEN demographic-index reconstruction) |
-| 18 | Ocean/estuary proximity | km (inverted) | Impact | 0.14 | NHD terminus |
-| 19 | Recreational beach proximity | km (inverted) | Impact | 0.12 | EPA BEACH Program |
+| 18 | Ocean/estuary proximity | km (inverted) | Impact | 0.14 | Distance to regional estuary reference |
+| 19 | Recreational beach proximity | km (inverted) | Impact | 0.12 | Distance to regional beach reference |
 | 20 | Tourism/recreation value | amenity count | Impact | 0.10 | OSM amenity density |
-| 21 | Superfund site proximity | score | Impact | 0.08 | EPA FRS/CERCLIS |
+| 21 | Superfund site proximity | score | Impact | 0.08 | EPA SEMS |
 | 22 | Road access distance | m | Feasibility | 0.25 | OSMnx routing |
 | 23 | Channel width | m | Feasibility | 0.20 | NHD VAA + NBI span |
 | 24 | Flow velocity (penalty) | m/s | Feasibility | 0.20 | Manning's eq |
-| 25 | Land ownership | binary | Feasibility | 0.15 | USGS PAD-US |
+| 25 | Land ownership | binary | Feasibility | 0.15 | NC OneMap / county parcels |
 | 26 | Bank slope stability | degrees | Feasibility | 0.10 | DEM gradient |
 | 27 | Bridge/structure proximity | bonus | Feasibility | 0.10 | FHWA NBI |
 
 ### Live vs fallback: what actually varied in the shipped dataset
 
-The table above lists each parameter's **designed** source. In the committed
-`mock_data/candidates.geojson` (the frozen June 2026 live run served by the API),
-**11 of the 27 parameters varied per-candidate** — population density, road
-density, flow velocity, stream order, catchment area, EJ index, estuary/beach
-distance, tourism density, road access, velocity feasibility — and **16 were
-constant fallbacks**: all EPA-sourced parameters (TRI, NPDES, CSO, water intake,
-Superfund = 0.0; ECHO/StreamStats endpoints were dead), single-gauge discharge
-stats broadcast to every site (`usgs_mean_q_cfs`, `flood_q10_cfs`,
-`seasonal_cv`), `impervious_pct` (whole-bbox NLCD mean, fallback 35.0) and its
-derived `runoff_coeff_C`, `litter_complaint_density` (dead 311 endpoint),
-`land_ownership` (PAD-US not wired), `bridge_proximity_bonus` (NBI not wired),
-and `channel_width_score`/`bank_slope_score` (real inputs, uniform in this
-area). Because `compute_subscore` drops constant columns and renormalizes, the
-shipped ranking is driven by the 11 varying parameters — `/api/weights` reports
-both the nominal and the **effective** weights, and the geojson's top-level
-`note` + `provenance` block record the split for any regenerated output.
+The table above lists each parameter's source. In the committed
+`mock_data/candidates.geojson` (the July 2026 regeneration served by the API),
+**25 of the 27 parameters vary per candidate**. The two constants are
+`cso_density` (a true 0: Durham has separated sewers) and
+`litter_complaint_density`. Because `compute_subscore` drops constant columns and
+renormalizes, the shipped ranking is driven by the 25 varying parameters —
+`/api/weights` reports both the nominal and the **effective** weights, and the
+geojson's top-level `note` + `provenance` block record the source and split for
+every parameter.
 
 ---
 
@@ -744,6 +730,8 @@ grime/
 | GET | `/api/candidates/{id}` | `{id}` = the candidate's `rank` (1-based; 1 = top composite) | Score breakdown with 4 sub-score parameter trees + rank/segment_id |
 | GET | `/api/weights` | — | Nominal design weights **and** effective weights for the served dataset (constant-fallback params show effective 0.0) |
 | GET | `/api/stats` | — | Count, score range, mean, top 5 |
+| GET | `/api/regions` | — | Index of scored regions: `slug`, `name`, `bbox`, `site_count`, `scored_date`, `params_varying` |
+| GET | `/api/regions/{slug}/candidates` | `{slug}` from the index | Full scored GeoJSON for one region (404 for an unknown slug) |
 | GET | `/map` | — | Serves dashboard HTML |
 | WS | `/ws` | — | Scored-snapshot channel: sends the candidates GeoJSON on connect, answers ping, re-reads on refresh. No live pipeline producer pushes updates. |
 
@@ -751,7 +739,7 @@ grime/
 
 | API | Auth | Rate Limit | Timeout | Fallback |
 |-----|------|-----------|---------|----------|
-| Overpass API | None | Informal | 12s | Procedural generation |
+| Overpass API | None | Informal | 12s | Second mirror, then retry panel |
 | USGS NWIS | None | None published | 30s | Hardcoded Ellerbe Creek stats |
 | EPA ECHO | None | None published | 30s | Empty GeoDataFrame |
 | ~~EPA EJSCREEN~~ (decommissioned 2025-02-05) | — | — | — | EJ index reconstructed from Census ACS instead (see §5.9) |
@@ -934,7 +922,7 @@ No formal benchmarks have been run. Times above are observed during development.
 
 | Failure | Impact | Mitigation |
 |---------|--------|-----------|
-| Overpass API down/slow | No real waterway data | Explorer distinguishes fetch failure (rate-limit/network → error panel with Retry + one automatic backoff retry) from a genuinely empty result ("no mapped rivers" panel); no procedural rivers |
+| Overpass API down/slow | No real waterway data | Explorer distinguishes fetch failure (rate-limit/network → error panel with Retry; a timeout is first retried once at half the radius) from a genuinely empty result ("no mapped rivers" panel); no procedural rivers |
 | EPA/USGS API timeout | Missing parameter values | `safe_call()` returns fallback defaults; `summarize_provenance` flags the resulting constant columns each run |
 | Census ACS needs a key | Population/EJ fall back | `CENSUS_API_KEY` (free) enables live values; otherwise neutral defaults |
 | EPA EJSCREEN endpoint dead | EJ would be constant | EJ reconstructed from live Census ACS instead (C4, §5.9) |
@@ -956,7 +944,7 @@ No formal benchmarks have been run. Times above are observed during development.
 
 ## 18. Testing Strategy
 
-**Automated tests:** `pytest tests/` — 25 property and integration tests over the real scoring code:
+**Automated tests:** `pytest tests/` — property and integration tests over the real scoring code:
 composite ∈ [0, 100]; family weights sum to 1; `compute_subscore` drops a constant
 column + renormalizes (and an all-constant family → neutral 50); hard gates remove
 the right rows; Manning velocity is monotonic in slope; the velocity favorability

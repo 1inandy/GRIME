@@ -12,11 +12,11 @@ the results?" is always answered with a number. Protocol constants are frozen in
 |---|---|---|---|
 | Ellerbe recall (80 m) | **8/10 (80%)** | ECWA debris-hotspot log 2014–2025 (unpublished) | **No** — the 10 hotspot coordinates exist nowhere on this machine (searched repo, paper sources, vault, mail). Carried as published; misses would be invisible, so regression tracking rests on the other three columns. |
 | Waterkeepers recall (80 m) | **22/27 (81.5%)** | Waterkeepers Carolina "Trash Trout" ArcGIS layer (public) | **Yes (reconstructed)** — layer re-fetched 2026-07-09 (29 features), frozen to the paper's 27 by excluding ObjectId 23 (Fort Mill — South Carolina; the paper set is NC-only) and ObjectId 29 (Raleigh–Walnut Creek — post-submission addition: highest ObjectId, no Install_Date, single Raleigh marker in the paper's Fig. 8). Fixture: `tests/fixtures/waterkeepers_trash_trout_locations.geojson`. |
-| Dirichlet top-25 stability | **94.7%** (min 85, max 100, 9/10 sites >90%) | committed `mock_data/candidates.geojson` (147 live candidates) | **Yes (exact)** — reproduced 2026-07-10: mean 94.7, min 85.3, max 100.0, 9/10 >90% (`validate_paper.py --dirichlet`, n=10,000, seed 42, α=10×[.30,.25,.30,.15]). |
+| Dirichlet top-25 stability | **94.7%** (min 85, max 100, 9/10 sites >90%) | `mock_data/candidates.geojson` at tag `paper-2026` (147 live candidates) | **Yes (exact)** — reproduced 2026-07-10: mean 94.7, min 85.3, max 100.0, 9/10 >90% (`validate_paper.py --dirichlet`, n=10,000, seed 42, α=10×[.30,.25,.30,.15]). |
 
 **Tag:** `paper-2026` → commit `648063d` (v3.0.4, June 22 2026) — the last commit
-before submission; its `candidates.geojson` is byte-identical to today's
-(MD5 `13db8a39fa39bd96f31d4e3da67a90f0`). Tag is local only (FIX_PROMPT_2 rule 7:
+before submission; its `candidates.geojson` is byte-identical to the
+version committed in `fd1ab99` (2026-06-18; MD5 `13db8a39fa39bd96f31d4e3da67a90f0`). Tag is local only (FIX_PROMPT_2 rule 7:
 no pushes).
 
 ## Re-run protocol (what a row means)

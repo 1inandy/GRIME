@@ -65,7 +65,7 @@ The scaling factor of 10 controls perturbation magnitude, concentrating samples 
 
 ### Dashboard
 
-The frontend is a single `index.html` file using Mapbox GL JS with a 7MB places database. Clicking any city fires an Overpass API query for real waterway geometry, runs a three-phase placement algorithm entirely client-side (constraint satisfaction, full scoring, then population-scaled risk-percentile filtering), and renders results in under 5 seconds.
+The frontend is a single `index.html` file using Mapbox GL JS with a 6MB places database. Clicking any city fires an Overpass API query for real waterway geometry, runs a three-phase placement algorithm entirely client-side (constraint satisfaction, full scoring, then population-scaled risk-percentile filtering), and renders results in under 5 seconds.
 
 ### Tech Stack
 

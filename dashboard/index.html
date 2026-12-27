@@ -209,6 +209,7 @@ section{padding:112px 64px}
   #proof .section-label{padding:48px 24px 0}
   #proof .stat-item{padding:36px 24px 40px}
   .proof-note{padding:0 24px 36px}
+  .dash-hdr-extra{display:none !important}  /* inline styles on the preview header */
 }
 </style>
 </head>
@@ -309,7 +310,7 @@ section{padding:112px 64px}
       </svg>
       <div class="card-num">03 — Collect</div>
       <div class="card-title">Field-Ready Sites</div>
-      <div class="card-body">Every shortlisted site clears hard gates (current under 3&nbsp;m/s, a channel 0.5 to 50&nbsp;m wide, no confirmed private land) and is scored on road access, so crews can actually reach the trap to empty it.</div>
+      <div class="card-body">Every shortlisted site clears hard gates (current under 3&nbsp;m/s, a channel 0.5 to 50&nbsp;m wide, away from navigable shipping channels) and is scored on road access and land ownership, so crews can actually reach the trap to empty it.</div>
     </div>
   </div>
 </section>
@@ -338,10 +339,10 @@ section{padding:112px 64px}
 <section id="dashboard">
   <div class="section-label" style="justify-content:center">Global coverage</div>
   <div class="dash-title reveal">Every river. Every site.<br>All in one view.</div>
-  <div class="dash-sub reveal rd1" id="dash-sub-line">89,518 places worldwide · 460 pipeline-scored regions · 10,822 sites, provenance on every value.</div>
+  <div class="dash-sub reveal rd1" id="dash-sub-line"><span id="cov-places">89,518</span> places worldwide · <span id="cov-regions">460</span> pipeline-scored regions · <span id="cov-sites">10,822</span> sites, provenance on every value.</div>
   <div class="dash-frame reveal rd2" style="position:relative;aspect-ratio:1060/640;max-width:1060px;margin:0 auto">
     <!-- SVG sidebar overlay (left 28%) -->
-    <svg viewBox="0 0 300 620" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;height:100%;width:28.3%;z-index:3">
+    <svg viewBox="0 0 300 620" xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:44px;height:calc(100% - 44px);width:28.3%;z-index:3;background:#2A2518">
       <rect width="300" height="620" fill="#2A2518"/>
       <rect x="299" y="0" width="1" height="620" fill="#4A4330"/>
       <!-- search -->
@@ -350,7 +351,7 @@ section{padding:112px 64px}
       <!-- stats row -->
       <rect x="14" y="50" width="82" height="36" rx="3" fill="#352E1E"/>
       <text x="55" y="67" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="#58B09C" text-anchor="middle">89,518</text>
-      <text x="55" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#8a7f68" text-anchor="middle">CITIES</text>
+      <text x="55" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#8a7f68" text-anchor="middle">PLACES</text>
       <rect x="103" y="50" width="82" height="36" rx="3" fill="#352E1E"/>
       <text x="144" y="67" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="#58B09C" text-anchor="middle">239</text>
       <text x="144" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#8a7f68" text-anchor="middle">COUNTRIES &amp; TERR.</text>
@@ -378,18 +379,18 @@ section{padding:112px 64px}
       <rect x="14" y="261" width="20" height="15" rx="3" fill="#d4a017"/>
       <text x="24" y="272" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">1</text>
       <text x="44" y="272" font-family="'DM Sans',sans-serif" font-size="10" font-weight="500" fill="#e8e2d4">Segment 23 · 36.015, -78.887</text>
-      <text x="284" y="272" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="#58B09C" text-anchor="end">56.6</text>
+      <text x="284" y="272" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="#58B09C" text-anchor="end">55.8</text>
       <rect x="14" y="288" width="20" height="15" rx="3" fill="#94a3b8"/>
       <text x="24" y="299" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">2</text>
       <text x="44" y="299" font-family="'DM Sans',sans-serif" font-size="10" fill="#8a7f68">Segment 23 · 36.022, -78.871</text>
-      <text x="284" y="299" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8a7f68" text-anchor="end">53.8</text>
+      <text x="284" y="299" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8a7f68" text-anchor="end">53.2</text>
       <rect x="14" y="312" width="20" height="15" rx="3" fill="#d97706"/>
       <text x="24" y="323" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">3</text>
       <text x="44" y="323" font-family="'DM Sans',sans-serif" font-size="10" fill="#8a7f68">Segment 11 · 36.023, -78.898</text>
-      <text x="284" y="323" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8a7f68" text-anchor="end">51.6</text>
+      <text x="284" y="323" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8a7f68" text-anchor="end">51.8</text>
       <rect x="0" y="336" width="300" height=".5" fill="#4A4330"/>
       <!-- score breakdown -->
-      <text x="24" y="364" font-family="'JetBrains Mono',monospace" font-size="26" font-weight="700" fill="#58B09C">56.6</text>
+      <text x="24" y="364" font-family="'JetBrains Mono',monospace" font-size="26" font-weight="700" fill="#58B09C">55.8</text>
       <text x="94" y="358" font-family="'JetBrains Mono',monospace" font-size="7" fill="#8a7f68">COMPOSITE</text>
       <text x="94" y="368" font-family="'JetBrains Mono',monospace" font-size="7" fill="#8a7f68">SCORE</text>
       <text x="14" y="388" font-family="'DM Sans',sans-serif" font-size="8" fill="#f97316">Generation</text>
@@ -406,8 +407,8 @@ section{padding:112px 64px}
       <text x="275" y="415" font-family="'JetBrains Mono',monospace" font-size="8" fill="#8a7f68" text-anchor="end">54</text>
       <text x="14" y="430" font-family="'DM Sans',sans-serif" font-size="8" fill="#10b981">Feasibility</text>
       <rect x="86" y="423" width="180" height="4" rx="2" fill="#1E1B12"/>
-      <rect x="86" y="423" width="90" height="4" rx="2" fill="#10b981" opacity=".8"/>
-      <text x="275" y="429" font-family="'JetBrains Mono',monospace" font-size="8" fill="#8a7f68" text-anchor="end">50</text>
+      <rect x="86" y="423" width="81" height="4" rx="2" fill="#10b981" opacity=".8"/>
+      <text x="275" y="429" font-family="'JetBrains Mono',monospace" font-size="8" fill="#8a7f68" text-anchor="end">45</text>
       <!-- params -->
       <rect x="14" y="444" width="128" height="26" rx="4" fill="#352E1E" stroke="#4A4330" stroke-width=".5"/>
       <text x="20" y="454" font-family="'JetBrains Mono',monospace" font-size="5" fill="#8a7f68">SITE TYPE</text>
@@ -425,12 +426,12 @@ section{padding:112px 64px}
     <div style="position:absolute;top:0;left:0;right:0;height:44px;z-index:4;background:#2A2518;border-bottom:1px solid #4A4330;display:flex;align-items:center;justify-content:space-between;padding:0 20px">
       <div style="display:flex;align-items:center;gap:16px">
         <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:#f5f0e4"><span style="color:#58B09C">G</span>RIME</span>
-        <span style="font-family:var(--mono);font-size:9px;color:#8a7f68">89,518 places · 239 countries &amp; territories · 27 params</span>
+        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:9px;color:#8a7f68">89,518 places · 239 countries &amp; territories · 27 params</span>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
-        <span style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Waterways</span>
-        <span style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Satellite</span>
-        <span style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Dark theme</span>
+        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Waterways</span>
+        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Satellite</span>
+        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Dark theme</span>
         <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-left:4px"></span>
         <span style="font-family:var(--mono);font-size:8px;color:#10b981">v4</span>
       </div>
@@ -438,7 +439,7 @@ section{padding:112px 64px}
     <!-- Live Mapbox globe (fills map area, right 71.7%) -->
     <div id="dash-globe" style="position:absolute;left:28.3%;top:44px;right:0;bottom:0;z-index:2;border-radius:0 0 10px 0;overflow:hidden"></div>
   </div>
-  <div id="globe-caption" style="text-align:center;font-family:var(--mono);font-size:10px;color:#8a7f68;margin-top:16px;opacity:.85">Sidebar: real scores from the committed live run · Globe: loading…</div>
+  <div id="globe-caption" style="text-align:center;font-family:var(--mono);font-size:10px;color:#8a7f68;margin-top:16px;opacity:.85">Sidebar: real scores from the committed live run</div>
 </section>
 
 <!-- ═══════════ REACH ═══════════ -->
@@ -447,7 +448,7 @@ section{padding:112px 64px}
   <div class="reach-nums">
     <div class="reach-item reveal">
       <div class="reach-val"><span class="cn" id="cn-places" data-t="89518" data-s="">0</span></div>
-      <div class="reach-lbl">Cities analyzed worldwide</div>
+      <div class="reach-lbl">Places covered worldwide</div>
     </div>
     <div class="reach-item reveal rd1">
       <div class="reach-val"><span class="cn" id="cn-countries" data-t="239" data-s="">0</span></div>
@@ -493,6 +494,9 @@ async function getMapboxToken(){
 // ═══════════════════════════════════════
 // GLOBE
 // ═══════════════════════════════════════
+// Decorative: the hero entrance and scroll reveals below must run even when
+// three.js or WebGL is unavailable.
+try{
 const canvas = document.getElementById('globe-canvas');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -653,6 +657,8 @@ function animate(t){
 }
 requestAnimationFrame(t=>{lastT=t;animate(t);});
 
+}catch(e){ console.warn('globe unavailable',e); }
+
 // ═══════════════════════════════════════
 // HERO ENTRANCE
 // ═══════════════════════════════════════
@@ -684,7 +690,7 @@ if(dashGlobeEl){
       // Decorative globe only — skip silently (no thrown error) when no token is
       // configured; the rest of the landing page does not depend on Mapbox.
       const token=await getMapboxToken();
-      if(!token)return;
+      if(!token||!window.mapboxgl)return;
       mapboxgl.accessToken=token;
       let dMap;
       try{
@@ -825,9 +831,25 @@ function syncCoverageCounts(nPlaces,nCountries){
   };
   upd('cn-places',nPlaces);
   upd('cn-countries',nCountries);
-  const sub=document.getElementById('dash-sub-line');
-  if(sub)sub.textContent=`${nPlaces.toLocaleString()} places worldwide · 460 pipeline-scored regions · 10,822 sites, provenance on every value.`;
+  document.getElementById('cov-places').textContent=nPlaces.toLocaleString();
 }
+
+// Region and site totals come from the served index; the static text stays as
+// the fallback. Fetched just before the section scrolls into view.
+const covObs=new IntersectionObserver(async es=>{
+  if(!es[0].isIntersecting)return;
+  covObs.disconnect();
+  try{
+    const r=await fetch('/api/regions');
+    if(!r.ok)return;
+    const regions=(await r.json()).regions;
+    const sites=regions.reduce((n,x)=>n+x.site_count,0);
+    if(!(sites>0))return;
+    document.getElementById('cov-regions').textContent=regions.length.toLocaleString();
+    document.getElementById('cov-sites').textContent=sites.toLocaleString();
+  }catch(e){}
+},{rootMargin:'600px'});
+covObs.observe(document.getElementById('dash-sub-line'));
 
 function countUp(el){
   const target=parseInt(el.dataset.t), suf=el.dataset.s||'';
