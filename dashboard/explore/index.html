@@ -61,11 +61,10 @@ body{font-family:var(--sans);background:var(--bg);color:var(--t)}
 .pchip-l{font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:var(--td)}
 .pchip-v{font-family:var(--mono);font-weight:600;font-size:12px;color:var(--tb)}
 /* per-chip data-source tags: EST = instant model estimate, OSM = real
-   OpenStreetMap tag, LIVE = real pipeline value, FB = documented fallback */
+   OpenStreetMap tag, LIVE = real pipeline value */
 .src{float:right;font-size:7.5px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:rgba(245,158,11,.15);color:#f59e0b;cursor:help}
 .src.osm{background:rgba(34,197,94,.15);color:#22c55e}
 .src.live{background:rgba(34,211,238,.15);color:#22d3ee}
-.src.fb{background:rgba(148,163,184,.18);color:#94a3b8}
 .est-banner{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:6px;padding:6px 9px;font-size:10px;line-height:1.45;color:#f59e0b;margin-bottom:10px}
 .real-banner{background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.35);border-radius:6px;padding:6px 9px;font-size:10px;line-height:1.45;color:#22d3ee;margin-bottom:10px}
 .close{background:var(--card);border:1px solid var(--bdr);color:var(--td);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
@@ -115,6 +114,10 @@ body.theme-light .hm button.active{border-color:var(--acc)!important}
 /* ── River-focus back chip in sidebar ── */
 .river-back{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bdr);color:var(--acc);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-family:var(--mono);margin-bottom:10px}
 .river-back:hover{background:var(--hover)}
+/* Below this width the map is too narrow for a selected site at its centre to clear the panel. */
+@media(max-width:1120px){
+  .site-detail{top:auto;bottom:16px;max-height:calc(60% - 16px)}
+}
 @media(max-width:760px){
   #content{flex-direction:column}
   #sidebar{width:100%;flex:0 0 42vh;border-right:none;border-bottom:1px solid var(--bdr)}
@@ -179,7 +182,7 @@ let map,places=[],activeCityIdx=-1,activeCandidates=[],activeStreams=[],selected
 // falls inside a scored region's bbox, its REAL scored sites are shown instead
 // of client-side generation. Cities outside every region keep the exact
 // existing behavior. activeRegionSlug is non-null only while such a city is open.
-let regionsIndex=null,regionsIndexP=null,regionsNoSites=[],regionPlacesAdded=false,regionCandCache={},activeRegionSlug=null,activeRegionProv=null,regionLatBuckets=null;
+let regionsIndex=null,regionsIndexP=null,regionsNoSites=[],regionPlacesAdded=false,regionCandCache={},activeRegionSlug=null,activeRegionProv=null,regionLatBuckets=null,regionsByName=null;
 // True while the open region city renders BAKED waterway geometry (the `streams`
 // FeatureCollection baked into the region file by scripts/add_river_names.py).
 // When set, the city's rivers render with zero live-Overpass dependency (no
@@ -252,13 +255,16 @@ async function _loadRegionsIndex(){
         // targets. Zero-candidate towns (a correct result — no deployable urban
         // waterway) are treated exactly like unscored cities.
         const ok=j.regions.filter(x=>x&&typeof x.status==='string'&&x.status.startsWith('ok'));
-        const scored=ok.filter(x=>x.site_count>0),buckets={};
+        const scored=ok.filter(x=>x.site_count>0),buckets={},byName=Object.create(null);
         for(const r of scored){
           const b=r.bbox;
           for(let lb=Math.floor(b[1]);lb<=Math.floor(b[3]);lb++)(buckets[lb]=buckets[lb]||[]).push(r);
+          const n=regionBaseName(r);
+          (byName[n]=byName[n]||[]).push(r);
         }
         regionsNoSites=ok.filter(x=>!(x.site_count>0));
         regionLatBuckets=buckets;
+        regionsByName=byName;
         regionsIndex=scored;
         return regionsIndex;
       }
@@ -267,22 +273,31 @@ async function _loadRegionsIndex(){
   return null;
 }
 
+const regionBaseName=r=>fold(r.name.replace(/,\s*[A-Z]{2}$/,''));
+
 // Neighbouring region boxes overlap, so several can contain a point. A region with
-// the place's own name wins; otherwise the one whose centre is nearest.
+// the place's own name wins; otherwise the one whose centre is nearest. A large
+// city's box is drawn around its boundary and can miss its downtown point (Phoenix,
+// Las Vegas), so an own-name region also counts within OWN_REGION_DEG of its centre.
+const OWN_REGION_DEG=0.25;   // ~28 km
 function regionForPoint(lon,lat,foldedName){
   if(!regionLatBuckets)return null;
-  const bucket=regionLatBuckets[Math.floor(lat)];
-  if(!bucket)return null;
   const k=Math.cos(lat*Math.PI/180);
-  let best=null,bestD=Infinity;
-  for(const r of bucket){
-    const b=r.bbox;
-    if(lon<b[0]||lon>b[2]||lat<b[1]||lat>b[3])continue;
-    const named=foldedName&&fold(r.name.replace(/,\s*[A-Z]{2}$/,''))===foldedName;
-    const dx=(lon-r.center[0])*k,dy=lat-r.center[1],d=dx*dx+dy*dy-(named?1e3:0);
-    if(d<bestD){bestD=d;best=r}
-  }
-  return best;
+  const nearest=list=>{
+    let best=null,bestD=Infinity;
+    for(const r of list){
+      const dx=(lon-r.center[0])*k,dy=lat-r.center[1],d=dx*dx+dy*dy;
+      if(d<bestD){bestD=d;best=r}
+    }
+    return{best,bestD};
+  };
+  const inBox=r=>lon>=r.bbox[0]&&lon<=r.bbox[2]&&lat>=r.bbox[1]&&lat<=r.bbox[3];
+  const own=(foldedName&&regionsByName[foldedName])||[];
+  const ownBoxed=nearest(own.filter(inBox)).best;
+  if(ownBoxed)return ownBoxed;
+  const near=nearest(own);
+  if(near.bestD<=OWN_REGION_DEG*OWN_REGION_DEG)return near.best;
+  return nearest((regionLatBuckets[Math.floor(lat)]||[]).filter(inBox)).best;
 }
 
 // Many scored towns have no places.json entry of their own, so searching their name
@@ -297,8 +312,18 @@ function appendRegionPlaces(){
   const extra=[];
   const add=(r,slug,isListed)=>{
     const n=r.name.replace(/,\s*[A-Z]{2}$/,''),_f=fold(n);
-    if((byName.get(_f)||[]).some(isListed))return;
-    const e={n,_f,c:'US',p:0,la:r.center[1],lo:r.center[0],st:r.state||(r.name.match(/,\s*([A-Z]{2})$/)||[])[1]||''};
+    const same=byName.get(_f)||[];
+    if(same.some(isListed))return;
+    const st=r.state||(r.name.match(/,\s*([A-Z]{2})$/)||[])[1]||'';
+    if(slug){
+      // Twin cities (Kansas City MO/KS): both listed places resolve to the nearer
+      // twin, so this region takes the one inside its own box, leaving the other.
+      const home=p=>(regionForPoint(p.lo,p.la,p._f)||{}).slug;
+      const twin=same.find(p=>!p.slug&&p.lo>=r.bbox[0]&&p.lo<=r.bbox[2]&&p.la>=r.bbox[1]&&p.la<=r.bbox[3]
+        &&same.some(q=>q!==p&&!q.slug&&home(q)===home(p)));
+      if(twin){twin.slug=slug;twin.st=st;return}
+    }
+    const e={n,_f,c:'US',p:0,la:r.center[1],lo:r.center[0],st};
     if(slug)e.slug=slug;
     extra.push(e);
   };
@@ -313,7 +338,7 @@ function appendRegionPlaces(){
   if(q.trim())renderPlaceList(q);
 }
 
-// Returns the region doc {features, streams} — features are the scored sites,
+// Returns the region doc {features, streams, provenance} — features are the scored sites,
 // streams is the BAKED waterway FeatureCollection (may be absent in older data,
 // in which case the caller falls back to the live Overpass fetch).
 async function fetchRegionCandidates(slug){
@@ -325,7 +350,7 @@ async function fetchRegionCandidates(slug){
       if(!r.ok)continue;
       const j=await r.json();
       if(j&&j.features&&j.features.length){
-        regionCandCache[slug]={features:j.features,streams:j.streams||null};
+        regionCandCache[slug]={features:j.features,streams:j.streams||null,provenance:j.provenance||null};
         return regionCandCache[slug];
       }
     }catch(e){}
@@ -1832,8 +1857,8 @@ function retryCity(){
 function selectCand(i){
   selectedCand=Number(i);
   const c=activeCandidates[i];
-  // On phones the site panel covers the lower 60% of the map: centre the dot above it.
-  const dy=innerWidth<=760?-0.3*document.getElementById('map-wrap').clientHeight:0;
+  // Up to 1120px the site panel covers the lower 60% of the map: centre the dot above it.
+  const dy=innerWidth<=1120?-0.3*document.getElementById('map-wrap').clientHeight:0;
   if(c)map.flyTo({center:[c.lon,c.lat],zoom:16,duration:600,offset:[0,dy]});
   renderCityView();
 }
@@ -1985,7 +2010,6 @@ const SRC_TAGS={
   osm:'<span class="src osm" title="Real OpenStreetMap tag">OSM</span>',
   mix:'<span class="src" title="OSM-derived, refined by the estimate model">OSM+EST</span>',
   live:'<span class="src live" title="Real pipeline value (see the region provenance for its source)">LIVE</span>',
-  fb:'<span class="src fb" title="Documented fallback — no live source wired for this parameter here">FB</span>',
   der:'<span class="src live" title="Derived from another live value">DER</span>',
 };
 // chip label → pipeline parameter (for region provenance lookup)
@@ -1997,7 +2021,7 @@ function chipTag(label){
     const prm=CHIP_PARAM[label];
     const p=prm&&activeRegionProv&&activeRegionProv.parameters&&activeRegionProv.parameters[prm];
     if(!p)return SRC_TAGS.live;
-    return p.kind==='fallback'?SRC_TAGS.fb:p.kind==='derived'?SRC_TAGS.der:SRC_TAGS.live;
+    return p.kind==='fallback'?'':p.kind==='derived'?SRC_TAGS.der:SRC_TAGS.live;
   }
   const syn={Pop:'est',Imperv:'est',Velocity:'est','Mean Q':'est','Stream order':'mix',
     Catchment:'est','EJ Index':'est',Road:'est',Width:'mix',Slope:'est',
@@ -2011,7 +2035,7 @@ function renderSelectedCandHtml(){
   const tilde=isRegion?'':'~';   // instant-estimate numerics carry the ~ mark; LIVE values are exact
   const ss=[{l:'Generation',v:c.gen,c:'var(--gen)',w:'30%'},{l:'Flow',v:c.flow,c:'var(--flow)',w:'25%'},{l:'Impact',v:c.impact,c:'var(--imp)',w:'30%'},{l:'Feasibility',v:c.feas,c:'var(--feas)',w:'15%'}];
   const banner=isRegion
-    ?`<div class="real-banner"><strong>REAL PIPELINE OUTPUT</strong> — region “${esc(activeRegionSlug)}” scored by the Python 27-parameter model on USGS 3DEP terrain + region-appropriate live sources. Chips are tagged LIVE / FB per parameter from the run's provenance.</div>`
+    ?`<div class="real-banner"><strong>REAL PIPELINE OUTPUT</strong> — region “${esc(activeRegionSlug)}” scored by the Python 27-parameter model on USGS 3DEP terrain + region-appropriate live sources. LIVE chips come from the run's per-parameter provenance.</div>`
     :`<div class="est-banner"><strong>INSTANT ESTIMATE MODE</strong> — values modeled on the fly from real OSM river geometry, deterministic per location. Every chip names its source: EST = model estimate, OSM = real map tag.</div>`;
   return`<div>
     ${banner}
@@ -2056,7 +2080,7 @@ function renderRiverFocusHtml(){
   const segs=drawStreams.filter(s=>!s.underground&&riverKeyOf(s)===focusedRiverKey);
   const culvertSegs=drawStreams.filter(s=>s.underground&&riverKeyOf(s)===focusedRiverKey);
   let totalLenKm=0;
-  for(const seg of segs)
+  for(const seg of segs.concat(culvertSegs))
     for(let i=1;i<seg.coords.length;i++)
       totalLenKm+=hvM(seg.coords[i-1][1],seg.coords[i-1][0],seg.coords[i][1],seg.coords[i][0])/1000;
   // Filter candidates by the riverKey baked in at scoring time
