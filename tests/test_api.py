@@ -180,6 +180,38 @@ def test_region_body_is_the_file_and_tracks_changes(region):
     assert request(path).json() == {"features": [1]}
 
 
+@pytest.mark.parametrize("size", [10, 9000], ids=["smaller", "larger"])
+def test_region_replaced_mid_request_is_sent_whole(region, monkeypatch, size):
+    path = api.REGIONS_DIR / "testville.geojson"
+    original = path.read_bytes()
+    serve_file = api.serve_file
+
+    def replace_after_serving(*args):
+        response = serve_file(*args)
+        fresh = path.with_suffix(".tmp")
+        fresh.write_text("y" * size)
+        os.replace(fresh, path)
+        return response
+
+    monkeypatch.setattr(api, "serve_file", replace_after_serving)
+    reply = request("/api/regions/testville/candidates")
+    assert reply.body == original
+    assert reply.headers["content-length"] == str(len(original))
+
+
+@pytest.mark.parametrize("path", ["/api/regions/testville/candidates", "/"])
+def test_served_files_ignore_range(region, path):
+    # A byte range of the file cannot be joined to a gzipped copy of it.
+    whole = request(path).body
+    for encoding in ("gzip", "identity"):
+        reply = request(path, range="bytes=0-1999", accept_encoding=encoding)
+        assert reply.status == 200
+        assert reply.headers["accept-ranges"] == "none"
+        assert "content-range" not in reply.headers
+        body = gzip.decompress(reply.body) if encoding == "gzip" else reply.body
+        assert body == whole
+
+
 @pytest.mark.parametrize("slug", [
     "nope", "TESTVILLE", "testville\n", "..", "../secret", "x" * 65])
 def test_region_rejects_bad_slugs(region, slug):
@@ -267,6 +299,21 @@ def test_ws_refresh_rereads_only_a_changed_file(dataset, monkeypatch):
     before, after = websocket('{"type": "refresh"}')
     assert len(before["data"]["features"]) == 3
     assert [f["properties"]["composite_score"] for f in after["data"]["features"]] == [55]
+
+
+def test_ws_refresh_keeps_the_data_while_the_file_is_unreadable(dataset, monkeypatch):
+    monkeypatch.setattr(api, "REFRESH_MIN_INTERVAL_S", 0)
+    refresh = '{"type": "refresh"}'
+    path = api.MOCK_DIR / "candidates.geojson"
+    api.load_candidates()
+    path.write_text(path.read_text()[:100])
+    before, after = websocket(refresh)
+    assert after == before
+    assert _ranks(request("/api/candidates")) == [1, 2, 3]
+    path.unlink()
+    assert websocket(refresh)[-1] == before
+    dataset([55], 2 * 10**18)
+    assert len(websocket(refresh)[-1]["data"]["features"]) == 1
 
 
 # ── scripts/healthcheck.py ───────────────────────────────────────────

@@ -129,23 +129,41 @@ def load_candidates(force_mock=False):
 
 
 def refresh_candidates():
-    """Drop the cached candidates only if the file changed since it was read."""
-    global _candidates_cache
+    """Reload the candidates if the file changed since it was read. While the
+    file is missing or half-written, the data already loaded stays in use."""
+    global _candidates_cache, _candidates_mtime_ns
     path = MOCK_DIR / "candidates.geojson"
-    if not path.exists() or path.stat().st_mtime_ns != _candidates_mtime_ns:
-        _candidates_cache = None
+    try:
+        mtime_ns = path.stat().st_mtime_ns
+        if _candidates_cache is not None and mtime_ns == _candidates_mtime_ns:
+            return
+        with open(path) as f:
+            data = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"[warn] candidates not reloaded from {path}: {e}")
+        return
+    _candidates_cache, _candidates_mtime_ns = data, mtime_ns
 
 
 _file_server = StaticFiles(directory=str(BASE_DIR))
 
 
 def serve_file(path, request, cache_control, media_type=None):
-    """Stream a file from disk, answering conditional requests with a 304
-    (If-None-Match, then If-Modified-Since). ``path`` must be trusted."""
-    response = _file_server.file_response(path, os.stat(path), request.scope)
+    """Serve a file from disk, answering conditional requests with a 304
+    (If-None-Match, then If-Modified-Since). ``path`` must be trusted.
+
+    The headers and body come from one open handle, so a file replaced
+    mid-request still goes out whole. Range is ignored: the gzip middleware
+    would compress a slice of the uncompressed file."""
+    with open(path, "rb") as f:
+        response = _file_server.file_response(path, os.fstat(f.fileno()), request.scope)
+        if response.status_code != 304:
+            body = b"" if request.method == "HEAD" else f.read()
+            response = Response(body, headers=dict(response.headers))
+            response.headers["Accept-Ranges"] = "none"
+            if media_type:
+                response.headers["Content-Type"] = media_type
     response.headers["Cache-Control"] = cache_control
-    if media_type and response.status_code != 304:
-        response.headers["Content-Type"] = media_type
     return response
 
 
@@ -458,7 +476,7 @@ import re as _re
 
 REGIONS_DIR = MOCK_DIR / "regions"
 _regions_index_cache = None
-_region_candidates_cache = {}  # unused: regions stream from disk (tests patch the name)
+_region_candidates_cache = {}  # unused: regions are read from disk (tests patch the name)
 
 _SLUG_RE = _re.compile(r"[a-z0-9-]{1,64}")
 
@@ -485,7 +503,7 @@ async def get_region_candidates(slug: str, request: Request = None):
     """Full scored GeoJSON for one region (same schema as candidates_v2:
     per-parameter provenance block + ranked features).
 
-    Streamed straight from disk: with hundreds of regions, holding every parsed
+    Read from disk per request: with hundreds of regions, holding every parsed
     file in memory would grow without bound. Direct (non-HTTP) callers get the
     parsed document."""
     path = REGIONS_DIR / f"{slug}.geojson"
