@@ -21,7 +21,7 @@ GRIME is a multi-parameter optimization engine that identifies the best location
 * **Impact**: What will happen downstream?
 * **Feasibility**: Can we even install a net?
 
-These combine into a single composite score from 0 to 100 via a two-level weighted architecture (detailed in the scoring section below). Sites where deployment is physically impossible, because of channels too wide to span, currents too fast for anchoring, or confirmed private land, are eliminated by hard gates before scoring begins. The model also explicitly weights environmental justice through a demographic index reconstructed from live Census ACS data (EPA decommissioned EJSCREEN in 2025), prioritizing sites that serve overburdened communities.
+These combine into a single composite score from 0 to 100 via a two-level weighted architecture (detailed in the scoring section below). Sites where deployment is physically impossible, because of channels too wide to span or currents too fast for anchoring, are eliminated by hard gates before scoring begins. North Carolina sites are also screened against navigable shipping channels; sites in other states are not yet screened. Land ownership is a soft score: public land scores 1.0, and private or unknown land scores 0.5 and stays in the ranking. The model also explicitly weights environmental justice through a demographic index reconstructed from live Census ACS data (EPA decommissioned EJSCREEN in 2025), prioritizing sites that serve overburdened communities.
 
 The system works in two modes. The **research pipeline** ingests real 10m elevation data from USGS 3DEP, runs a full computational hydrology pipeline to extract stream networks, then scores every candidate point using live data from federal APIs where available (USGS, EPA, Census; anything unfetchable falls back to documented constants that the per-run provenance block reports). The **interactive dashboard** lets anyone click on any of 89,518 places across 239 countries and territories, fetches real waterway geometry from OpenStreetMap, generates and scores net placements client-side, and renders color-coded results on a Mapbox map in under 5 seconds.
 
@@ -31,11 +31,11 @@ The output is a ranked list of deployment sites with sub-score breakdowns and pa
 
 ### Hydrological Pipeline
 
-We built a DEM-based hydrology engine using `pysheds` that takes raw 10m elevation data from USGS 3DEP and produces a complete stream network. The pipeline fills pits, resolves depressions and flats, computes D8 flow direction, runs flow accumulation, and extracts stream geometries at a configurable threshold (500 cells = 0.05 km²). Candidate net sites are then generated every 200m along extracted streams.
+We built a DEM-based hydrology engine using `pysheds` that takes raw 10m elevation data from USGS 3DEP and produces a complete stream network. The pipeline fills pits, resolves depressions and flats, computes D8 flow direction, runs flow accumulation, and extracts stream geometries at a configurable threshold (500 cells = 0.05 km²). Candidate net sites are then generated every 200m along extracted streams. The served datasets use a coarser setting: streams draining at least 2 km² (20,000 cells), with candidates every 1,500m.
 
 ### Parameter Computation
 
-Each candidate is evaluated on 27 parameters *designed* to pull from federal and state sources (USGS NWIS/3DEP/NHDPlus, EPA TRI/ECHO/SEMS, Census ACS, USGS PAD-US, NC OneMap). Coverage is honest and recorded per run: the frozen June 2026 Durham run had **11 of 27 parameters varying live** (EPA ECHO and USGS StreamStats were down; PAD-US/NBI/SEMS were not yet wired), the fix-pass-2 regeneration reached **24 of 27**, and the final Fix 3 regeneration (July 2026) produced 147 Durham sites with **25 of 27 parameters varying**. The two constants are truthful CSO zero and the documented unsupported municipal-litter fallback; Fix 3 also completed all 449 configured regional outputs with 9,903 sites. The scoring engine drops constant columns and renormalizes the surviving weights; every output geojson's `provenance` block and `/api/weights` record the actual live/fallback split for that run. The environmental-justice index is reconstructed from Census ACS demographics because EPA decommissioned EJSCREEN in 2025. Flow velocity is estimated using Manning's equation applied to DEM-derived slope and channel geometry:
+Each candidate is evaluated on 27 parameters *designed* to pull from federal and state sources (USGS NWIS/3DEP/NHDPlus, EPA TRI/ECHO/SEMS, Census ACS, USGS PAD-US, NC OneMap). Coverage is honest and recorded per run: the frozen June 2026 Durham run had **11 of 27 parameters varying live** (EPA ECHO and USGS StreamStats were down; PAD-US/NBI/SEMS were not yet wired), the fix-pass-2 regeneration reached **24 of 27**, and the final Fix 3 regeneration (July 2026) produced 147 Durham sites with **25 of 27 parameters varying**. The two constants are truthful CSO zero and the documented unsupported municipal-litter fallback; Fix 3 also completed all 449 configured regional outputs with 9,903 sites (current coverage is listed by `/api/regions`). The scoring engine drops constant columns and renormalizes the surviving weights; every output geojson's `provenance` block and `/api/weights` record the actual live/fallback split for that run. The environmental-justice index is reconstructed from Census ACS demographics because EPA decommissioned EJSCREEN in 2025. Flow velocity is estimated using Manning's equation applied to DEM-derived slope and channel geometry:
 
 **V = (1/n) · R²ᐟ³ · S¹ᐟ²**
 
@@ -88,13 +88,13 @@ The frontend is a single `index.html` file using Mapbox GL JS with a 6MB places 
 
 **OSM data coverage is uneven.** OpenStreetMap has excellent waterway data in the US and Europe but highly variable coverage in developing nations, exactly the places that need trash interception most.
 
-**Channel width estimation.** Fewer than 5% of OSM waterways have width tags. GRIME estimates channel width from waterway type.
+**Channel width estimation.** Fewer than 5% of OSM waterways have width tags. The browser explorer uses the tag where one exists and estimates width from waterway type elsewhere; the served datasets use the Bieger et al. 2015 regional width curve on DEM drainage area, and a direct `score_candidates.py --live` run uses a mapped width or nearby bridge span where available and a stream-order estimate elsewhere.
 
 **API rate limits and timeouts.** The Python pipeline makes sequential calls to several federal APIs per candidate site. Every external call is wrapped in a `safe_call()` function with sensible defaults so the pipeline runs end-to-end reliably.
 
 ## Accomplishments that we're proud of
 
-**Checked against real trap sites.** Waterkeepers Carolina publishes where its member groups have installed trash traps across North Carolina. In a reproducible statewide re-run, GRIME places a candidate within 80 m of 21 of those 27 sites (our June 2026 paper reported 22). On Ellerbe Creek, the paper's shortlist came within 80 m of 8 of the 10 recurring debris hotspots the local watershed association has logged since 2014. Receipts for every figure are in `VALIDATION_LOG.md`.
+**Checked against real trap sites.** Waterkeepers Carolina publishes where its member groups have installed trash traps across North Carolina. In a reproducible statewide re-run, GRIME places a candidate within 80 m of 21 of those 27 sites (our June 2026 paper reported 22). That is measured on dense validation candidates every 200 m, not the sparser shortlist on the map. On Ellerbe Creek, the paper's shortlist came within 80 m of 8 of the 10 recurring debris hotspots the local watershed association has logged since 2014. Receipts for every figure are in `VALIDATION_LOG.md`.
 
 **Global coverage, not a single demo.** The dashboard works for 89,518 places in 239 countries and territories. Click Lagos, click Jakarta, click Durham: it fetches real waterway data and scores candidate sites in seconds.
 
@@ -122,7 +122,7 @@ The frontend is a single `index.html` file using Mapbox GL JS with a 6MB places 
 
 **A monitored pilot.** One city or watershed group installs a trap at a site from a GRIME shortlist and logs cleanouts and bypass. That gives us our first numbers in kilograms and lets us calibrate the 0.65 capture efficiency the occlusion model assumes today.
 
-**More places, more users.** Test the full model outside North Carolina, starting where siting decisions are already required (California's Trash Amendments give permittees until December 2030), and work with municipal stormwater teams on how GRIME's shortlists fit the way they actually choose sites. As ground truth grows, refine the weights with the Bayesian optimization scaffold already in `core/scoring.py`.
+**More places, more users.** Validate the model outside North Carolina, starting where siting decisions are already required (California's Trash Amendments give permittees until December 2030), and work with municipal stormwater teams on how GRIME's shortlists fit the way they actually choose sites. As ground truth grows, refine the weights with the Bayesian optimization scaffold already in `core/scoring.py`.
 
 **Real-time discharge integration.** Connect to USGS real-time gauge feeds so the model adjusts scores dynamically as storm events shift conditions.
 

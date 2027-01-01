@@ -11,14 +11,14 @@
 <style>
 :root{
   --bg:#1E1B12;--panel:#2A2518;--card:#352E1E;--hover:#3D3622;--bdr:#4A4330;
-  --t:#e8e2d4;--td:#8a7f68;--tb:#f5f0e4;
+  --t:#e8e2d4;--td:#a89c82;--tb:#f5f0e4;
   --acc:#58B09C;--acc2:#3b82f6;--acc-dim:rgba(88,176,156,0.12);
   --gen:#f97316;--flow:#3b82f6;--imp:#8b5cf6;--feas:#10b981;
   --red:#ef4444;--yellow:#f59e0b;
   --mono:'JetBrains Mono',monospace;--sans:'DM Sans',-apple-system,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{font-family:var(--sans);background:var(--bg);color:var(--t);line-height:1.75;overflow-x:hidden}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.028;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px}
 
@@ -38,7 +38,7 @@ nav{position:sticky;top:0;z-index:50;padding:14px 48px;display:flex;align-items:
 .toc a{display:block;font-size:12px;color:var(--td);text-decoration:none;padding:6px 10px;transition:all .2s;line-height:1.5;border-radius:4px;border-left:2px solid transparent;margin-left:-10px}
 .toc a:hover{color:var(--acc);background:var(--hover)}
 .toc a.active{color:var(--acc);background:var(--acc-dim);border-left-color:var(--acc);font-weight:500}
-.toc .t2{padding-left:14px;font-size:11px;opacity:.7}
+.toc .t2{padding-left:14px;font-size:11px}
 .toc-div{height:1px;background:var(--bdr);margin:14px 0}
 
 /* ── MAIN ── */
@@ -60,8 +60,8 @@ p .hl{color:var(--acc);font-weight:500}
 
 /* ── CODE ── */
 pre{background:var(--card);border:1px solid var(--bdr);border-radius:8px;padding:20px 24px;margin:16px 0 24px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--t);position:relative}
-pre::before{content:attr(data-lang);position:absolute;top:8px;right:14px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--td);text-transform:uppercase;opacity:.6}
-.kw{color:var(--acc)}.fn{color:#dcd19e}.cm{color:#6a6244;font-style:italic}.st{color:#ce9178}.num{color:#b5cea8}.op{color:#d4d4d4}
+pre::before{content:attr(data-lang);position:absolute;top:8px;right:14px;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--td);text-transform:uppercase}
+.kw{color:var(--acc)}.fn{color:#dcd19e}.cm{color:#a39a76;font-style:italic}.st{color:#ce9178}.num{color:#b5cea8}.op{color:#d4d4d4}
 
 /* ── VIZ CONTAINERS ── */
 .viz{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:28px;margin:24px 0;position:relative;overflow:hidden}
@@ -197,26 +197,41 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
   <div class="math-block" id="eq-subscore"></div>
 
   <h3 id="subscore">Sub-score computation</h3>
-  <p>Each parameter family aggregates its members through weighted summation after normalization. The within-family weights w<sub>j</sub> are renormalized to sum to 1 after filtering unavailable parameters — this means the model degrades gracefully when an API is unreachable.</p>
+  <p>Each parameter family aggregates its members through weighted summation after normalization. Parameters that are unavailable, or that hold the same value for every candidate, carry no ranking information, so they are dropped and the remaining within-family weights w<sub>j</sub> are renormalized to sum to 1. Velocity first passes through a transport curve, exp(−((v − 0.9)/0.6)²), which peaks at 0.9 m/s. Estuary distance, beach distance and seasonal flow variability count in reverse: lower is better.</p>
 
-<pre data-lang="Python"><span class="kw">def</span> <span class="fn">compute_subscore</span>(df, weights):
+<pre data-lang="Python">INVERTED_PARAMS = (<span class="st">"estuary_dist_km"</span>, <span class="st">"beach_dist_km"</span>, <span class="st">"seasonal_cv"</span>)  <span class="cm"># lower = better</span>
+
+<span class="kw">def</span> <span class="fn">compute_subscore</span>(df, weights):
     <span class="cm">"""Normalize each parameter to [0,1], then weight-sum → sub-score [0,100]."""</span>
-    cols = [c <span class="kw">for</span> c <span class="kw">in</span> weights.keys() <span class="kw">if</span> c <span class="kw">in</span> df.columns]
+    cols = [c <span class="kw">for</span> c <span class="kw">in</span> weights <span class="kw">if</span> c <span class="kw">in</span> df.columns]
     <span class="kw">if not</span> cols:
-        <span class="kw">return</span> pd.Series(<span class="num">50.0</span>, index=df.index)  <span class="cm"># graceful fallback</span>
+        <span class="kw">return</span> pd.Series(<span class="num">50.0</span>, index=df.index)  <span class="cm"># neutral score</span>
 
-    scaler = MinMaxScaler()
-    normed = pd.DataFrame(scaler.fit_transform(df[cols].fillna(<span class="num">0</span>)),
-                          columns=cols, index=df.index)
+    <span class="cm"># Missing values earn no credit: batch maximum if inverted, else 0</span>
+    sub = df[cols].copy()
+    <span class="kw">for</span> col <span class="kw">in</span> INVERTED_PARAMS:
+        <span class="kw">if</span> col <span class="kw">in</span> sub.columns:
+            sub[col] = sub[col].fillna(sub[col].max())
+    sub = sub.fillna(<span class="num">0</span>)
 
-    <span class="cm"># Invert distance-based columns (closer = better)</span>
-    <span class="kw">for</span> col <span class="kw">in</span> [<span class="st">"estuary_dist_km"</span>, <span class="st">"beach_dist_km"</span>]:
+    <span class="cm"># Velocity enters Flow as transport favorability, peaking at 0.9 m/s</span>
+    <span class="kw">if</span> <span class="st">"flow_velocity_ms"</span> <span class="kw">in</span> sub.columns:
+        sub[<span class="st">"flow_velocity_ms"</span>] = sub[<span class="st">"flow_velocity_ms"</span>].map(velocity_transport_favorability)
+
+    <span class="cm"># Keep only columns that vary between candidates</span>
+    varying = [c <span class="kw">for</span> c <span class="kw">in</span> cols <span class="kw">if</span> sub[c].nunique(dropna=<span class="kw">False</span>) > <span class="num">1</span>]
+    <span class="kw">if not</span> varying:
+        <span class="kw">return</span> pd.Series(<span class="num">50.0</span>, index=df.index)
+
+    normed = pd.DataFrame(MinMaxScaler().fit_transform(sub[varying]),
+                          columns=varying, index=df.index)
+    <span class="kw">for</span> col <span class="kw">in</span> INVERTED_PARAMS:
         <span class="kw">if</span> col <span class="kw">in</span> normed.columns:
             normed[col] = <span class="num">1</span> - normed[col]
 
-    w = np.array([weights[c] <span class="kw">for</span> c <span class="kw">in</span> cols])
-    w = w / w.sum()  <span class="cm"># renormalize after filtering</span>
-    <span class="kw">return</span> (normed[cols] @ w) * <span class="num">100</span></pre>
+    w = np.array([weights[c] <span class="kw">for</span> c <span class="kw">in</span> varying])
+    w = w / w.sum()  <span class="cm"># renormalize over the varying columns</span>
+    <span class="kw">return</span> (normed[varying] @ w) * <span class="num">100</span></pre>
 
   <h3 id="normalization">MinMax normalization</h3>
   <p>Each raw parameter x<sub>j</sub> is scaled to [0, 1] using:</p>
@@ -228,7 +243,7 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
 
   <div class="viz">
     <div class="viz-label">Sub-score weight distribution</div>
-    <canvas id="weight-chart" height="180"></canvas>
+    <canvas id="weight-chart" height="180" role="img" aria-label="Bar chart of sub-score weights: Generation 30%, Flow 25%, Impact 30%, Feasibility 15%."></canvas>
   </div>
 
   <table>
@@ -243,7 +258,7 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
 
 <pre data-lang="Python"><span class="kw">def</span> <span class="fn">compute_composite_score</span>(candidates_df):
     <span class="cm">"""Full scoring pipeline — returns ranked GeoDataFrame."""</span>
-    df = apply_hard_gates(candidates_df.copy())  <span class="cm"># removes V>3.0, W>50m, private land</span>
+    df = apply_hard_gates(candidates_df.copy())  <span class="cm"># velocity, width, ownership and navigability gates (§7)</span>
 
     df[<span class="st">"generation_score"</span>]  = compute_subscore(df, GENERATION_WEIGHTS)
     df[<span class="st">"flow_score"</span>]        = compute_subscore(df, FLOW_WEIGHTS)
@@ -316,11 +331,11 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
     <span class="kw">return</span> math.sqrt(V_manning * max(V_cont, <span class="num">0.01</span>))</pre>
 
   <h3 id="velocity-gate">Velocity feasibility gate</h3>
-  <p>A piecewise function maps velocity to deployment viability. Sites above 3.0 m/s are removed by the hard gate entirely.</p>
+  <p>A piecewise function maps velocity to deployment viability. Sites at 3.0 m/s or faster are removed by the hard gate entirely.</p>
 
   <div class="viz">
     <div class="viz-label">Velocity feasibility function f(V)</div>
-    <canvas id="velocity-chart" height="200"></canvas>
+    <canvas id="velocity-chart" height="200" role="img" aria-label="Step chart of velocity feasibility: 0.3 below 0.05 m/s, 0.7 up to 0.30, 1.0 from 0.30 to 1.50, 0.5 up to 2.50, and 0.1 above that. The hard gate is at 3.0 m/s."></canvas>
     <div class="viz-caption">Optimal range: 0.30–1.50 m/s. Below 0.05 = stagnant (debris doesn't concentrate). Above 2.50 = structural damage risk.</div>
   </div>
 
@@ -344,11 +359,11 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
   <div class="viz">
     <div class="viz-label">Trash reaching downstream positions (interactive)</div>
     <div class="ctrl-row">
-      <label>Catch efficiency η:</label>
+      <label for="eta-slider">Catch efficiency η:</label>
       <input type="range" id="eta-slider" min="30" max="95" value="65">
       <span class="val" id="eta-val">0.65</span>
     </div>
-    <canvas id="occlusion-chart" height="260"></canvas>
+    <canvas id="occlusion-chart" height="260" role="img" aria-label="Bar chart of the share of trash remaining after 0 to 8 upstream nets."></canvas>
     <div class="viz-caption">Each upstream net compounds the passthrough multiplicatively. At η=0.65, a 3rd net on the same stream sees only about 12% of original trash — making it almost always better to place that net on a different stream.</div>
   </div>
 
@@ -396,7 +411,7 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
     <tr><th>Constraint</th><th>Distance</th><th>Rationale</th></tr>
     <tr><td>Same-stream</td><td><code>500m</code> (~1600ft)</td><td>Upstream occlusion makes closer nets wasteful</td></tr>
     <tr><td>Cross-stream</td><td><code>300m</code> (~1000ft)</td><td>Different catchments — no occlusion, but avoid physical clustering</td></tr>
-    <tr><td>Max channel width</td><td><code>30m</code> (~100ft)</td><td>Cannot span wider channels with a stationary net</td></tr>
+    <tr><td>Max channel width (explorer)</td><td><code>30m</code> (~100ft)</td><td>Cannot span wider channels with a stationary net</td></tr>
   </table>
 
   <p>Distances are computed using the <span class="hl">haversine formula</span> for geodesic accuracy:</p>
@@ -564,7 +579,11 @@ candidates = extract_candidates(streams, spacing=<span class="num">200</span>)  
 
   <p>The D8 algorithm assigns each cell exactly one of 8 cardinal/diagonal flow directions based on steepest descent. This is the standard approach in computational hydrology (O'Callaghan & Mark, 1984).</p>
 
-  <div class="callout"><strong>Multi-source channel resolution:</strong> Channels finer than the 10 m DEM raster are resolved from NHD and OSM waterway geometry, so sub-10 m streams are still captured.</div>
+  <div class="callout"><strong>Run settings:</strong> 500 cells and 200 m are the <code>core.pipeline</code> defaults, also used by the paper validation. The served flagship and regional datasets use settings suited to city-wide coverage: 20,000 cells (2 km² minimum drainage) and 1500 m spacing.</div>
+
+  <div class="callout"><strong>Stream confirmation:</strong> In regional runs, mapped OSM and NHD waterways are used to confirm DEM-derived streams: candidates more than 150 m from a mapped waterway are dropped. Small channels absent from the DEM network are not added.</div>
+
+  <div class="callout"><strong>Drainage extent:</strong> Catchment area is computed from the DEM inside each region's bounding box. For a stream that enters from outside the box it is a lower bound, and the channel width, flood and flow-matching values derived from it share that limit. Compare sites on large through-flowing rivers with this in mind.</div>
 
   <div class="wl-row">
     <div class="wl-fig">
@@ -595,7 +614,7 @@ candidates = extract_candidates(streams, spacing=<span class="num">200</span>)  
 
   <div class="wl-fig">
     <img src="/docs/static/exports/09_ej_surface.png" alt="EJ index surface">
-    <div class="wl-caption">Environmental Justice Index surface · EJ = (0.4·P_d + 0.3·P_m + 0.3·P_i)/100 · P_discharge=80</div>
+    <div class="wl-caption">Illustrative environmental justice surface with a three-term weighting. The model's EJ index is the mean of two percentile ranks: low income and people of color (Census ACS)</div>
   </div>
 </div>
 
@@ -644,14 +663,16 @@ candidates = extract_candidates(streams, spacing=<span class="num">200</span>)  
   <table>
     <tr><th>#</th><th>Parameter</th><th>Unit</th><th>Weight</th><th>Source</th></tr>
     <tr><td>22</td><td>Road access distance</td><td>m</td><td><code>0.25</code></td><td>OSMnx routing</td></tr>
-    <tr><td>23</td><td>Channel width</td><td>m</td><td><code>0.20</code></td><td>NHD / NBI / OSM</td></tr>
+    <tr><td>23</td><td>Channel width</td><td>m</td><td><code>0.20</code></td><td>Bieger et al. 2015 regional width curve on DEM drainage area</td></tr>
     <tr><td>24</td><td>Velocity penalty</td><td>m/s</td><td><code>0.20</code></td><td>Manning's eq</td></tr>
-    <tr><td>25</td><td>Land ownership</td><td>binary</td><td><code>0.15</code></td><td>NC OneMap / county parcels</td></tr>
+    <tr><td>25</td><td>Land ownership</td><td>1.0 public, 0.5 private or unknown</td><td><code>0.15</code></td><td>NC OneMap / county parcels</td></tr>
     <tr><td>26</td><td>Bank slope</td><td>degrees</td><td><code>0.10</code></td><td>DEM gradient</td></tr>
     <tr><td>27</td><td>Bridge proximity</td><td>bonus</td><td><code>0.10</code></td><td>FHWA NBI</td></tr>
   </table>
 
-  <div class="callout"><strong>Hard gates (binary elimination):</strong> Velocity > 3.0 m/s → removed. Channel width > 30 m → removed. Way length below per-type minimum (river/canal 50 m, stream 120 m, drain/ditch 250 m) → removed. <code>intermittent=yes</code> on anything other than a river → removed. Confirmed private land → removed. Within 100 m of a USACE navigable waterway → removed (pipeline). Underground segment → no candidates on the segment itself; portals injected only if the parent waterway is a river/canal/stream, with bonus scaled by parent type. <strong>Every fetch (initial AND pan-autoload) runs through the per-fetch quality bar:</strong> surface-first sort, top 25 surface + at most 3 culverts kept.</div>
+  <div class="callout"><strong>Pipeline hard gates (binary elimination):</strong> Velocity of 3.0 m/s or more → removed. Channel width outside 0.5–50 m → removed. Within 100 m of a USACE navigable waterway → removed; this screen covers North Carolina, and sites in other states are not yet screened for navigability. Land ownership of exactly 0 (a confirmed refusal) → removed; parcel data never sets this value, so private parcels stay in the ranking with a score of 0.5.</div>
+
+  <div class="callout"><strong>Explorer filters (live OpenStreetMap placement):</strong> Estimated channel width > 30 m → removed. Way length below per-type minimum (river/canal 50 m, stream 120 m, drain/ditch 250 m) → removed. <code>intermittent=yes</code> on anything other than a river → removed. Underground segment → no candidates on the segment itself; portals injected only if the parent waterway is a river/canal/stream, with bonus scaled by parent type. <strong>Every fetch (initial AND pan-autoload) runs through the per-fetch quality bar:</strong> surface-first sort, top 25 surface + at most 3 culverts kept.</div>
 </div>
 
 <div style="text-align:center;padding:60px 0;border-top:1px solid var(--bdr);margin-top:80px">
@@ -699,7 +720,7 @@ Object.entries(eqs).forEach(([id,tex])=>{
     const bw=(W-180)*d.w/.30;
     ctx.fillStyle='#1E1B12';ctx.fillRect(120,y,W-180,barH);
     ctx.fillStyle=d.c;ctx.globalAlpha=.85;ctx.fillRect(120,y,bw,barH);ctx.globalAlpha=1;
-    ctx.fillStyle='#8a7f68';ctx.font='500 12px "DM Sans"';ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillStyle='#a89c82';ctx.font='500 12px "DM Sans"';ctx.textAlign='right';ctx.textBaseline='middle';
     ctx.fillText(d.l,108,y+barH/2);
     ctx.fillStyle='#f5f0e4';ctx.font='600 13px "JetBrains Mono"';ctx.textAlign='left';
     ctx.fillText((d.w*100).toFixed(0)+'%',bw+128,y+barH/2);
@@ -723,15 +744,15 @@ Object.entries(eqs).forEach(([id,tex])=>{
   for(let y=0;y<=1;y+=.25){
     const py=pad.t+ph*(1-y);
     ctx.beginPath();ctx.moveTo(pad.l,py);ctx.lineTo(pad.l+pw,py);ctx.stroke();
-    ctx.fillStyle='#8a7f68';ctx.font='11px "JetBrains Mono"';ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillStyle='#a89c82';ctx.font='11px "JetBrains Mono"';ctx.textAlign='right';ctx.textBaseline='middle';
     ctx.fillText(y.toFixed(2),pad.l-8,py);
   }
   for(let v=0;v<=3.5;v+=.5){
     const px=pad.l+pw*(v/3.5);
-    ctx.fillStyle='#8a7f68';ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';ctx.textBaseline='top';
+    ctx.fillStyle='#a89c82';ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';ctx.textBaseline='top';
     ctx.fillText(v.toFixed(1),px,H-pad.b+8);
   }
-  ctx.fillStyle='#8a7f68';ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';
+  ctx.fillStyle='#a89c82';ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';ctx.textBaseline='bottom';
   ctx.fillText('velocity (m/s)',pad.l+pw/2,H-4);
 
   // zones
@@ -765,7 +786,10 @@ const occCanvas=document.getElementById('occlusion-chart');
 function drawOcclusion(){
   const eta=parseInt(etaSlider.value)/100;
   etaVal.textContent=eta.toFixed(2);
+  etaSlider.setAttribute('aria-valuetext',eta.toFixed(2));
   const c=occCanvas;if(!c)return;
+  const pct=k=>(Math.pow(1-eta,k)*100).toFixed(1)+'%';
+  c.setAttribute('aria-label',`Bar chart of the share of trash remaining after 0 to 8 upstream nets. At η=${eta.toFixed(2)}: ${pct(1)} after one net, ${pct(2)} after two, ${pct(3)} after three.`);
   const ctx=c.getContext('2d');
   const dpr=window.devicePixelRatio||1;
   c.width=c.offsetWidth*dpr;c.height=260*dpr;
@@ -773,6 +797,8 @@ function drawOcclusion(){
   const W=c.offsetWidth,H=260,pad={l:60,r:30,t:20,b:50};
   const pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
   const maxK=8;
+  const slot=pw/(maxK+1),bw=slot*.7,narrow=slot<56;
+  const xAt=k=>pad.l+slot*(k+.5);
 
   // grid
   ctx.clearRect(0,0,W,H);
@@ -780,15 +806,23 @@ function drawOcclusion(){
   for(let y=0;y<=100;y+=25){
     const py=pad.t+ph*(1-y/100);
     ctx.beginPath();ctx.moveTo(pad.l,py);ctx.lineTo(pad.l+pw,py);ctx.stroke();
-    ctx.fillStyle='#8a7f68';ctx.font='11px "JetBrains Mono"';ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.fillStyle='#a89c82';ctx.font='11px "JetBrains Mono"';ctx.textAlign='right';ctx.textBaseline='middle';
     ctx.fillText(y+'%',pad.l-8,py);
   }
 
-  // bars + curve
+  // smooth curve, drawn first so the value labels stay on top
+  ctx.strokeStyle='#58B09C';ctx.lineWidth=2;ctx.beginPath();
+  for(let k=0;k<=maxK;k+=.1){
+    const val=Math.pow(1-eta,k)*100;
+    const x=xAt(k),y=pad.t+ph*(1-val/100);
+    k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+
+  // bars
   for(let k=0;k<=maxK;k++){
     const val=Math.pow(1-eta,k)*100;
-    const x=pad.l+pw*(k/maxK);
-    const bw=pw/maxK*.7;
+    const x=xAt(k);
     const bh=ph*(val/100);
 
     // bar
@@ -798,24 +832,19 @@ function drawOcclusion(){
     ctx.lineWidth=1.5;ctx.strokeRect(x-bw/2,pad.t+ph-bh,bw,bh);
 
     // value
-    ctx.fillStyle='#f5f0e4';ctx.font='bold 12px "JetBrains Mono"';ctx.textAlign='center';
-    ctx.fillText(val.toFixed(1)+'%',x,pad.t+ph-bh-8);
+    ctx.fillStyle='#f5f0e4';ctx.font=`bold ${narrow?10:12}px "JetBrains Mono"`;ctx.textAlign='center';ctx.textBaseline='bottom';
+    if(!narrow||val>=1){
+      const txt=narrow?Math.round(val)+'%':val.toFixed(1)+'%',ty=pad.t+ph-bh-4;
+      ctx.strokeStyle='#352E1E';ctx.lineWidth=4;ctx.strokeText(txt,x,ty);
+      ctx.fillText(txt,x,ty);
+    }
 
     // label
-    ctx.fillStyle='#8a7f68';ctx.font='11px "JetBrains Mono"';ctx.textBaseline='top';
-    ctx.fillText(k===0?'none':k+' net'+(k>1?'s':''),x,H-pad.b+8);
+    ctx.fillStyle='#a89c82';ctx.font='11px "JetBrains Mono"';ctx.textBaseline='top';
+    ctx.fillText(narrow?k:k===0?'none':k+' net'+(k>1?'s':''),x,H-pad.b+8);
   }
-  ctx.fillStyle='#8a7f68';ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';
+  ctx.fillStyle='#a89c82';ctx.font='10px "JetBrains Mono"';ctx.textAlign='center';ctx.textBaseline='bottom';
   ctx.fillText('nets upstream on same stream',pad.l+pw/2,H-6);
-
-  // smooth curve overlay
-  ctx.strokeStyle='#58B09C';ctx.lineWidth=2;ctx.beginPath();
-  for(let k=0;k<=maxK;k+=.1){
-    const val=Math.pow(1-eta,k)*100;
-    const x=pad.l+pw*(k/maxK),y=pad.t+ph*(1-val/100);
-    k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
-  }
-  ctx.stroke();
 }
 etaSlider.addEventListener('input',drawOcclusion);
 drawOcclusion();
@@ -823,15 +852,12 @@ drawOcclusion();
 // ═══ TOC ACTIVE STATE ═══
 const tocLinks=document.querySelectorAll('.toc a');
 const sections=document.querySelectorAll('.doc-section');
+const inBand=new Set();
 const obs=new IntersectionObserver(es=>{
-  es.forEach(e=>{
-    if(e.isIntersecting){
-      tocLinks.forEach(l=>l.classList.remove('active'));
-      const link=document.querySelector(`.toc a[href="#${e.target.id}"]`);
-      if(link)link.classList.add('active');
-    }
-  });
-},{threshold:.2,rootMargin:'-80px 0px -60% 0px'});
+  es.forEach(e=>inBand[e.isIntersecting?'add':'delete'](e.target));
+  const cur=[...sections].find(s=>inBand.has(s));
+  if(cur)tocLinks.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+cur.id));
+},{threshold:0,rootMargin:'-80px 0px -60% 0px'});
 sections.forEach(s=>obs.observe(s));
 </script>
 </body>

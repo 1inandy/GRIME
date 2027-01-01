@@ -13,7 +13,7 @@
 html{scroll-behavior:smooth}
 :root{
   --bg:#1E1B12;--panel:#2A2518;--card:#352E1E;--hover:#3D3622;--bdr:#4A4330;
-  --t:#e8e2d4;--td:#8a7f68;--tb:#f5f0e4;
+  --t:#e8e2d4;--td:#a89c82;--tb:#f5f0e4;
   --acc:#58B09C;--acc-dim:rgba(88,176,156,0.12);--acc-glow:rgba(88,176,156,0.22);
   --mono:'JetBrains Mono',monospace;--sans:'DM Sans',-apple-system,sans-serif;
 }
@@ -27,6 +27,13 @@ body::after{
   background-size:160px 160px;
 }
 @keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(2px,-2px)}50%{transform:translate(-2px,2px)}75%{transform:translate(1px,1px)}}
+
+/* ── NAV ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;padding:14px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(30,27,18,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
 
 /* ── HERO ── */
 #hero{position:relative;width:100%;height:100vh;overflow:hidden;display:flex;align-items:flex-end}
@@ -128,7 +135,7 @@ section{padding:112px 64px}
 #proof .stat-item{padding:48px 56px 56px}
 #proof .stat-num{font-size:clamp(36px,4.6vw,72px)}
 #proof .stat-label{max-width:300px}
-.proof-note{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--td);opacity:.85;padding:0 56px 44px}
+.proof-note{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--td);padding:0 56px 44px}
 .proof-note a{color:var(--acc);text-decoration:none}
 .proof-note a:hover{text-decoration:underline}
 
@@ -166,7 +173,7 @@ section{padding:112px 64px}
 /* ── CTA ── */
 #cta{
   min-height:100vh;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;text-align:center;padding:64px;
+  text-align:center;padding:64px 64px 24px;
   background:var(--panel);border-top:1px solid var(--bdr);position:relative;overflow:hidden;
 }
 #cta::before{
@@ -176,14 +183,15 @@ section{padding:112px 64px}
 }
 .cta-wm{
   font-family:var(--mono);font-size:clamp(48px,10vw,120px);font-weight:700;
-  color:var(--tb);line-height:1;margin-bottom:28px;position:relative;z-index:1;
+  color:var(--tb);line-height:1;margin:auto 0 28px;position:relative;z-index:1;
 }
 .cta-wm span{color:var(--acc)}
 .cta-tagline{font-size:16px;color:var(--td);margin-bottom:52px;position:relative;z-index:1}
 .cta-manifest{
-  position:absolute;bottom:24px;left:0;right:0;
+  /* in flow, so the section grows instead of the credits covering the button */
+  position:relative;margin-top:auto;padding-top:40px;
   font-family:var(--mono);font-size:10px;letter-spacing:.1em;
-  color:var(--td);opacity:.55;text-align:center;line-height:2;
+  color:var(--td);text-align:center;line-height:2;
 }
 .mf-key{color:var(--acc);opacity:.85;margin-right:6px}
 .mf-link{color:inherit;text-decoration:none;transition:color .18s}
@@ -198,6 +206,7 @@ section{padding:112px 64px}
    the grids and tighten padding at small widths. Desktop is untouched. ── */
 @media(max-width:640px){
   section{padding:72px 20px}
+  .nav{padding:14px 20px}
   .hero-content{padding:0 24px 56px}
   .stats-grid,.how-cards,.reach-nums{grid-template-columns:1fr}
   .how-cards{margin:0}
@@ -205,21 +214,35 @@ section{padding:112px 64px}
   .stat-item:last-child{border-bottom:none}
   .reach-item{padding:40px 20px;border-right:none;border-bottom:1px solid var(--bdr)}
   .reach-item:last-child{border-bottom:none}
-  #cta{padding:64px 24px}
+  #cta{padding:64px 24px 24px}
   #proof .section-label{padding:48px 24px 0}
   #proof .stat-item{padding:36px 24px 40px}
   .proof-note{padding:0 24px 36px}
   .dash-hdr-extra{display:none !important}  /* inline styles on the preview header */
+}
+
+/* ── Short viewports (phones in landscape, short wide windows): fit the hero text below the nav ── */
+@media(max-height:560px),(max-height:600px) and (min-width:1000px){
+  section#hero{height:auto;min-height:100vh;padding:60px 24px 24px}
+  .hero-content{padding:0}
+  .hero-eyebrow{margin-bottom:12px}
+  .hero-title{font-size:64px;margin-bottom:14px}
+  .hero-sub{margin-bottom:20px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
 
 <!-- ═══ NAV ═══ -->
-<nav style="position:fixed;top:0;left:0;right:0;z-index:50;padding:14px 48px;display:flex;align-items:center;justify-content:space-between;background:transparent">
+<nav class="nav">
   <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:var(--tb)"><span style="color:var(--acc)">G</span>RIME</span>
   <div style="display:flex;gap:28px;align-items:center">
-    <a href="docs/" style="font-family:var(--mono);font-size:11px;color:var(--td);text-decoration:none;letter-spacing:.06em;transition:color .2s" onmouseover="this.style.color='#58B09C'" onmouseout="this.style.color='#8a7f68'">Docs</a>
+    <a href="docs/" style="font-family:var(--mono);font-size:11px;color:var(--td);text-decoration:none;letter-spacing:.06em;transition:color .2s" onmouseover="this.style.color='#58B09C'" onmouseout="this.style.color='#a89c82'">Docs</a>
     <a href="https://github.com/1inandy/GRIME" target="_blank" rel="noopener" aria-label="GitHub repository" class="nav-gh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
     <a href="explore/" style="font-family:var(--mono);font-size:11px;color:var(--acc);text-decoration:none;letter-spacing:.06em;border:1px solid var(--acc);padding:4px 14px;border-radius:3px;transition:all .2s" onmouseover="this.style.background='#58B09C';this.style.color='#1E1B12'" onmouseout="this.style.background='transparent';this.style.color='#58B09C'">Explorer</a>
   </div>
@@ -247,8 +270,8 @@ section{padding:112px 64px}
 <section id="stats">
   <div class="stats-grid">
     <div class="stat-item reveal">
-      <div class="stat-num"><span class="cn" data-t="11" data-s="M+">0</span></div>
-      <div class="stat-label">Tonnes of plastic entering aquatic ecosystems each year (Borrelle et al., <em>Science</em> 2020)</div>
+      <div class="stat-num"><span class="cn" data-t="19" data-s="M+">0</span></div>
+      <div class="stat-label">Tonnes of plastic that entered aquatic ecosystems in 2016 (Borrelle et al., <em>Science</em> 2020)</div>
     </div>
     <div class="stat-item reveal rd1">
       <div class="stat-num acc"><span class="cn" data-t="91" data-s="%">0</span></div>
@@ -310,7 +333,7 @@ section{padding:112px 64px}
       </svg>
       <div class="card-num">03 — Collect</div>
       <div class="card-title">Field-Ready Sites</div>
-      <div class="card-body">Every shortlisted site clears hard gates (current under 3&nbsp;m/s, a channel 0.5 to 50&nbsp;m wide, away from navigable shipping channels) and is scored on road access and land ownership, so crews can actually reach the trap to empty it.</div>
+      <div class="card-body">Every shortlisted site clears hard gates (current under 3&nbsp;m/s, a channel 0.5 to 50&nbsp;m wide) and is scored on road access and land ownership, so crews can actually reach the trap to empty it. North Carolina sites are also screened against navigable shipping channels; sites in other states are not yet screened.</div>
     </div>
   </div>
 </section>
@@ -321,7 +344,7 @@ section{padding:112px 64px}
   <div class="stats-grid">
     <div class="stat-item reveal">
       <div class="stat-num acc">21/27</div>
-      <div class="stat-label">Waterkeepers Carolina trap sites with a GRIME candidate within 80&nbsp;m in a reproducible statewide re-run (22/27 in our June 2026 paper)</div>
+      <div class="stat-label">Waterkeepers Carolina trap sites with a GRIME candidate within 80&nbsp;m in a reproducible statewide re-run (22/27 in our June 2026 paper). Measured on dense 200&nbsp;m validation candidates, not the sparser statewide shortlist on the map</div>
     </div>
     <div class="stat-item reveal rd1">
       <div class="stat-num">8/10</div>
@@ -329,7 +352,7 @@ section{padding:112px 64px}
     </div>
     <div class="stat-item reveal rd2">
       <div class="stat-num acc">94.1%</div>
-      <div class="stat-label">Average share of 10,000 random weight draws in which Durham's top-10 sites stay in the top 25 (Dirichlet robustness test)</div>
+      <div class="stat-label">Average share of 10,000 random weight draws in which Durham's top-10 sites stay in the top 25 (Dirichlet robustness test, 147-site Durham flagship run)</div>
     </div>
   </div>
   <div class="proof-note">Method and receipts for every figure: <a href="https://github.com/1inandy/GRIME/blob/main/VALIDATION_LOG.md" target="_blank" rel="noopener">VALIDATION_LOG.md</a></div>
@@ -347,91 +370,91 @@ section{padding:112px 64px}
       <rect x="299" y="0" width="1" height="620" fill="#4A4330"/>
       <!-- search -->
       <rect x="14" y="14" width="272" height="26" rx="5" fill="#352E1E" stroke="#4A4330" stroke-width=".5"/>
-      <text x="28" y="30" font-family="'DM Sans',sans-serif" font-size="10" fill="#8a7f68">Search 89,518 places...</text>
+      <text x="28" y="30" font-family="'DM Sans',sans-serif" font-size="10" fill="#a89c82">Search 89,518 places...</text>
       <!-- stats row -->
       <rect x="14" y="50" width="82" height="36" rx="3" fill="#352E1E"/>
       <text x="55" y="67" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="#58B09C" text-anchor="middle">89,518</text>
-      <text x="55" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#8a7f68" text-anchor="middle">PLACES</text>
+      <text x="55" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#a89c82" text-anchor="middle">PLACES</text>
       <rect x="103" y="50" width="82" height="36" rx="3" fill="#352E1E"/>
       <text x="144" y="67" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="#58B09C" text-anchor="middle">239</text>
-      <text x="144" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#8a7f68" text-anchor="middle">COUNTRIES &amp; TERR.</text>
+      <text x="144" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#a89c82" text-anchor="middle">COUNTRIES &amp; TERR.</text>
       <rect x="192" y="50" width="94" height="36" rx="3" fill="#352E1E"/>
       <text x="239" y="67" font-family="'JetBrains Mono',monospace" font-size="11" font-weight="700" fill="#58B09C" text-anchor="middle">27</text>
-      <text x="239" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#8a7f68" text-anchor="middle">PARAMS</text>
+      <text x="239" y="79" font-family="'JetBrains Mono',monospace" font-size="6" fill="#a89c82" text-anchor="middle">PARAMS</text>
       <!-- section header -->
-      <text x="14" y="106" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="600" fill="#8a7f68" letter-spacing="1.2">GLOBAL COVERAGE</text>
+      <text x="14" y="106" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="600" fill="#a89c82" letter-spacing="1.2">GLOBAL COVERAGE</text>
       <!-- city list -->
       <rect x="0" y="114" width="300" height="26" fill="#3D3622"/>
       <text x="14" y="131" font-family="'DM Sans',sans-serif" font-size="11" font-weight="500" fill="#e8e2d4">🇺🇸  Durham, NC</text>
-      <text x="284" y="131" font-family="'JetBrains Mono',monospace" font-size="9" fill="#8a7f68" text-anchor="end">258K</text>
-      <text x="14" y="155" font-family="'DM Sans',sans-serif" font-size="11" fill="#8a7f68">🇧🇷  Manaus</text>
-      <text x="284" y="155" font-family="'JetBrains Mono',monospace" font-size="9" fill="#8a7f68" text-anchor="end">2.2M</text>
-      <text x="14" y="176" font-family="'DM Sans',sans-serif" font-size="11" fill="#8a7f68">🇮🇳  Kolkata</text>
-      <text x="284" y="176" font-family="'JetBrains Mono',monospace" font-size="9" fill="#8a7f68" text-anchor="end">4.6M</text>
-      <text x="14" y="197" font-family="'DM Sans',sans-serif" font-size="11" fill="#8a7f68">🇧🇩  Dhaka</text>
-      <text x="284" y="197" font-family="'JetBrains Mono',monospace" font-size="9" fill="#8a7f68" text-anchor="end">10.4M</text>
-      <text x="14" y="218" font-family="'DM Sans',sans-serif" font-size="11" fill="#8a7f68">🇳🇬  Lagos</text>
-      <text x="284" y="218" font-family="'JetBrains Mono',monospace" font-size="9" fill="#8a7f68" text-anchor="end">15.4M</text>
+      <text x="284" y="131" font-family="'JetBrains Mono',monospace" font-size="9" fill="#a89c82" text-anchor="end">258K</text>
+      <text x="14" y="155" font-family="'DM Sans',sans-serif" font-size="11" fill="#a89c82">🇧🇷  Manaus</text>
+      <text x="284" y="155" font-family="'JetBrains Mono',monospace" font-size="9" fill="#a89c82" text-anchor="end">2.2M</text>
+      <text x="14" y="176" font-family="'DM Sans',sans-serif" font-size="11" fill="#a89c82">🇮🇳  Kolkata</text>
+      <text x="284" y="176" font-family="'JetBrains Mono',monospace" font-size="9" fill="#a89c82" text-anchor="end">4.6M</text>
+      <text x="14" y="197" font-family="'DM Sans',sans-serif" font-size="11" fill="#a89c82">🇧🇩  Dhaka</text>
+      <text x="284" y="197" font-family="'JetBrains Mono',monospace" font-size="9" fill="#a89c82" text-anchor="end">10.4M</text>
+      <text x="14" y="218" font-family="'DM Sans',sans-serif" font-size="11" fill="#a89c82">🇳🇬  Lagos</text>
+      <text x="284" y="218" font-family="'JetBrains Mono',monospace" font-size="9" fill="#a89c82" text-anchor="end">15.4M</text>
       <rect x="0" y="228" width="300" height=".5" fill="#4A4330"/>
-      <!-- city detail -->
-      <text x="14" y="249" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="600" fill="#8a7f68" letter-spacing="1.2">DURHAM NC · TOP 3 OF 147 (LIVE RUN)</text>
+      <!-- city detail: values from mock_data/regions/durham.geojson, the file the explorer serves -->
+      <text x="14" y="249" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="600" fill="#a89c82" letter-spacing="1.2">DURHAM NC · TOP 3 OF 146 SITES</text>
       <rect x="0" y="256" width="300" height="28" fill="rgba(88,176,156,.1)"/>
       <rect x="14" y="261" width="20" height="15" rx="3" fill="#d4a017"/>
       <text x="24" y="272" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">1</text>
-      <text x="44" y="272" font-family="'DM Sans',sans-serif" font-size="10" font-weight="500" fill="#e8e2d4">Segment 23 · 36.015, -78.887</text>
-      <text x="284" y="272" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="#58B09C" text-anchor="end">55.8</text>
+      <text x="44" y="272" font-family="'DM Sans',sans-serif" font-size="10" font-weight="500" fill="#e8e2d4">Ellerbe Creek · 36.015, -78.887</text>
+      <text x="284" y="272" font-family="'JetBrains Mono',monospace" font-size="12" font-weight="700" fill="#58B09C" text-anchor="end">53.1</text>
       <rect x="14" y="288" width="20" height="15" rx="3" fill="#94a3b8"/>
       <text x="24" y="299" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">2</text>
-      <text x="44" y="299" font-family="'DM Sans',sans-serif" font-size="10" fill="#8a7f68">Segment 23 · 36.022, -78.871</text>
-      <text x="284" y="299" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8a7f68" text-anchor="end">53.2</text>
+      <text x="44" y="299" font-family="'DM Sans',sans-serif" font-size="10" fill="#a89c82">South Ellerbe Creek · 36.021, -78.906</text>
+      <text x="284" y="299" font-family="'JetBrains Mono',monospace" font-size="11" fill="#a89c82" text-anchor="end">52.4</text>
       <rect x="14" y="312" width="20" height="15" rx="3" fill="#d97706"/>
       <text x="24" y="323" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">3</text>
-      <text x="44" y="323" font-family="'DM Sans',sans-serif" font-size="10" fill="#8a7f68">Segment 11 · 36.023, -78.898</text>
-      <text x="284" y="323" font-family="'JetBrains Mono',monospace" font-size="11" fill="#8a7f68" text-anchor="end">51.8</text>
+      <text x="44" y="323" font-family="'DM Sans',sans-serif" font-size="10" fill="#a89c82">South Ellerbe Creek · 36.015, -78.901</text>
+      <text x="284" y="323" font-family="'JetBrains Mono',monospace" font-size="11" fill="#a89c82" text-anchor="end">52.0</text>
       <rect x="0" y="336" width="300" height=".5" fill="#4A4330"/>
       <!-- score breakdown -->
-      <text x="24" y="364" font-family="'JetBrains Mono',monospace" font-size="26" font-weight="700" fill="#58B09C">55.8</text>
-      <text x="94" y="358" font-family="'JetBrains Mono',monospace" font-size="7" fill="#8a7f68">COMPOSITE</text>
-      <text x="94" y="368" font-family="'JetBrains Mono',monospace" font-size="7" fill="#8a7f68">SCORE</text>
+      <text x="24" y="364" font-family="'JetBrains Mono',monospace" font-size="26" font-weight="700" fill="#58B09C">53.1</text>
+      <text x="94" y="358" font-family="'JetBrains Mono',monospace" font-size="7" fill="#a89c82">COMPOSITE</text>
+      <text x="94" y="368" font-family="'JetBrains Mono',monospace" font-size="7" fill="#a89c82">SCORE</text>
       <text x="14" y="388" font-family="'DM Sans',sans-serif" font-size="8" fill="#f97316">Generation</text>
       <rect x="86" y="381" width="180" height="4" rx="2" fill="#1E1B12"/>
-      <rect x="86" y="381" width="133" height="4" rx="2" fill="#f97316" opacity=".8"/>
-      <text x="275" y="387" font-family="'JetBrains Mono',monospace" font-size="8" fill="#8a7f68" text-anchor="end">74</text>
+      <rect x="86" y="381" width="105" height="4" rx="2" fill="#f97316" opacity=".8"/>
+      <text x="275" y="387" font-family="'JetBrains Mono',monospace" font-size="8" fill="#a89c82" text-anchor="end">58</text>
       <text x="14" y="402" font-family="'DM Sans',sans-serif" font-size="8" fill="#3b82f6">Flow</text>
       <rect x="86" y="395" width="180" height="4" rx="2" fill="#1E1B12"/>
       <rect x="86" y="395" width="76" height="4" rx="2" fill="#3b82f6" opacity=".8"/>
-      <text x="275" y="401" font-family="'JetBrains Mono',monospace" font-size="8" fill="#8a7f68" text-anchor="end">42</text>
+      <text x="275" y="401" font-family="'JetBrains Mono',monospace" font-size="8" fill="#a89c82" text-anchor="end">42</text>
       <text x="14" y="416" font-family="'DM Sans',sans-serif" font-size="8" fill="#8b5cf6">Impact</text>
       <rect x="86" y="409" width="180" height="4" rx="2" fill="#1E1B12"/>
-      <rect x="86" y="409" width="97" height="4" rx="2" fill="#8b5cf6" opacity=".8"/>
-      <text x="275" y="415" font-family="'JetBrains Mono',monospace" font-size="8" fill="#8a7f68" text-anchor="end">54</text>
+      <rect x="86" y="409" width="100" height="4" rx="2" fill="#8b5cf6" opacity=".8"/>
+      <text x="275" y="415" font-family="'JetBrains Mono',monospace" font-size="8" fill="#a89c82" text-anchor="end">55</text>
       <text x="14" y="430" font-family="'DM Sans',sans-serif" font-size="8" fill="#10b981">Feasibility</text>
       <rect x="86" y="423" width="180" height="4" rx="2" fill="#1E1B12"/>
-      <rect x="86" y="423" width="81" height="4" rx="2" fill="#10b981" opacity=".8"/>
-      <text x="275" y="429" font-family="'JetBrains Mono',monospace" font-size="8" fill="#8a7f68" text-anchor="end">45</text>
+      <rect x="86" y="423" width="102" height="4" rx="2" fill="#10b981" opacity=".8"/>
+      <text x="275" y="429" font-family="'JetBrains Mono',monospace" font-size="8" fill="#a89c82" text-anchor="end">56</text>
       <!-- params -->
       <rect x="14" y="444" width="128" height="26" rx="4" fill="#352E1E" stroke="#4A4330" stroke-width=".5"/>
-      <text x="20" y="454" font-family="'JetBrains Mono',monospace" font-size="5" fill="#8a7f68">SITE TYPE</text>
+      <text x="20" y="454" font-family="'JetBrains Mono',monospace" font-size="5" fill="#a89c82">SITE TYPE</text>
       <text x="20" y="464" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="600" fill="#f5f0e4">DEM stream site</text>
       <rect x="150" y="444" width="128" height="26" rx="4" fill="#352E1E" stroke="#4A4330" stroke-width=".5"/>
-      <text x="156" y="454" font-family="'JetBrains Mono',monospace" font-size="5" fill="#8a7f68">OCCLUSION MODEL</text>
+      <text x="156" y="454" font-family="'JetBrains Mono',monospace" font-size="5" fill="#a89c82">OCCLUSION MODEL</text>
       <text x="156" y="464" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="600" fill="#f5f0e4">η = 0.65 catch</text>
       <!-- pipeline stats -->
-      <text x="14" y="494" font-family="'JetBrains Mono',monospace" font-size="7" fill="#8a7f68" opacity=".7">147 sites scored · 25/27 params varied live</text>
-      <text x="14" y="506" font-family="'JetBrains Mono',monospace" font-size="7" fill="#8a7f68" opacity=".7">re-scored live run · July 2026 · Dirichlet robustness n=500</text>
+      <text x="14" y="494" font-family="'JetBrains Mono',monospace" font-size="7" fill="#a89c82">146 sites scored · 25/27 params vary by site</text>
+      <text x="14" y="506" font-family="'JetBrains Mono',monospace" font-size="7" fill="#a89c82">same Durham region as the live explorer</text>
       <!-- provenance watermark -->
-      <text x="14" y="606" font-family="'JetBrains Mono',monospace" font-size="6.5" fill="#8a7f68" opacity=".85">REAL SCORES · COMMITTED LIVE RUN · FULL 27-PARAMETER PIPELINE</text>
+      <text x="14" y="606" font-family="'JetBrains Mono',monospace" font-size="6.5" fill="#a89c82" opacity=".85">REAL SCORES · FULL 27-PARAMETER PIPELINE</text>
     </svg>
     <!-- Header bar overlay (full width) -->
     <div style="position:absolute;top:0;left:0;right:0;height:44px;z-index:4;background:#2A2518;border-bottom:1px solid #4A4330;display:flex;align-items:center;justify-content:space-between;padding:0 20px">
       <div style="display:flex;align-items:center;gap:16px">
         <span style="font-family:var(--mono);font-size:15px;font-weight:700;color:#f5f0e4"><span style="color:#58B09C">G</span>RIME</span>
-        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:9px;color:#8a7f68">89,518 places · 239 countries &amp; territories · 27 params</span>
+        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:9px;color:#a89c82">89,518 places · 239 countries &amp; territories · 27 params</span>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
-        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Waterways</span>
-        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Satellite</span>
-        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#8a7f68;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Dark theme</span>
+        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#a89c82;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Waterways</span>
+        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#a89c82;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Satellite</span>
+        <span class="dash-hdr-extra" style="font-family:var(--mono);font-size:8px;color:#a89c82;padding:3px 10px;background:#352E1E;border:1px solid #4A4330;border-radius:3px">Dark theme</span>
         <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;margin-left:4px"></span>
         <span style="font-family:var(--mono);font-size:8px;color:#10b981">v4</span>
       </div>
@@ -439,7 +462,7 @@ section{padding:112px 64px}
     <!-- Live Mapbox globe (fills map area, right 71.7%) -->
     <div id="dash-globe" style="position:absolute;left:28.3%;top:44px;right:0;bottom:0;z-index:2;border-radius:0 0 10px 0;overflow:hidden"></div>
   </div>
-  <div id="globe-caption" style="text-align:center;font-family:var(--mono);font-size:10px;color:#8a7f68;margin-top:16px;opacity:.85">Sidebar: real scores from the committed live run</div>
+  <div id="globe-caption" style="text-align:center;font-family:var(--mono);font-size:10px;color:#a89c82;margin-top:16px;opacity:.85">Sidebar: real Durham scores, as served in the explorer</div>
 </section>
 
 <!-- ═══════════ REACH ═══════════ -->
@@ -491,6 +514,7 @@ async function getMapboxToken(){
   }catch(e){}
   return '';
 }
+const reduceMotion=matchMedia('(prefers-reduced-motion:reduce)');
 // ═══════════════════════════════════════
 // GLOBE
 // ═══════════════════════════════════════
@@ -648,7 +672,7 @@ function animate(t){
   requestAnimationFrame(animate);
   if(!globeVisible||document.hidden){lastT=t;return;}  // skip frame when not visible
   const dt=Math.min((t-lastT)/16.67,3); lastT=t;
-  autoRot+=.0018*dt;
+  if(!reduceMotion.matches)autoRot+=.0018*dt;  // dragging still works
   scrollRot+=(targetScroll-scrollRot)*.06*dt;
   drag.x*=.92; drag.y*=.92;
   globeGroup.rotation.y=autoRot+scrollRot+drag.y;
@@ -730,8 +754,8 @@ if(dashGlobeEl){
         if(features)syncCoverageCounts(realCount,realCountries);
         const cap=document.getElementById('globe-caption');
         if(cap)cap.textContent=realCount
-          ?`Sidebar: real scores from the committed live run · Globe: the real dataset — ${realCount.toLocaleString()} places, ${realCountries} countries and territories, clustered live.`
-          :'Sidebar: real scores from the committed live run · Globe: preview dot pattern — open via the API server to stream the full dataset.';
+          ?`Sidebar: real Durham scores, as served in the explorer · Globe: the real dataset — ${realCount.toLocaleString()} places, ${realCountries} countries and territories, clustered live.`
+          :'Sidebar: real Durham scores, as served in the explorer · Globe: preview dot pattern — open via the API server to stream the full dataset.';
         if(!features){
         features=[];
         // illustrative fallback: procedural dots over land-mass boxes
@@ -797,7 +821,7 @@ if(dashGlobeEl){
           new IntersectionObserver(es=>{dashVisible=es[0].isIntersecting},{threshold:0.01}).observe(dashGlobeEl);
         function spinDash(){
           requestAnimationFrame(spinDash);
-          if(!dashVisible||document.hidden)return;  // skip setCenter repaint off-screen
+          if(!dashVisible||document.hidden||reduceMotion.matches)return;  // skip setCenter repaint off-screen
           lon+=0.008;
           dMap.setCenter([lon,15]);
         }

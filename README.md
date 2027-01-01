@@ -7,7 +7,7 @@ GRIME is a multi-parameter optimization system that identifies optimal locations
 
 **Live now at [grime.world](https://grime.world):** **567** pipeline-scored regions (449 across North Carolina plus 118 cities in 34 other states and Washington, DC) serving **21,651** candidate sites, a 147-site Durham flagship with **25/27 parameters varying live**, per-value provenance on every number the API serves, and a **94.1%** Dirichlet-robustness result on the regenerated flagship — receipts in [VALIDATION_LOG.md](VALIDATION_LOG.md).
 
-**Validation:** in a reproducible statewide re-run, GRIME places a candidate within 80 m of **21 of 27** Waterkeepers Carolina trap sites (the June 2026 SJWP paper reported 22/27), and the paper's shortlist came within 80 m of **8 of 10** recurring debris hotspots on Ellerbe Creek. Method, misses and the exact matching rule are in [VALIDATION_LOG.md](VALIDATION_LOG.md).
+**Validation:** in a reproducible statewide re-run, GRIME places a candidate within 80 m of **21 of 27** Waterkeepers Carolina trap sites (the June 2026 SJWP paper reported 22/27; recall is measured on dense validation candidates every 200 m, not the sparser shortlist on the map), and the paper's shortlist came within 80 m of **8 of 10** recurring debris hotspots on Ellerbe Creek. Method, misses and the exact matching rule are in [VALIDATION_LOG.md](VALIDATION_LOG.md).
 
 **Recognition:** Stockholm Junior Water Prize USA 2026, 1st place nationally (after 1st in North Carolina), and an international finalist at the August 2026 final in Stockholm; SMathHacks 2026 Climate Impact Grand Prize, where GRIME started in March 2026.
 
@@ -92,7 +92,7 @@ A naive approach — placing traps at the largest rivers — fails because:
 2. **High-traffic waterways** (navigable canals, shipping channels) cannot be obstructed
 3. **Upstream tributaries** with high impervious surface and population density generate more trash per unit area than rural mainstems
 4. **Downstream impact varies**: a trap upstream of a drinking water intake has orders of magnitude more public health value than one upstream of an industrial canal
-5. **Physical feasibility** (road access, bank slope, flow velocity, land ownership) eliminates many otherwise-optimal locations
+5. **Physical feasibility** (road access, bank slope, flow velocity, land ownership) rules out or lowers the score of many otherwise-optimal locations
 
 ### Constraints and assumptions
 
@@ -154,7 +154,9 @@ graph TD
 > (`scripts/generate_mock.py`, seeded for reproducibility). They exist only to give
 > the explorer a global set of clickable starting points — waterway geometry and
 > all scoring are computed live from OpenStreetMap at click time, so the procedural
-> names never enter a score. We say "places," not "cities," for this reason.
+> names never enter a score. A generated place's population is synthetic too, and it
+> does influence the explorer's instant estimate; it never enters a pipeline-scored
+> region. We say "places," not "cities," for this reason.
 
 ### Data flow
 
@@ -190,8 +192,8 @@ Some parameters act as binary disqualifiers rather than continuous scores. A cha
 |------|-----------|-----------|
 | Velocity | V > 3.0 m/s | Trap will be damaged or torn loose |
 | Channel width | W > 50m or W < 0.5m | Too wide to span or too narrow for meaningful accumulation |
-| Land ownership | Confirmed private, no permission | Legal barrier to deployment |
-| Navigable water | Within 100 m of a USACE National Waterway Network segment | Section 10 navigable water cannot be obstructed |
+| Land ownership | Recorded refusal (`land_ownership` = 0) | Legal barrier to deployment. Parcel data never sets this value: public owners score 1.0, private or unknown owners score 0.5 and stay in the ranking |
+| Navigable water | Within 100 m of a USACE National Waterway Network segment | Section 10 navigable water cannot be obstructed. Applied to North Carolina sites; sites in other states are not yet screened |
 
 ### 4.3 Placement as constraint satisfaction + optimization
 
@@ -240,7 +242,7 @@ where Fk is the set of parameter indices belonging to family k, wj is the within
 x̂j = (xj - min(xj)) / (max(xj) - min(xj))
 ```
 
-For distance-based parameters where lower is better (estuary distance, beach distance), the normalization is inverted: x̂j = 1 − x̂j.
+For parameters where lower is better (estuary distance, beach distance, seasonal flow variability), the normalization is inverted: x̂j = 1 − x̂j. Within the Flow family, velocity first passes through the transport-favorability curve exp(−((V − 0.9) / 0.6)²), and the result is then normalized.
 
 **Important implementation detail:** Normalization is computed across the candidate set, not against a global reference. This means scores are relative rankings, not absolute measures. A score of 80 means "top of this candidate pool," not "80% of some theoretical maximum."
 
@@ -360,8 +362,10 @@ EJ = area-weighted mean of demographic_index_bg over the catchment        ∈ [0
 
 - **% low-income** — ACS table `C17002` (income-to-poverty ratio < 2.0).
 - **% people of color** — `1 − (non-Hispanic white / total)` from `B03002`.
-- Percentile-ranked within the county, then area-weighted over the candidate's
-  catchment — so the index **varies across catchments** (no longer a constant).
+- Percentile-ranked across all block groups in the counties the region touches (a
+  single county for the Durham flagship), then area-weighted over the candidate's
+  catchment, so the index **varies across catchments**. It is relative to each
+  region and is not comparable between regions.
 
 The six-component *supplemental* index (adding limited-English `C16002`,
 < high-school `B15003`, under-5 and over-64 `B01001`) is a documented extension;
@@ -392,13 +396,13 @@ FUNCTION condition_dem(dem):
     RETURN flow_dir, accumulation
 ```
 
-**Stream extraction:** Cells where accumulation exceeds a threshold (default 500 cells = 500 × 10m × 10m = 0.05 km²) are classified as stream cells. Connected stream cells are vectorized into LineString geometries.
+**Stream extraction:** Cells where accumulation exceeds a threshold (default 500 cells = 500 × 10m × 10m = 0.05 km²) are classified as stream cells. Connected stream cells are vectorized into LineString geometries. The served datasets (the Durham flagship and every region) use a coarser setting: 20,000 cells (2 km²), with candidates every 1,500 m.
 
 **Complexity:** O(n) for each step where n is the number of DEM cells. For the Ellerbe Creek bbox at 10m resolution: approximately 3000 × 1500 = 4.5M cells. Total conditioning time: ~30–60 seconds.
 
 **Why pysheds:** It operates entirely in-memory on NumPy arrays without requiring ArcGIS or GRASS GIS. The D8 algorithm assigns each cell exactly one of 8 cardinal/diagonal flow directions based on steepest descent, which is the standard approach for stream extraction in computational hydrology.
 
-**Multi-source resolution:** Channels narrower than the 10m DEM raster are captured through NHD and OSM waterway geometry, so sub-10m streams are still identified.
+**Mapped-waterway check:** In region runs, mapped OSM and NHD waterways are used to confirm DEM-derived streams: candidates more than 150 m from one are dropped. Small channels absent from the DEM network are not added.
 
 ### 6.2 Candidate Placement Algorithm (Client-side)
 
@@ -626,7 +630,7 @@ Fields: **n**=name, **c**=ISO country code, **p**=population, **la**=latitude, *
 | 20 | Tourism/recreation value | amenity count | Impact | 0.10 | OSM amenity density |
 | 21 | Superfund site proximity | score | Impact | 0.08 | EPA SEMS |
 | 22 | Road access distance | m | Feasibility | 0.25 | OSMnx routing |
-| 23 | Channel width | m | Feasibility | 0.20 | NHD VAA + NBI span |
+| 23 | Channel width | m | Feasibility | 0.20 | Bieger et al. 2015 regional width curve on DEM drainage area |
 | 24 | Flow velocity (penalty) | m/s | Feasibility | 0.20 | Manning's eq |
 | 25 | Land ownership | binary | Feasibility | 0.15 | NC OneMap / county parcels |
 | 26 | Bank slope stability | degrees | Feasibility | 0.10 | DEM gradient |
@@ -643,6 +647,13 @@ renormalizes, the shipped ranking is driven by the 25 varying parameters —
 `/api/weights` reports both the nominal and the **effective** weights, and the
 geojson's top-level `note` + `provenance` block record the source and split for
 every parameter.
+
+**Two Durham datasets.** The 147-site flagship (`/api/candidates`) and the explorer's
+146-site Durham region (`/api/regions/durham/candidates`) are separate runs, so their
+scores and ranks differ. The flagship's `flow_velocity_ms` is the inherited June 2026
+value and is not comparable with the region files, which compute velocity from each
+region's DEM and NHDPlus EROM flow. The flagship's stored `channel_width_m` is the
+earlier stream-order estimate; its `channel_width_score` uses the Bieger width.
 
 ---
 
@@ -704,7 +715,9 @@ grime/
 4. `extract_river_network(threshold=500)` → stream GeoJSON
 5. `generate_candidates(spacing=200m)` → candidate points along streams
 6. For each candidate: compute pixel coords, elevation, catchment area from DEM
-7. Output: `mock_data/candidates.geojson`
+7. Output: `cache/live_work/candidates.geojson` (unscored candidates)
+
+For a scored run, use `python3 scripts/score_candidates.py --live --out PATH`; replacing the frozen flagship file requires `--force`.
 
 ### Dashboard (demo mode)
 
@@ -743,7 +756,7 @@ grime/
 | USGS NWIS | None | None published | 30s | Hardcoded Ellerbe Creek stats |
 | EPA ECHO | None | None published | 30s | Empty GeoDataFrame |
 | ~~EPA EJSCREEN~~ (decommissioned 2025-02-05) | — | — | — | EJ index reconstructed from Census ACS instead (see §5.9) |
-| Census ACS | None | None published | 30s | Durham average (500/km²) |
+| Census ACS | Free key (`CENSUS_API_KEY`) | None published | 30s | Durham average (500/km²) |
 | USGS 3DEP | None | None published | 60s | Fatal — no fallback |
 
 Every external API call is wrapped in `safe_call()` with a default fallback value.
@@ -761,6 +774,8 @@ Every external API call is wrapped in `safe_call()` with a default fallback valu
 | DEM resolution | `core/pipeline.py` | 10m | Passed to py3dep |
 | Accumulation threshold | `core/pipeline.py` | 500 cells | Stream extraction sensitivity |
 | Candidate spacing | `core/pipeline.py` | 200m | Along-stream distance |
+| Accumulation threshold (served datasets) | `scripts/regions.json`, `scripts/score_candidates.py` | 20,000 cells (2 km²) | Used by every region and the Durham flagship |
+| Candidate spacing (served datasets) | `scripts/regions.json`, `scripts/score_candidates.py` | 1,500m | Used by every region and the Durham flagship |
 | Composite weights | `core/scoring.py` | [0.30, 0.25, 0.30, 0.15] | Gen, Flow, Impact, Feas |
 | Same-stream spacing (explorer) | `dashboard/explore/index.html` | 500m | Along one waterway (occlusion makes closer nets redundant) |
 | Cross-stream spacing (explorer) | `dashboard/explore/index.html` | 300m | Haversine between nets on different waterways |
@@ -934,11 +949,11 @@ No formal benchmarks have been run. Times above are observed during development.
 
 ## 17. Security Considerations
 
-- No authentication on the API — local development only
+- The API is public and unauthenticated by design; it serves only public data. Set `GRIME_ALLOWED_ORIGIN` to restrict cross-origin browser access
 - Mapbox token is a publishable (`pk.*`) client-side token. It lives in `dashboard/config.js` (gitignored) and in `.env` (also gitignored). Use `dashboard/config.example.js` and `.env.example` as templates. Restrict the token by URL in the Mapbox dashboard before deploying anywhere public.
 - Overpass queries use numeric interpolation only — no injection risk
 - places.json contains only public geographic data, no PII
-- External APIs are read-only; Census ACS uses the optional `CENSUS_API_KEY`
+- External APIs are read-only; Census ACS needs the free `CENSUS_API_KEY`, and without it population and EJ use fallback values
 
 ---
 
@@ -967,7 +982,7 @@ and the width-order fallback.
 **CI:** `.github/workflows/ci.yml` runs `pytest` + `check_model.py` on every push/PR.
 
 **Other validation:**
-1. `notebooks/validate_pipeline.ipynb` — pipeline verification + endpoint health
+1. `notebooks/validate_pipeline.ipynb`: step-by-step pipeline run with plots + endpoint health; writes results only under `cache/notebook_validation/` and never touches `mock_data/`
 2. `scripts/healthcheck.py` — external endpoint connectivity (incl. the EJ source)
 3. `scripts/score_candidates.py` — offline (default) writes a deterministic synthetic-parameter dataset to `mock_data/candidates_offline.geojson`; `--live` re-runs the full network pipeline; overwriting the frozen live dataset requires `--force`
 4. Dashboard visual QA — verify rivers align with satellite imagery
@@ -980,11 +995,13 @@ and the width-order fallback.
 2. **Client-side scoring is approximate.** Dashboard uses heuristics; Python pipeline uses real API data.
 3. **Weight values are heuristic.** Not optimized against ground truth. Bayesian scaffold exists but hasn't been run.
 4. **OSM coverage varies.** Excellent in US/Europe, variable in developing nations.
-5. **Channel width is estimated.** <5% of OSM waterways have width tags. Estimated from type heuristic.
+5. **Channel width is estimated.** The served datasets score width with the Bieger et al. 2015 regional curve on DEM drainage area; a direct `score_candidates.py --live` run uses a mapped width or nearby bridge span where available and a stream-order estimate elsewhere. The explorer uses the OSM width tag where one exists (<5% of waterways) and a waterway-type estimate elsewhere.
 6. **No temporal modeling.** Scores are static snapshots, not seasonal.
 7. **US-centric data sources** for the Python pipeline. Dashboard bypasses this with population-scaled heuristics globally.
-8. **Spacing thresholds (500m same-stream / 300m cross-stream explorer, 200m pipeline) are heuristics** — tuned by inspection, not engineering spec (no published interceptor-spacing guidance exists).
+8. **Spacing thresholds (500m same-stream / 300m cross-stream explorer, 200m pipeline default, 1,500m served datasets) are heuristics** — tuned by inspection, not engineering spec (no published interceptor-spacing guidance exists).
 9. **The shipped Durham dataset is a frozen artifact.** Regenerating it requires live federal APIs, a Census key, and DEM downloads (see §8 live-vs-fallback for what varied in each run).
+10. **Catchment area is computed inside the region box.** For streams that enter from outside the box it is a lower bound, and the channel width, flood and flow-matching values built on it inherit that.
+11. **Navigability is screened in North Carolina only.** Sites in other states are not yet checked against the USACE National Waterway Network.
 
 ---
 

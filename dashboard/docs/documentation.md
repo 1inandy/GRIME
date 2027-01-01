@@ -317,11 +317,13 @@ First-order headwater streams (blue) merge into higher-order channels (red). Can
 
 ## Candidate Site Generation
 
-Candidate net sites are placed every 200 meters along the extracted stream network. The spacing uses the Haversine distance formula for great-circle distance between geographic coordinates:
+Candidate net sites are placed every 200 meters along the extracted stream network by default. The served datasets use a coarser setting: candidates every 1,500 m on streams draining at least 2 km² (20,000 cells). The spacing uses the Haversine distance formula for great-circle distance between geographic coordinates:
 
 $$d = 2R \arcsin\!\left(\sqrt{\sin^2\!\left(\frac{\Delta\phi}{2}\right) + \cos\phi_1 \cos\phi_2 \sin^2\!\left(\frac{\Delta\lambda}{2}\right)}\right)$$
 
 where $R = 6{,}371$ km is the Earth's mean radius, $\phi$ is latitude, and $\lambda$ is longitude. Starting from the downstream end of each stream segment, the algorithm walks upstream, placing a candidate each time the accumulated distance exceeds 200 m. Each candidate has an associated upstream catchment, derived by backtracking the D8 grid.
+
+Catchment area is computed inside the region box, so for streams that enter from outside it is a lower bound, and the channel width, flood and flow-matching values built on it inherit that.
 
 ```Mathematica
 (* Candidate placement along a meandering stream *)
@@ -412,11 +414,11 @@ The Generation sub-score estimates how much trash enters the waterway upstream o
 
 ### Cauchy Kernel for Proximity Scoring
 
-Proximity-based parameters (TRI facilities, NPDES outfalls, CSO points) use a **Cauchy kernel** for inverse-distance weighting:
+CSO outfalls and Superfund sites use a **Cauchy kernel** for inverse-distance weighting:
 
 $$\text{score} = \sum_{i=1}^{N} \frac{1}{1 + \left(\frac{d_i}{h}\right)^2}$$
 
-where $d_i$ is the distance from the candidate to source $i$ and $h = 500$ m is the half-decay distance. We chose Cauchy over Gaussian because it has heavier tails — a pollution source 2 km away still contributes meaningfully, reflecting the reality that urban runoff travels far.
+where $d_i$ is the distance from the candidate to source $i$ and $h = 500$ m is the half-decay distance. We chose Cauchy over Gaussian because it has heavier tails — a pollution source 2 km away still contributes meaningfully, reflecting the reality that urban runoff travels far. Litter complaints in region runs use the same decay measured from the catchment edge, divided by catchment area. TRI facilities are scored as a density (facilities per km²) and NPDES outfalls as a count, both within the catchment.
 
 ```Mathematica
 (* Cauchy vs Gaussian vs Exponential decay kernels *)
@@ -590,13 +592,15 @@ Points along the diagonal indicate agreement between methods. Outliers reveal wh
 
 ### Runoff Coefficient — The Rational Method
 
-The runoff coefficient $C$ is derived from land cover composition within the upstream catchment using the Rational Method, inherited from WaterGate:
+The runoff coefficient $C$ comes from the Rational Method, inherited from WaterGate:
 
 $$Q = C \cdot i \cdot A$$
 
-where $Q$ is peak discharge, $i$ is rainfall intensity, and $A$ is catchment area. $C$ is a weighted average of land-cover-specific coefficients:
+where $Q$ is peak discharge, $i$ is rainfall intensity, and $A$ is catchment area. GRIME estimates $C$ from imperviousness with a linear model:
 
-$$C = \frac{\sum_{j} c_j \cdot a_j}{\sum_{j} a_j}$$
+$$C = 0.05 + 0.009 \cdot I$$
+
+where $I$ is percent impervious surface, so $C$ ranges from 0.05 to 0.95. The chart below shows typical land-cover coefficients as background; the model does not use them.
 
 ```Mathematica
 (* Runoff coefficient bar chart *)
@@ -692,7 +696,7 @@ Plot[{expDecay[d], cauchyDecay[d]},
 
 ### Environmental Justice Weighting
 
-The EJ index reconstructs EPA EJSCREEN's *demographic index* from live Census ACS 5-year data, because EPA decommissioned EJSCREEN (tool, downloads, and the REST broker) on 2025-02-05. Per block group we compute % low-income (ACS `C17002`, income-to-poverty < 2.0) and % people of color (`B03002`), percentile-rank each within the county, average them into the two-component core demographic index, and area-weight over the candidate's catchment so it varies spatially. GRIME includes this as a **first-class parameter** because communities with the least political power to demand cleanup are often the most affected by waterway pollution. (EJSCREEN's six-component supplemental index — adding limited-English, < high-school, under-5, over-64 — is a documented extension.)
+The EJ index reconstructs EPA EJSCREEN's *demographic index* from live Census ACS 5-year data, because EPA decommissioned EJSCREEN (tool, downloads, and the REST broker) on 2025-02-05. Per block group we compute % low-income (ACS `C17002`, income-to-poverty < 2.0) and % people of color (`B03002`), percentile-rank each across all block groups in the counties the region touches (a single county for the Durham flagship), average them into the two-component core demographic index, and area-weight over the candidate's catchment so it varies spatially. The index is relative to each region and is not comparable between regions. GRIME includes this as a **first-class parameter** because communities with the least political power to demand cleanup are often the most affected by waterway pollution. (EJSCREEN's six-component supplemental index — adding limited-English, < high-school, under-5, over-64 — is a documented extension.)
 
 ```Mathematica
 (* EJ Index surface across synthetic metro region *)
@@ -737,13 +741,13 @@ The Feasibility sub-score determines whether a net can physically be installed, 
 | Parameter | Weight | Source |
 |---|---|---|
 | `road_access_score` | 0.25 | OSM |
-| `channel_width_score` | 0.20 | OSM / heuristic |
+| `channel_width_score` | 0.20 | Bieger et al. 2015 regional width curve on DEM drainage area |
 | `velocity_feasibility` | 0.20 | Manning's Eq. |
 | `land_ownership` | 0.15 | NC OneMap / county parcels |
 | `bank_slope_score` | 0.10 | DEM |
 | `bridge_proximity_bonus` | 0.10 | FHWA/BTS National Bridge Inventory |
 
-Fewer than 5% of OpenStreetMap waterways have explicit width tags, so GRIME uses a heuristic estimator based on waterway type (`ditch`/`drain` → 2m, `stream` → 3m, `canal` → 8m, `river` → 20m).
+Fewer than 5% of OpenStreetMap waterways have explicit width tags, so where a tag is missing the browser explorer estimates width from waterway type (`ditch`/`drain` → 2m, `stream` → 3m, `canal` → 8m, `river` → 20m).
 
 ### Velocity Feasibility Function
 
@@ -862,7 +866,7 @@ $$C = 100 \times \sum_{k} W_k \cdot S_k$$
 | Impact | 0.30 |
 | Feasibility | 0.15 |
 
-This structure means a city planner can immediately see "high generation, low feasibility" without parsing 28 individual numbers.
+This structure means a city planner can immediately see "high generation, low feasibility" without parsing 27 individual numbers.
 
 ```Mathematica
 (* Composite score surface: Generation x Impact *)
@@ -903,8 +907,8 @@ Before scoring begins, candidates are filtered through four hard gates. A site t
 |---|---|---|
 | Channel width | > 50 m | Cannot span with standard boom systems |
 | Flow velocity | > 3.0 m/s | Net structural failure |
-| Land ownership | Private (confirmed) | No legal deployment authority |
-| Navigable water | ≤ 100 m from a USACE National Waterway Network segment | Section 10 navigable water cannot be obstructed |
+| Land ownership | Recorded refusal (`land_ownership` = 0) | No legal deployment authority. Parcel data never sets this value: public owners score 1.0, private or unknown owners score 0.5 and stay in the ranking |
+| Navigable water | ≤ 100 m from a USACE National Waterway Network segment | Section 10 navigable water cannot be obstructed. Applied to North Carolina sites; sites in other states are not yet screened |
 
 ```Mathematica
 (* Hard gate constraint filtering *)
@@ -956,7 +960,7 @@ Show[
 <img src="images/hard_gates.png" width="650">
 </p>
 
-Gray points are eliminated by hard gates; colored points survive to full scoring. The red dashed lines mark the gate boundaries. A site with perfect generation and impact scores in a 100-meter-wide private channel is simply not a valid candidate.
+Gray points are eliminated by hard gates; colored points survive to full scoring. The red dashed lines mark the gate boundaries. A site with perfect generation and impact scores in a 100-meter-wide channel is simply not a valid candidate.
 
 ## Monte Carlo Sensitivity Analysis
 
@@ -1150,7 +1154,7 @@ ListPlot3D[demDurham,
 <img src="images/terrain_surface.png" width="700">
 </p>
 
-From this DEM, the pipeline extracts streams, generates candidates every 200m, queries several federal APIs for parameter data, scores each site, and runs the Dirichlet sensitivity analysis. The output is a ranked list of deployment sites with sub-score breakdowns that Durham Stormwater Services can use to prioritize net installations.
+From this DEM, the pipeline extracts streams, generates candidates along them (every 1,500 m for the served Durham data), queries several federal APIs for parameter data, scores each site, and runs the Dirichlet sensitivity analysis. The output is a ranked list of deployment sites with sub-score breakdowns that Durham Stormwater Services can use to prioritize net installations.
 
 ## Application: Global Dashboard
 
