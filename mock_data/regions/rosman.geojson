@@ -28,7 +28,7 @@
     "feasibility_score": 0.0,
     "flood_q10_cfs": null,
     "flow_score": 100.0,
-    "flow_velocity_ms": 0.5,
+    "flow_velocity_ms": null,
     "generation_score": 64.2857,
     "impact_score": 100.0,
     "impervious_pct": null,
@@ -59,7 +59,7 @@
     "tourism_amenity_density": 0.7958,
     "tri_facility_density": 0.0,
     "usgs_mean_q_cfs": null,
-    "velocity_feasibility": 1.0,
+    "velocity_feasibility": null,
     "water_intake_score": 0.8564
    },
    "type": "Feature"
@@ -92,7 +92,7 @@
     "feasibility_score": 100.0,
     "flood_q10_cfs": null,
     "flow_score": 28.3423,
-    "flow_velocity_ms": 0.5,
+    "flow_velocity_ms": null,
     "generation_score": 75.7764,
     "impact_score": 26.5189,
     "impervious_pct": null,
@@ -123,7 +123,7 @@
     "tourism_amenity_density": 0.7958,
     "tri_facility_density": 0.0,
     "usgs_mean_q_cfs": null,
-    "velocity_feasibility": 1.0,
+    "velocity_feasibility": null,
     "water_intake_score": 0.7838
    },
    "type": "Feature"
@@ -156,7 +156,7 @@
     "feasibility_score": 0.0,
     "flood_q10_cfs": null,
     "flow_score": 78.7614,
-    "flow_velocity_ms": 0.5,
+    "flow_velocity_ms": null,
     "generation_score": 25.4438,
     "impact_score": 32.1407,
     "impervious_pct": null,
@@ -187,7 +187,7 @@
     "tourism_amenity_density": 0.7162,
     "tri_facility_density": 0.0,
     "usgs_mean_q_cfs": null,
-    "velocity_feasibility": 1.0,
+    "velocity_feasibility": null,
     "water_intake_score": 0.7662
    },
    "type": "Feature"
@@ -220,7 +220,7 @@
     "feasibility_score": 0.0,
     "flood_q10_cfs": null,
     "flow_score": 0.0,
-    "flow_velocity_ms": 0.5,
+    "flow_velocity_ms": null,
     "generation_score": 28.9703,
     "impact_score": 44.3182,
     "impervious_pct": null,
@@ -251,7 +251,7 @@
     "tourism_amenity_density": 0.7958,
     "tri_facility_density": 0.0,
     "usgs_mean_q_cfs": null,
-    "velocity_feasibility": 1.0,
+    "velocity_feasibility": null,
     "water_intake_score": 0.7973
    },
    "type": "Feature"
@@ -349,7 +349,7 @@
     "n_fallback": 4,
     "n_real": 0,
     "n_sites": 4,
-    "reason": "EROM/DEM continuity input unavailable; shipped 0.5 m/s default used",
+    "reason": "EROM flow or DEM continuity input unavailable at this site; value remains null and takes the batch's lowest transport favorability",
     "source": "Manning (region DEM/D8) blended with EROM continuity (shipped M4 logic)"
    },
    "impervious_pct": {
@@ -463,11 +463,11 @@
     "n_fallback": 4,
     "n_real": 0,
     "n_sites": 4,
-    "reason": "derived from the shipped 0.5 m/s velocity fallback",
+    "reason": "flow_velocity_ms was unavailable; value remains null and earns no credit",
     "source": "shipped step curve on the computed velocity"
    },
    "velocity_transport_favorability": {
-    "fallback_reason": "EROM/DEM continuity input unavailable; shipped 0.5 m/s default used",
+    "fallback_reason": "EROM flow or DEM continuity input unavailable at this site; value remains null and takes the batch's lowest transport favorability",
     "kind": "derived",
     "n_fallback": 4,
     "n_real": 0,

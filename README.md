@@ -5,7 +5,7 @@ Video - https://www.youtube.com/watch?v=GsYtVGVTPWM
 
 GRIME is a multi-parameter optimization system that identifies optimal locations for deploying trash interception barriers ("nets") on urban waterways. It evaluates candidate sites across **27 geospatial parameters** organized into **6 parameter families**, producing **4 sub-scores** that combine into a single composite ranking per candidate location.
 
-**Live now at [grime.world](https://grime.world):** **567** pipeline-scored regions (449 across North Carolina plus 118 cities in 34 other states and Washington, DC) serving **21,651** candidate sites, a 147-site Durham flagship with **25/27 parameters varying live**, per-value provenance on every number the API serves, and a **94.1%** Dirichlet-robustness result on the regenerated flagship — receipts in [VALIDATION_LOG.md](VALIDATION_LOG.md).
+**Live now at [grime.world](https://grime.world):** **728** pipeline-scored regions (449 across North Carolina plus 279 cities in 41 other states and Washington, DC) serving **38,752** candidate sites, a 147-site Durham flagship with **25/27 parameters varying live**, per-value provenance on every number the API serves, and a **94.1%** Dirichlet-robustness result on the regenerated flagship — receipts in [VALIDATION_LOG.md](VALIDATION_LOG.md).
 
 **Validation:** in a reproducible statewide re-run, GRIME places a candidate within 80 m of **21 of 27** Waterkeepers Carolina trap sites (the June 2026 SJWP paper reported 22/27; recall is measured on dense validation candidates every 200 m, not the sparser shortlist on the map), and the paper's shortlist came within 80 m of **8 of 10** recurring debris hotspots on Ellerbe Creek. Method, misses and the exact matching rule are in [VALIDATION_LOG.md](VALIDATION_LOG.md).
 
@@ -584,10 +584,10 @@ FUNCTION optimize_weights(candidates, known_good_sites):
   "properties": {
     "rank": 1,
     "segment_id": 23,
-    "composite_score": 55.8275,
+    "composite_score": 55.8265,
     "generation_score": 74.0151,
     "flow_score": 42.4029,
-    "impact_score": 54.2407,
+    "impact_score": 54.2374,
     "feasibility_score": 45.0,
     "population_density": 1248.7776,
     "impervious_pct": 31.28,
@@ -596,7 +596,7 @@ FUNCTION optimize_weights(candidates, known_good_sites):
     "stream_order": 4,
     "catchment_area_km2": 22.0207,
     "channel_width_m": 13.7844,
-    "ej_index": 0.6217,
+    "ej_index": 0.6231,
     "road_access_m": 125.1691,
     "bank_slope_deg": 30.19
   }

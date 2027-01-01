@@ -79,7 +79,7 @@
     "catchment_area_km2": 2.6676,
     "channel_width_m": 4.69,
     "channel_width_score": 1.0,
-    "composite_score": 62.9334,
+    "composite_score": 62.8781,
     "cso_density": 0.0,
     "dem_lat": 35.585147,
     "dem_lon": -79.3141,
@@ -91,7 +91,7 @@
     "flow_score": 29.852,
     "flow_velocity_ms": 0.0363,
     "generation_score": 86.25,
-    "impact_score": 70.8736,
+    "impact_score": 70.6893,
     "impervious_pct": 7.31,
     "land_ownership": 0.5,
     "lat": 35.5851,
@@ -144,7 +144,7 @@
     "catchment_area_km2": 2.4901,
     "channel_width_m": 4.56,
     "channel_width_score": 1.0,
-    "composite_score": 56.074,
+    "composite_score": 56.0221,
     "cso_density": 0.0,
     "dem_lat": 35.588838,
     "dem_lon": -79.313373,
@@ -156,7 +156,7 @@
     "flow_score": 24.9371,
     "flow_velocity_ms": 0.0999,
     "generation_score": 52.7673,
-    "impact_score": 63.3652,
+    "impact_score": 63.1921,
     "impervious_pct": 3.87,
     "land_ownership": 0.5,
     "lat": 35.5888,
@@ -252,7 +252,7 @@
     "tri_facility_density": 0.0,
     "usgs_mean_q_cfs": 1.997,
     "velocity_feasibility": 0.7,
-    "water_intake_score": 0.8211
+    "water_intake_score": 0.828
    },
    "type": "Feature"
   }

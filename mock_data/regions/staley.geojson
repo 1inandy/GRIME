@@ -57,7 +57,7 @@
     "tri_facility_density": 0.0,
     "usgs_mean_q_cfs": 1.69,
     "velocity_feasibility": 0.7,
-    "water_intake_score": 1.124
+    "water_intake_score": 1.1425
    },
    "type": "Feature"
   },
@@ -121,7 +121,7 @@
     "tri_facility_density": 0.0,
     "usgs_mean_q_cfs": 2.626,
     "velocity_feasibility": 0.3,
-    "water_intake_score": 1.1356
+    "water_intake_score": 1.1493
    },
    "type": "Feature"
   }

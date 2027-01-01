@@ -176,5 +176,16 @@ files written by earlier code. It replaces the EJ index and the intake score onl
 file whose stored values it can first reproduce, and names every file where an input
 was left as it was.
 
+Effect on the 567 regions served before this change:
+
+| Measure | Result |
+|---|---|
+| Region files changed | 447 of 567 |
+| Sites with a changed input | velocity 6,010; EJ index 12,797; intake score 340; ownership 213 |
+| Regions with a different top site | 93 |
+| Top-10 overlap | mean 91.9%, minimum 2 of 10 (Henderson, NV) |
+| Flagship | 128 EJ values change; top 10 keeps the same sites in the same order |
+| Flagship Dirichlet top-25 stability | 94.1% (min 75.2, max 100.0, 9/10 >90%) |
+
 When the flagship changes, copy its new rank 1 values into the sample record in README
 section 8 (Candidate site). `tests/test_rescore.py` compares the two.
