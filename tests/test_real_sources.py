@@ -143,6 +143,45 @@ def test_tri_distinguishes_failure_from_real_empty(monkeypatch):
     ("CABARRUS CO BOARD OF EDUCATION", 1.0),
     ("DURHAM PUBLIC SCHOOLS", 1.0),
     ("UNITED STATES OF AMERICA,", 1.0),
+    # the county itself, not every name that mentions one
+    ("WAKE COUNTY", 1.0),
+    (" MECKLENBURG COUNTY", 1.0),
+    ("New Hanover County", 1.0),
+    ("THE UNION COUNTY NC", 1.0),
+    ("WAKE COUNTY FARM BUREAU", 0.5),
+    ("SMITH WAKE COUNTY", 0.5),
+    ("HABITAT FOR HUMANITY OF WAKE COUNTY", 0.5),
+    ("MECKLENBURG COUNTY LLC", 0.5),
+    ("HANOVER COUNTY", 0.5),
+    ("WAKE, COUNTY", 0.5),
+    # state agencies as the parcel rolls write them
+    ("NCDOT", 1.0),
+    ("N C DEPT OF TRANSPORTATION", 1.0),
+    ("N C DOT", 1.0),
+    # Park is a surname; a public park says so
+    ("PARK JAE", 0.5),
+    ("PARK, MIN", 0.5),
+    ("CHUL SOO PARK", 0.5),
+    ("PARKS JAMES", 0.5),
+    ("LIFE ESTATE PARK OLIVIA", 0.5),
+    ("PARKS DEPRIEST", 0.5),
+    ("PARKS DEPAUL J", 0.5),
+    ("PARK & RECTOR JOHN", 0.5),
+    ("PARK AND RECINOS", 0.5),
+    ("PARKS & RECINOS MARIA", 0.5),
+    ("FREEDOM PARK", 0.5),
+    ("PARKS & REC", 1.0),
+    ("PARKS & RECREATION COMM", 1.0),
+    ("PARKS AND RECREATIO", 1.0),
+    ("PARKS DEPT", 1.0),
+    ("PARKS DEPARTMENT", 1.0),
+    ("PARK & RECREATION COMMISSION", 1.0),
+    ("PARK SERVICES", 1.0),
+    ("PARK AUTHORITY", 1.0),
+    ("PILOT MTN STATE PARK", 1.0),
+    ("GUILFORD NATIONAL MILITARY PARK", 1.0),
+    ("DENTON TOWN PARK", 1.0),
+    ("NATIONAL PARK SERVICE", 1.0),
     (None, 0.5),
     ("", 0.5),
 ])
@@ -637,3 +676,51 @@ def test_owner_rule_only_narrows_the_hint_match():
     """Collapsing punctuation must not create a public match across it."""
     for owner in ("NORTH, CAROLINA J", "UNITED, STATES", "TOWN, OF"):
         assert rs.land_ownership_from_owner(owner) == 0.5
+
+
+def test_hint_check_agrees_with_every_public_value():
+    """names_public_hint is the cheap pre-check, so it must never miss one."""
+    assert len(set(rs._NC_COUNTIES)) == 100
+    for owner in [f"{c} COUNTY" for c in rs._NC_COUNTIES] + ["NCDOT", "N C DEPT OF ENR"]:
+        assert rs.names_public_hint(owner) and rs.land_ownership_from_owner(owner) == 1.0
+    assert not rs.names_public_hint("WAKE COUNTY FARM BUREAU")
+
+
+@pytest.mark.parametrize("bbox", [(-78.9, 35.7, -78.5, 36.0), (-82.0, 36.3, -81.8, 36.55)])
+def test_intake_query_reaches_50_km_on_every_side(bbox):
+    from core.region_sources import haversine_km
+    w, s, e, n = bbox
+    qw, qs, qe, qn = rs.intake_query_bbox(bbox)
+    for lat in (s, n):
+        assert 50 <= haversine_km(lat, w, lat, qw) < 56
+        assert 50 <= haversine_km(lat, e, lat, qe) < 56
+    assert haversine_km(s, w, qs, w) >= 50 and haversine_km(n, w, qn, w) >= 50
+
+
+def test_points_on_parcels_like_respects_holes_and_partial_answers(monkeypatch):
+    ring = lambda a, b: [[a, a], [b, a], [b, b], [a, b], [a, a]]      # noqa: E731
+    reply = {"features": [{"attributes": {"ownname": "WAKE COUNTY"},
+                           "geometry": {"rings": [ring(0, 10), ring(4, 6)]}}]}
+    sent = {}
+    monkeypatch.setattr(rs, "cached_post_form_json",
+                        lambda url, payload, **k: sent.update(payload) or reply)
+    points = [(1, 1), (5, 5), (20, 20)]               # inside, in the hole, outside
+    assert rs.points_on_parcels_like(points, ("COUNTY", "NCDOT")) == [0]
+    assert sent["where"] == ("UPPER(ownname) LIKE '%COUNTY%' OR "
+                             "UPPER(ownname) LIKE '%NCDOT%'")
+    reply["exceededTransferLimit"] = True
+    assert rs.points_on_parcels_like(points, ("COUNTY",)) is None
+
+
+def test_seed_cache_is_copied_from_and_never_written(monkeypatch, tmp_path):
+    seed, mine = tmp_path / "seed", tmp_path / "mine"
+    monkeypatch.setattr(rs, "_CACHE_DIR", seed)
+    rs._cache_path("get", "u?{}").write_text('{"v": 1}')
+    monkeypatch.setattr(rs, "_CACHE_DIR", mine)
+    monkeypatch.setattr(rs, "_CACHE_SEED", str(seed))
+    monkeypatch.setattr(rs, "OFFLINE", True)
+    before = {p: p.read_bytes() for p in seed.rglob("*.json")}
+    assert rs.cached_get_json("u") == {"v": 1}
+    assert rs.cached_get_json("other") is None
+    assert {p: p.read_bytes() for p in seed.rglob("*.json")} == before
+    assert len(list(mine.rglob("*.json"))) == 1

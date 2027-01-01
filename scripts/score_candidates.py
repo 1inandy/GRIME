@@ -243,7 +243,7 @@ def write_geojson(scored, mode, out=None, force=False):
     scored = scored.to_crs(WGS84)
     feats = []
     for _, r in scored.iterrows():
-        props = {k: (round(v, 4) if isinstance(v, float) else v)
+        props = {k: (None if v != v else round(v, 4)) if isinstance(v, float) else v
                  for k, v in r.drop(labels="geometry").items()}
         feats.append({"type": "Feature",
                       "geometry": {"type": "Point",

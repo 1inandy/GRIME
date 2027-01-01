@@ -73,6 +73,37 @@ def water_intake_score(candidate_point_utm, intakes_gdf, max_dist_km=50):
 # re-pull the whole county for every candidate.
 _EJ_COUNTY_CACHE = {}
 
+# Provenance text for the flagship's ej_index
+FLAGSHIP_EJ_SOURCE = ("Census ACS C17002+B03002 low-income/people-of-color demographic "
+                      "index, percentile-ranked within Durham County")
+
+
+def demographic_index(acs, rank_empty=False):
+    """Two-component demographic index per ACS block-group row, in [0, 1]: the mean
+    of the percentile ranks of % low-income (C17002) and % people of color (B03002).
+
+    A block group with no residents (B03002 total 0) has no demographics, so it is
+    NaN and takes no part in the ranking. ``rank_empty=True`` ranks it as 0%
+    low-income and 100% people of color, as files scored before that rule did;
+    scripts/rescore_regions.py uses it to recognize those files."""
+    num = lambda c: pd.to_numeric(acs[c], errors="coerce").fillna(0)
+    below_2x = sum(num(f"C17002_00{i}E") for i in range(2, 8))  # ratio < 2.0
+    low_income = (below_2x / num("C17002_001E").clip(lower=1)).clip(0, 1)
+    residents = num("B03002_001E")
+    poc = (1 - num("B03002_003E") / residents.clip(lower=1)).clip(0, 1)
+    if not rank_empty:
+        low_income, poc = low_income.mask(residents <= 0), poc.mask(residents <= 0)
+    return (low_income.rank(pct=True) + poc.rank(pct=True)) / 2
+
+
+def attach_demographic_index(bg, acs):
+    """Block groups with their `demo_index` joined on GEOID. One with no ACS row
+    takes the mean; one with no residents stays NaN."""
+    out = bg.merge(acs[["GEOID", "demo_index"]], on="GEOID", how="left")
+    unmatched = ~out["GEOID"].isin(acs["GEOID"])
+    out.loc[unmatched, "demo_index"] = out["demo_index"].mean()
+    return out
+
 
 def _fetch_county_demographics(state_fips, county_fips):
     """Live ACS pull → GeoDataFrame[GEOID, demo_index, geometry] for one county.
@@ -108,19 +139,8 @@ def _fetch_county_demographics(state_fips, county_fips):
         return None
 
     df = pd.DataFrame(data, columns=header)
-    num = lambda c: pd.to_numeric(df[c], errors="coerce").fillna(0)
-
-    pov_total = num("C17002_001E").clip(lower=1)
-    below_2x = sum(num(f"C17002_00{i}E") for i in range(2, 8))  # ratio < 2.0
-    df["pct_lowinc"] = (below_2x / pov_total).clip(0, 1)
-
-    race_total = num("B03002_001E").clip(lower=1)
-    nh_white = num("B03002_003E")
-    df["pct_poc"] = (1 - nh_white / race_total).clip(0, 1)
-
     # County percentile ranks → two-component demographic index in [0, 1]
-    df["demo_index"] = (df["pct_lowinc"].rank(pct=True)
-                        + df["pct_poc"].rank(pct=True)) / 2
+    df["demo_index"] = demographic_index(df)
     df["GEOID"] = (df["state"] + df["county"] + df["tract"] + df["block group"])
 
     # Layer 8 = "Census Block Groups" (layer 10 is school districts); STATE/COUNTY
@@ -136,14 +156,15 @@ def _fetch_county_demographics(state_fips, county_fips):
     except Exception:
         return None
 
-    bg = bg.merge(df[["GEOID", "demo_index"]], on="GEOID", how="left")
-    bg["demo_index"] = bg["demo_index"].fillna(bg["demo_index"].mean())
+    bg = attach_demographic_index(bg, df)
     _EJ_COUNTY_CACHE[key] = bg
     return bg
 
 
 def _area_weighted_index(bg_gdf, catchment_polygon):
-    """Area-weighted mean of demo_index over the catchment (pure; unit-testable)."""
+    """Area-weighted mean of demo_index over the populated part of the catchment
+    (pure; unit-testable). NaN when it holds only block groups with no residents:
+    not None, which safe_call would turn into the neutral 0.5."""
     if bg_gdf is None or bg_gdf.empty:
         return None
     catch = gpd.GeoDataFrame({"geometry": [catchment_polygon]}, crs=bg_gdf.crs)
@@ -153,6 +174,9 @@ def _area_weighted_index(bg_gdf, catchment_polygon):
         inter = bg_gdf[bg_gdf.intersects(catchment_polygon)]
     if inter is None or inter.empty:
         return float(bg_gdf["demo_index"].mean())
+    inter = inter[inter["demo_index"].notna()]
+    if inter.empty:
+        return float("nan")
     w = inter.geometry.area
     if w.sum() <= 0:
         return float(inter["demo_index"].mean())
@@ -163,8 +187,9 @@ def get_ej_index(catchment_polygon, state_fips=DURHAM_STATE_FIPS,
                  county_fips=DURHAM_COUNTY_FIPS):
     """
     EJSCREEN demographic index reconstructed from live Census ACS, area-weighted
-    over `catchment_polygon` (UTM). Returns 0-1, or None on failure (→ neutral 0.5
-    via safe_call). Varies across catchments because it area-weights different
+    over `catchment_polygon` (UTM). Returns 0-1, None on failure (→ neutral 0.5 via
+    safe_call), or NaN where nobody lives in the catchment (→ no credit). Varies
+    across catchments because it area-weights different
     block groups (also supports C2's per-candidate variation).
     """
     bg = _fetch_county_demographics(state_fips, county_fips)

@@ -32,6 +32,7 @@ import requests
 from shapely.geometry import Point
 
 from core import census_api_key
+from core.impact import attach_demographic_index, demographic_index
 from core.real_sources import cached_get_json, KM2_TO_MI2, _cache_path
 
 WGS84 = "EPSG:4326"
@@ -158,11 +159,13 @@ def _acs_county_rows(state, county):
     return df
 
 
-def census_blockgroups_for_bbox(bbox, utm_crs):
+def census_blockgroups_for_bbox(bbox, utm_crs, rank_empty=False):
     """Block-group GeoDataFrame (region UTM) with `density` (persons/km²) and
     `demo_index` (EJSCREEN-style two-component demographic index, percentile-
     ranked within the fetched region — the shipped construct generalized from
-    one county to the region's block groups). None on failure."""
+    one county to the region's block groups). A block group with no residents has
+    density 0 and a NaN index. None on failure. `rank_empty`: see
+    core.impact.demographic_index."""
     bg = _tiger_blockgroups_bbox(bbox)
     if bg is None or bg.empty:
         return None
@@ -180,27 +183,21 @@ def census_blockgroups_for_bbox(bbox, utm_crs):
     if not rows:
         return None
     acs = pd.concat(rows, ignore_index=True)
-    num = lambda c: pd.to_numeric(acs[c], errors="coerce").fillna(0)
-    acs["population"] = num("B01003_001E")
-    pov_total = num("C17002_001E").clip(lower=1)
-    below_2x = sum(num(f"C17002_00{i}E") for i in range(2, 8))
-    acs["pct_lowinc"] = (below_2x / pov_total).clip(0, 1)
-    race_total = num("B03002_001E").clip(lower=1)
-    acs["pct_poc"] = (1 - num("B03002_003E") / race_total).clip(0, 1)
-    acs["demo_index"] = (acs["pct_lowinc"].rank(pct=True)
-                         + acs["pct_poc"].rank(pct=True)) / 2
+    acs["population"] = pd.to_numeric(acs["B01003_001E"], errors="coerce").fillna(0)
+    acs["demo_index"] = demographic_index(acs, rank_empty=rank_empty)
 
-    merged = bg.merge(acs[["GEOID", "population", "demo_index"]], on="GEOID", how="left")
+    merged = attach_demographic_index(
+        bg.merge(acs[["GEOID", "population"]], on="GEOID", how="left"), acs)
     merged = merged.to_crs(utm_crs)
     merged["population"] = merged["population"].fillna(0).astype(float)
-    merged["demo_index"] = merged["demo_index"].fillna(merged["demo_index"].mean())
     merged["area_km2"] = merged.geometry.area / 1e6
     merged["density"] = merged["population"] / merged["area_km2"].clip(lower=0.001)
     return merged
 
 
 def area_weighted(bg_gdf, polygon, column):
-    """Area-weighted mean of `column` over `polygon` (same CRS). None if empty."""
+    """Area-weighted mean of `column` over `polygon` (same CRS). Areas where the
+    column is NaN (no residents) carry no weight. None if nothing is left."""
     if bg_gdf is None or bg_gdf.empty:
         return None
     frame = gpd.GeoDataFrame({"geometry": [polygon]}, crs=bg_gdf.crs)
@@ -209,6 +206,9 @@ def area_weighted(bg_gdf, polygon, column):
     except Exception:
         inter = bg_gdf[bg_gdf.intersects(polygon)]
     if inter is None or inter.empty:
+        return None
+    inter = inter[inter[column].notna()]
+    if inter.empty:
         return None
     w = inter.geometry.area
     if w.sum() <= 0:

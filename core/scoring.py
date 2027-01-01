@@ -46,10 +46,12 @@ INVERTED_PARAMS = ("estuary_dist_km", "beach_dist_km", "seasonal_cv")
 
 
 def varying_params(df):
-    """Parameters that differ between candidates. A missing value of an inverted
-    parameter takes the batch's highest, so it does not count as a difference."""
+    """Parameters that differ between candidates. A missing velocity or inverted
+    parameter takes the batch's least favorable value, so it does not count as a
+    difference."""
+    filled = (*INVERTED_PARAMS, "flow_velocity_ms")
     return [c for c in ALL_PARAMS if c in df.columns
-            and df[c].nunique(dropna=c in INVERTED_PARAMS) > 1]
+            and df[c].nunique(dropna=c in filled) > 1]
 
 
 # ── Sub-score computation ────────────────────────────────────────────
@@ -66,7 +68,8 @@ def compute_subscore(df, weights):
     what was dropped. If *nothing* varies, the family can't rank anything → return a
     neutral 50 (not 0).
     M5: velocity enters Flow through a peaked transport-favorability curve, not raw
-    (raw monotonic-good would fight the Feasibility velocity gate).
+    (raw monotonic-good would fight the Feasibility velocity gate). A missing
+    velocity takes the batch's lowest favorability, so it earns no credit.
 
     Interpretation note: because every varying parameter — including feasibility
     inputs that arrive as calibrated absolute [0,1] curve scores — is MinMax'd
@@ -81,17 +84,19 @@ def compute_subscore(df, weights):
     sub = df[cols].copy()
     # These are inverted below, so a missing value read as 0 would earn full
     # marks. It takes the batch's highest value instead: no measurement, no
-    # credit. Velocity is the exception: the region runner fills a missing value
-    # with the shipped 0.5 m/s default before scoring, and that default is scored.
+    # credit.
     for col in INVERTED_PARAMS:
         if col in sub.columns:
             sub[col] = sub[col].fillna(sub[col].max())
-    sub = sub.fillna(0)
 
     # M5: transform velocity to peaked favorability before it enters Flow scoring
-    # (the raw value stays in df for the Feasibility gate + display).
+    # (the raw value stays in df for the Feasibility gate + display). A missing
+    # velocity is filled after the curve: the curve is peaked, so the lowest raw
+    # speed is not always the lowest favorability.
     if "flow_velocity_ms" in sub.columns:
-        sub["flow_velocity_ms"] = sub["flow_velocity_ms"].map(velocity_transport_favorability)
+        favor = pd.to_numeric(sub["flow_velocity_ms"]).map(velocity_transport_favorability)
+        sub["flow_velocity_ms"] = favor.fillna(favor.min())
+    sub = sub.fillna(0)
 
     # C2: keep only columns that actually vary; drop + renormalize the rest.
     varying = [c for c in cols if sub[c].nunique(dropna=False) > 1]
@@ -155,7 +160,7 @@ def apply_hard_gates(df):
     n_before = len(df)
 
     if "flow_velocity_ms" in df.columns:
-        df = df[df["flow_velocity_ms"] < 3.0]
+        df = df[~(df["flow_velocity_ms"] >= 3.0)]       # a missing velocity passes
     if "channel_width_m" in df.columns:
         df = df[(df["channel_width_m"] >= 0.5) & (df["channel_width_m"] <= 50.0)]
     if "land_ownership" in df.columns:

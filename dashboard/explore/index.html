@@ -64,8 +64,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--t)}
 .pchip-l{font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:var(--td)}
 .pchip-v{font-family:var(--mono);font-weight:600;font-size:12px;color:var(--tb)}
 /* per-chip data-source tags: EST = instant model estimate, OSM = real
-   OpenStreetMap tag, LIVE = real pipeline value, DEFAULT = model default used
-   where the site has no measurement */
+   OpenStreetMap tag, LIVE = real pipeline value */
 .src{float:right;font-size:7.5px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:rgba(245,158,11,.15);color:#f59e0b;cursor:help}
 .src.osm{background:rgba(34,197,94,.15);color:#22c55e}
 .src.live{background:rgba(34,211,238,.15);color:#22d3ee}
@@ -433,8 +432,8 @@ function regionFeatureToCandidate(f,i){
     flow:+(+p.flow_score||0).toFixed(1),impact:+(+p.impact_score||0).toFixed(1),
     feas:+(+p.feasibility_score||0).toFixed(1),
     pop_d:fmt(p.population_density,0),imp_pct:fmt(p.impervious_pct,1),
-    vel:fmt(p.flow_velocity_ms,2),mq:fmt(p.usgs_mean_q_cfs,1),
-    velDefault:p.usgs_mean_q_cfs==null&&p.flow_velocity_ms===0.5,   // shipped default, no flow data here
+    vel:fmt(p.usgs_mean_q_cfs==null?null:p.flow_velocity_ms,2),   // no flow data, no velocity
+    mq:fmt(p.usgs_mean_q_cfs,1),
     stream_order:p.stream_order!=null?p.stream_order:'—',catch_km2:fmt(p.catchment_area_km2,1),
     ej:fmt(p.ej_index,2),road_m:fmt(p.road_access_m,0),width_m:fmt(p.channel_width_m,1),
     slope_deg:fmt(p.bank_slope_deg,1)};
@@ -2103,7 +2102,6 @@ const SRC_TAGS={
   mix:'<span class="src" title="OSM-derived, refined by the estimate model">OSM+EST</span>',
   live:'<span class="src live" title="Real pipeline value (see the region provenance for its source)">LIVE</span>',
   der:'<span class="src live" title="Derived from another live value">DER</span>',
-  def:'<span class="src" title="Model default (0.5 m/s), used because this site has no flow data">DEFAULT</span>',
 };
 // chip label → pipeline parameter (for region provenance lookup)
 const CHIP_PARAM={Pop:'population_density',Imperv:'impervious_pct',Velocity:'flow_velocity_ms',
@@ -2112,7 +2110,6 @@ const CHIP_PARAM={Pop:'population_density',Imperv:'impervious_pct',Velocity:'flo
 function chipTag(label,c,value){
   if(activeRegionSlug){
     if(String(value).startsWith('—'))return'';   // nothing shown, nothing to source
-    if(label==='Velocity'&&c.velDefault)return SRC_TAGS.def;
     const prm=CHIP_PARAM[label];
     const p=prm&&activeRegionProv&&activeRegionProv.parameters&&activeRegionProv.parameters[prm];
     return !p||p.kind==='fallback'?'':p.kind==='derived'?SRC_TAGS.der:SRC_TAGS.live;

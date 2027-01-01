@@ -154,3 +154,27 @@ gates, and none of these changes can add or remove one there. It stays at 21/27.
 
 Resume the remaining 446 configured regions with
 `python3 scripts/run_regions.py --supervise --tier city` then `--tier cdp`.
+
+## Input rules for missing velocity, EJ, ownership and intakes (2027-01-01)
+
+Weights, curves, thresholds and gates are unchanged. Four input rules:
+
+- **Velocity.** A region site with no flow data has a null velocity. It passes the
+  3.0 m/s gate, takes the lowest transport favorability in its batch and earns no
+  installation credit. Flagship velocities are as before.
+- **EJ index.** A block group with no residents (B03002 total 0) is left out of the
+  percentile ranking and of the area weighting. A catchment holding only such block
+  groups has no index. Population density is as before.
+- **Ownership.** An owner whose whole name is one of the 100 NC counties is public,
+  and so are NCDOT and "N C DEPT" names. PARK counts only as part of a public park or
+  park agency name, so people named Park are unknown ownership. Private markers still
+  win.
+- **Intakes.** The surface-intake query reaches 50 km on every side of a region.
+
+`scripts/rescore_regions.py` brings served files in line with these rules, including
+files written by earlier code. It replaces the EJ index and the intake score only in a
+file whose stored values it can first reproduce, and names every file where an input
+was left as it was.
+
+When the flagship changes, copy its new rank 1 values into the sample record in README
+section 8 (Candidate site). `tests/test_rescore.py` compares the two.

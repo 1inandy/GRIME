@@ -39,6 +39,8 @@ import json
 import math
 import os
 import re
+import shutil
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -47,14 +49,26 @@ import requests
 
 # ── on-disk HTTP cache with exponential backoff ──────────────────────
 _CACHE_DIR = Path(os.environ.get("GRIME_WIRE_CACHE", "cache/wire"))
+# A second cache to copy answers from and never write to, such as one that another
+# run is filling.
+_CACHE_SEED = os.environ.get("GRIME_WIRE_CACHE_SEED")
 _UA = {"User-Agent": "GRIME-research/1.0 (Stockholm Junior Water Prize project)"}
+# Seconds to wait before each JSON request; long one-by-one jobs raise it.
+PAUSE_S = 0.0
 
 
 def _cache_path(kind: str, key: str) -> Path:
     h = hashlib.sha1(key.encode()).hexdigest()[:20]
     d = _CACHE_DIR / kind
     d.mkdir(parents=True, exist_ok=True)
-    return d / f"{h}.json"
+    path = d / f"{h}.json"
+    if _CACHE_SEED and not path.exists():
+        seed = Path(_CACHE_SEED) / kind / path.name
+        if seed.exists():
+            tmp = path.with_name(f"{path.name}.{threading.get_ident()}.tmp")
+            shutil.copyfile(seed, tmp)
+            os.replace(tmp, path)
+    return path
 
 
 # When True (scripts/wire_real_data.py --no-fetch) every helper below answers
@@ -105,6 +119,8 @@ def cached_get_json(url, params=None, kind="get", retries=4, timeout=45,
     last = None
     for attempt in range(retries):
         try:
+            if PAUSE_S:
+                time.sleep(PAUSE_S)
             r = requests.get(url, params=params, headers=_UA, timeout=timeout)
             if r.status_code in (429, 500, 502, 503, 504):
                 last = f"HTTP {r.status_code}"
@@ -157,6 +173,8 @@ def cached_post_form_json(url, payload, kind="post", retries=4, timeout=120,
     last = None
     for attempt in range(retries):
         try:
+            if PAUSE_S:
+                time.sleep(PAUSE_S)
             r = requests.post(url, data=payload, headers=_UA, timeout=timeout)
             if r.status_code in (429, 500, 502, 503, 504):
                 last = f"HTTP {r.status_code}"
@@ -809,6 +827,8 @@ def _dms_to_dd(v):
 
 # ── 9. Parcels — public/private land ownership ───────────────────────
 
+# forms the NC parcel rolls use for the state's own agencies
+_NC_AGENCY_HINTS = ("NCDOT", "NC DOT", "N C DOT", "N C DEPT")
 _PUBLIC_OWNER_HINTS = (
     "CITY OF", "COUNTY OF", "DURHAM CITY", "DURHAM COUNTY", "STATE OF",
     "NC DEPT", "NORTH CAROLINA", "UNITED STATES", "USA", "FEDERAL",
@@ -819,7 +839,29 @@ _PUBLIC_OWNER_HINTS = (
     # towns/villages — same municipal-ownership construct, new name variants.
     # Recorded in model.json land_ownership.public_owner_hints and guarded.
     "TOWN OF", "VILLAGE OF",
+    *_NC_AGENCY_HINTS,
 )
+# "WAKE COUNTY" alone is the county; "WAKE COUNTY FARM BUREAU" is not. So a county
+# counts only when it is the whole owner name ("THE" before, "NC" after allowed).
+_NC_COUNTIES = (
+    "ALAMANCE", "ALEXANDER", "ALLEGHANY", "ANSON", "ASHE", "AVERY", "BEAUFORT",
+    "BERTIE", "BLADEN", "BRUNSWICK", "BUNCOMBE", "BURKE", "CABARRUS", "CALDWELL",
+    "CAMDEN", "CARTERET", "CASWELL", "CATAWBA", "CHATHAM", "CHEROKEE", "CHOWAN",
+    "CLAY", "CLEVELAND", "COLUMBUS", "CRAVEN", "CUMBERLAND", "CURRITUCK", "DARE",
+    "DAVIDSON", "DAVIE", "DUPLIN", "DURHAM", "EDGECOMBE", "FORSYTH", "FRANKLIN",
+    "GASTON", "GATES", "GRAHAM", "GRANVILLE", "GREENE", "GUILFORD", "HALIFAX",
+    "HARNETT", "HAYWOOD", "HENDERSON", "HERTFORD", "HOKE", "HYDE", "IREDELL",
+    "JACKSON", "JOHNSTON", "JONES", "LEE", "LENOIR", "LINCOLN", "MACON", "MADISON",
+    "MARTIN", "MCDOWELL", "MECKLENBURG", "MITCHELL", "MONTGOMERY", "MOORE", "NASH",
+    "NEW HANOVER", "NORTHAMPTON", "ONSLOW", "ORANGE", "PAMLICO", "PASQUOTANK",
+    "PENDER", "PERQUIMANS", "PERSON", "PITT", "POLK", "RANDOLPH", "RICHMOND",
+    "ROBESON", "ROCKINGHAM", "ROWAN", "RUTHERFORD", "SAMPSON", "SCOTLAND", "STANLY",
+    "STOKES", "SURRY", "SWAIN", "TRANSYLVANIA", "TYRRELL", "UNION", "VANCE", "WAKE",
+    "WARREN", "WASHINGTON", "WATAUGA", "WAYNE", "WILKES", "WILSON", "YADKIN",
+    "YANCEY",
+)
+_NC_COUNTY_RE = re.compile(
+    r"(?:THE )?(?:" + "|".join(_NC_COUNTIES) + r") COUNTY(?: N ?C)?")
 # A company, association or congregation is private land even when its name
 # carries a public word ("REYNOLDS PARK LLC", "HOMESTEAD PARK HOMEOWNERS ASSOC").
 _PRIVATE_OWNER_MARKERS = (
@@ -830,10 +872,23 @@ _PRIVATE_OWNER_MARKERS = (
     "TRUST", "BUSINESS PARK",
 )
 # Hints match whole words, so SUSAN is not USA and PARKER is not PARK. These
-# longer forms of a hint are the same public construct.
+# longer forms of a hint are the same public construct. Park is also a surname, so
+# PARK counts only after one of _PARK_BEFORE or before one of _PARK_AFTER.
+_PARK_BEFORE = ("STATE", "NATIONAL", "CITY", "TOWN", "VILLAGE", "TOWNSHIP",
+                "COUNTY", "MUNICIPAL", "PUBLIC", "REGIONAL")
+_PARK_KINDS = ("MILITARY", "HISTORIC", "HISTORICAL", "BALL", "REC")
+_PARK_AFTER = ("SERVICE", "DEPT", "DEPARTMENT", "AUTHORITY", "COMMISSION",
+               "DISTRICT", "AND REC", "& REC")
+# After PARK or PARKS the agency word must be whole too (PARKS DEPRIEST is a person).
+# Plurals and the cut-off RECREATION of long roll entries count.
+_REC_WORD = r"REC(?:R\w*)?"
+_AFTER_PARK = "|".join(w.replace("REC", _REC_WORD) for w in _PARK_AFTER)
 _HINT_VARIANTS = {"SCHOOL": "SCHOOLS?", "GREENWAY": "GREENWAYS?",
                   "WATER": "WATER(?:SHED)?",
-                  "PARK": "PARK|TRANSPARK|PARKS(?= (?:(?:AND|&) REC|DEP))"}
+                  "PARK": (rf"TRANSPARK|PARKS(?= (?:(?:AND|&) {_REC_WORD}|DEP(?:T|ARTMENT)?)\b)"
+                           rf"|PARK(?= (?:{_AFTER_PARK})S?\b)"
+                           f"|(?:{'|'.join(_PARK_BEFORE)}) "
+                           f"(?:(?:{'|'.join(_PARK_KINDS)}) )?PARK")}
 
 
 def _whole_words(terms):
@@ -847,10 +902,15 @@ _PRIVATE_OWNER_RE = _whole_words(_PRIVATE_OWNER_MARKERS)
 _MUNICIPAL_INC_RE = re.compile(r"(?<= (?:TOWN|CITY) OF) INC$")
 
 
+_DURHAM_PARCELS = ("https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/"
+                   "services/Parcels_NEW/FeatureServer/0/query")
+_NC_PARCELS = ("https://services.nconemap.gov/secure/rest/services/"
+               "NC1Map_Parcels/MapServer/1/query")
+
+
 def parcel_owner_at(lat, lon):
     """Owner name of the Durham County parcel containing (lat, lon), or None."""
-    url = ("https://services2.arcgis.com/G5vR3cOjh6g2Ed8E/arcgis/rest/services/"
-           "Parcels_NEW/FeatureServer/0/query")
+    url = _DURHAM_PARCELS
     params = {
         "geometry": f"{lon},{lat}", "geometryType": "esriGeometryPoint",
         "inSR": "4326", "spatialRel": "esriSpatialRelIntersects",
@@ -875,8 +935,7 @@ def nc_parcel_owner_at(lat, lon):
     cached) instead of the plan's per-region clips: an urban county clip is
     tens of thousands of polygons; 150 point-intersects are strictly less
     volume — noted as a deviation in FIX2_REPORT.md."""
-    url = ("https://services.nconemap.gov/secure/rest/services/"
-           "NC1Map_Parcels/MapServer/1/query")
+    url = _NC_PARCELS
     params = {
         "geometry": f"{lon},{lat}", "geometryType": "esriGeometryPoint",
         "inSR": "4326", "spatialRel": "esriSpatialRelIntersects",
@@ -889,10 +948,49 @@ def nc_parcel_owner_at(lat, lon):
         return None
 
 
+def points_on_parcels_like(points, words, durham=False):
+    """Indices of the (lat, lon) points that lie on a parcel whose owner name
+    contains one of `words`, from a single request. None when the layer gave no
+    complete answer. Screens many sites at once; parcels can overlap, so confirm
+    each hit with the per-point lookup."""
+    from shapely.geometry import Point, Polygon
+    url, field = ((_DURHAM_PARCELS, "PROPERTY_OWNER") if durham
+                  else (_NC_PARCELS, "ownname"))
+    j = cached_post_form_json(url, {
+        "where": " OR ".join(f"UPPER({field}) LIKE '%{w}%'" for w in words),
+        "geometry": json.dumps({"points": [[lon, lat] for lat, lon in points],
+                                "spatialReference": {"wkid": 4326}}),
+        "geometryType": "esriGeometryMultipoint", "inSR": "4326", "outSR": "4326",
+        "spatialRel": "esriSpatialRelIntersects", "outFields": field,
+        "returnGeometry": "true", "f": "json",
+    }, kind="parcel_like")
+    if (not isinstance(j, dict) or "features" not in j
+            or j.get("exceededTransferLimit")):
+        return None
+    hits = set()
+    for feat in j["features"]:
+        rings = [Polygon(r) for r in (feat.get("geometry") or {}).get("rings", [])
+                 if len(r) >= 4]
+        for i, (lat, lon) in enumerate(points):
+            # An odd number of rings around the point: inside, and not in a hole.
+            if sum(r.covers(Point(lon, lat)) for r in rings) % 2:
+                hits.add(i)
+    return sorted(hits)
+
+
+def is_nc_county(owner):
+    """True when the whole owner name is one of the 100 NC counties. Punctuation
+    inside the name still counts, so "WAKE, COUNTY" is not one."""
+    name = " ".join((owner or "").upper().split()).strip(" .,")
+    return bool(_NC_COUNTY_RE.fullmatch(name))
+
+
 def names_public_hint(owner):
-    """True when a public hint appears anywhere in the raw owner name. Necessary
-    for a public value, not sufficient: see land_ownership_from_owner."""
-    return any(h in (owner or "").upper() for h in _PUBLIC_OWNER_HINTS)
+    """True when a public hint appears anywhere in the raw owner name, or the name
+    is an NC county. Necessary for a public value, not sufficient: see
+    land_ownership_from_owner."""
+    return (any(h in (owner or "").upper() for h in _PUBLIC_OWNER_HINTS)
+            or is_nc_county(owner))
 
 
 def land_ownership_from_owner(owner):
@@ -909,7 +1007,7 @@ def land_ownership_from_owner(owner):
     up = " ".join(re.sub(r"[^A-Z0-9&]+", " ", owner.upper()).split())
     up = _MUNICIPAL_INC_RE.sub("", up)
     private = _PRIVATE_OWNER_RE.search(up) or up.endswith(" CO")
-    public = _PUBLIC_OWNER_RE.search(up) and not private
+    public = (_PUBLIC_OWNER_RE.search(up) or is_nc_county(owner)) and not private
     return 1.0 if public else 0.5
 
 
@@ -939,6 +1037,17 @@ def nc_water_source_points(bbox_wide):
             continue
         out.append((float(lat), float(lon)))
     return out
+
+
+def intake_query_bbox(bbox, reach_km=50.0):
+    """`bbox` padded so it holds every intake within `reach_km` of any point in it.
+    A degree of longitude is shorter than one of latitude, and shortest along the
+    poleward edge, so the east-west pad is sized there."""
+    w, s, e, n = bbox
+    lat_pad = 0.5 * reach_km / 50.0                       # 0.5 deg is about 55 km
+    edge = max(abs(s), abs(n)) + lat_pad
+    lon_pad = reach_km / (111.32 * math.cos(math.radians(edge))) + 0.02
+    return (w - lon_pad, s - lat_pad, e + lon_pad, n + lat_pad)
 
 
 def nc_surface_intake_points(bbox_wide):

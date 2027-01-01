@@ -376,11 +376,11 @@ def test_measured_provenance_never_calls_zero_measurements_real():
     prov = {}
     rr.record_measured_provenance(
         prov, "flow_velocity_ms", "EROM + DEM", 0, 7,
-        "shipped 0.5 m/s default used")
+        "no flow data; value remains null")
     assert prov["flow_velocity_ms"] == {
         "kind": "fallback",
         "source": "EROM + DEM",
-        "reason": "shipped 0.5 m/s default used",
+        "reason": "no flow data; value remains null",
         "n_real": 0,
         "n_fallback": 7,
         "n_sites": 7,
@@ -388,11 +388,11 @@ def test_measured_provenance_never_calls_zero_measurements_real():
 
     rr.record_measured_provenance(
         prov, "flow_velocity_ms", "EROM + DEM", 5, 7,
-        "shipped 0.5 m/s default used")
+        "no flow data; value remains null")
     assert prov["flow_velocity_ms"]["kind"] == "real"
     assert prov["flow_velocity_ms"]["n_real"] == 5
     assert prov["flow_velocity_ms"]["n_fallback"] == 2
-    assert "0.5 m/s" in prov["flow_velocity_ms"]["fallback_reason"]
+    assert "remains null" in prov["flow_velocity_ms"]["fallback_reason"]
 
 
 def test_output_provenance_repair_is_metadata_only():
@@ -992,6 +992,24 @@ def test_missing_acs_county_is_unknown_not_zero_population(monkeypatch):
     assert rg.census_blockgroups_for_bbox((-79, 36, -78.8, 36.1), "EPSG:32617") is None
 
 
+def test_empty_block_group_keeps_its_density_and_has_no_index(monkeypatch):
+    from shapely.geometry import box
+    ids = ["370010001001", "370010001002", "370010001003"]
+    bg = gpd.GeoDataFrame({"GEOID": ids}, crs="EPSG:4326", geometry=[
+        box(-79 + i / 10, 36, -78.9 + i / 10, 36.1) for i in range(3)])
+    acs = pd.DataFrame({"GEOID": ids, "B01003_001E": ["100", "200", "0"],
+                        "B03002_001E": ["100", "200", "0"], "B03002_003E": ["90", "20", "0"],
+                        "C17002_001E": ["100", "200", "0"],
+                        **{f"C17002_00{i}E": ["1", "20", "0"] for i in range(2, 8)}})
+    monkeypatch.setattr(rg, "_tiger_blockgroups_bbox", lambda bbox: bg)
+    monkeypatch.setattr(rg, "_acs_county_rows", lambda st, cty: acs.copy())
+    now, before = (rg.census_blockgroups_for_bbox((-79, 36, -78.7, 36.1), "EPSG:32617",
+                                                  rank_empty=r) for r in (False, True))
+    assert list(now["demo_index"][:2]) == [0.5, 1.0] and pd.isna(now["demo_index"][2])
+    assert before["demo_index"].notna().all()
+    assert list(now["density"]) == list(before["density"]) and now["density"][2] == 0
+
+
 def test_border_city_lists_every_state_it_covers():
     from shapely.geometry import box
     from scripts.build_expansion_config import source_states
@@ -1163,3 +1181,50 @@ def test_unnamed_creeks_are_drawn_without_any_named_river(tmp_path, monkeypatch,
     assert len(out["streams"]["features"]) == 1
     assert out["features"][0]["properties"]["river_name"] is None
     assert out["features"][0]["properties"]["on_unnamed_waterway"] is True
+
+
+def test_region_run_stores_missing_velocity_as_null_and_reaches_all_intakes(monkeypatch):
+    import numpy as np
+    import scripts.run_regions as rr
+    from core.region_sources import haversine_km
+    from core.scoring import compute_composite_score
+    from shapely.geometry import Point
+
+    asked = {}
+    stubs = {"comid_for_point": lambda lat, lon: "1" if lon > -81.95 else None,
+             "erom_for_comids": lambda ids: {"1": {"q": 5.0}},
+             "streamcat_impervious": lambda ids: {}, "erom_mean_q_cfs": lambda p: p.get("q"),
+             "erom_seasonal_cv": lambda p: None, "erom_drainage_km2": lambda p: None,
+             "nc_surface_intake_points": lambda box: asked.update(box=box) or [],
+             "nc_parcel_owner_at": lambda lat, lon: "WAKE COUNTY",
+             "nwn_navigable_union": lambda *a, **k: None}
+    for name in ("tri_facility_points", "npdes_outfall_points", "cso_outfall_points",
+                 "sems_superfund_points"):
+        stubs[name] = lambda *a, **k: []
+    for name, fn in stubs.items():
+        monkeypatch.setattr(rr.rs, name, fn)
+    monkeypatch.setattr(rr.rg, "census_blockgroups_for_bbox", lambda *a: None)
+    monkeypatch.setattr(rr.rg, "nbi_bridge_points_paged", lambda *a: [])
+    monkeypatch.setattr(rr, "complete_padus_inventory", lambda *a: (None, ""))
+    monkeypatch.setattr(rr, "compute_bank_slopes_nc_lidar", lambda c, s: [None] * len(c))
+    monkeypatch.setattr(rr, "osm_drive_graph", lambda *a, **k: None)
+    monkeypatch.setattr(rr, "get_tourism_amenity_density", lambda *a, **k: None)
+    cands = gpd.GeoDataFrame({
+        "lat": [36.4] * 2, "lon": [-81.99, -81.9], "catchment_area_km2": [4.0, 5.0],
+        "pixel_row": [2, 3], "pixel_col": [2, 3], "stream_order": [1, 2]},
+        geometry=[Point(0, 0), Point(5000, 0)], crs="EPSG:32617")
+    region = {"slug": "x", "name": "X", "state": "NC", "bbox": [-82.0, 36.3, -81.8, 36.5],
+              "utm_epsg": 32617, "width_curve": {"code": "AHI"}, "flood_method": None,
+              "estuary_ref": {"lat": 35, "lon": -76, "label": "e"},
+              "beach_ref": {"lat": 34, "lon": -77, "label": "b"}, "notes": "",
+              "_dem": np.add.outer(np.arange(9.0), np.arange(9.0)), "_streams": None,
+              "_transform": (10, 0, 0, 0, -10, 0), "_fdir": None}
+    gdf, prov = rr.wire_region_parameters(cands, region)
+    assert list(gdf["flow_velocity_ms"].isna()) == [True, False]
+    assert list(gdf["velocity_feasibility"].isna()) == [True, False]
+    assert list(gdf["land_ownership"]) == [1.0, 1.0]
+    for name in ("flow_velocity_ms", "velocity_feasibility", "velocity_transport_favorability"):
+        assert (prov[name]["n_real"], prov[name]["n_fallback"]) == (1, 1)
+        assert "remains null" in prov[name]["fallback_reason"]
+    assert haversine_km(36.5, -82.0, 36.5, asked["box"][0]) >= 50
+    assert len(compute_composite_score(gdf)) == 2          # the gate keeps both

@@ -192,7 +192,7 @@ Some parameters act as binary disqualifiers rather than continuous scores. A cha
 |------|-----------|-----------|
 | Velocity | V > 3.0 m/s | Trap will be damaged or torn loose |
 | Channel width | W > 50m or W < 0.5m | Too wide to span or too narrow for meaningful accumulation |
-| Land ownership | Recorded refusal (`land_ownership` = 0) | Legal barrier to deployment. Parcel data never sets this value: public owners score 1.0, private or unknown owners score 0.5 and stay in the ranking |
+| Land ownership | Recorded refusal (`land_ownership` = 0) | Legal barrier to deployment. Parcel data never sets this value: public owners score 1.0, private or unknown owners score 0.5 and stay in the ranking. The owner name decides: towns, cities, the 100 NC counties, state and federal agencies, schools, park agencies and parks named as a state, national, city, town or county park are public; companies, associations and people are not, and any other park name stays unknown |
 | Navigable water | Within 100 m of a USACE National Waterway Network segment | Section 10 navigable water cannot be obstructed. Applied to North Carolina sites; sites in other states are not yet screened |
 
 ### 4.3 Placement as constraint satisfaction + optimization
@@ -285,7 +285,11 @@ f(V) =
   0.1   if V > 2.50          (too fast — trap damage likely)
 ```
 
-Sites with V > 3.0 m/s are removed entirely by the hard gate before scoring.
+Sites at 3.0 m/s or faster are removed entirely by the hard gate before scoring.
+
+In region runs a site with no flow data has no velocity. It passes the hard gate,
+earns no credit here, and takes the lowest transport favorability in its batch in the
+Flow sub-score, so a missing value never scores above a measured one.
 
 ### 5.4 Runoff coefficient estimation
 
@@ -315,7 +319,7 @@ Proximity to downstream drinking water intakes uses an exponential decay:
 score = Σ(i=1..N) exp(-di / 10)
 ```
 
-where di is the distance in km. Intakes within 10km get weight ≈0.37, within 5km ≈0.61, within 1km ≈0.90. Intakes beyond 50km are ignored.
+where di is the distance in km. Intakes within 10km get weight ≈0.37, within 5km ≈0.61, within 1km ≈0.90. Intakes beyond 50km are ignored. Region runs query the full 50 km on every side of the region.
 
 ### 5.7 Sensitivity analysis via Dirichlet perturbation
 
@@ -366,6 +370,9 @@ EJ = area-weighted mean of demographic_index_bg over the catchment        ∈ [0
   single county for the Durham flagship), then area-weighted over the candidate's
   catchment, so the index **varies across catchments**. It is relative to each
   region and is not comparable between regions.
+- A block group with no residents has no demographics, so it is left out of both the
+  ranking and the area weighting. A catchment holding only such block groups has no
+  index and earns no credit.
 
 The six-component *supplemental* index (adding limited-English `C16002`,
 < high-school `B15003`, under-5 and over-64 `B01001`) is a documented extension;

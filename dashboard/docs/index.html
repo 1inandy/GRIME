@@ -197,7 +197,7 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
   <div class="math-block" id="eq-subscore"></div>
 
   <h3 id="subscore">Sub-score computation</h3>
-  <p>Each parameter family aggregates its members through weighted summation after normalization. Parameters that are unavailable, or that hold the same value for every candidate, carry no ranking information, so they are dropped and the remaining within-family weights w<sub>j</sub> are renormalized to sum to 1. Velocity first passes through a transport curve, exp(−((v − 0.9)/0.6)²), which peaks at 0.9 m/s. Estuary distance, beach distance and seasonal flow variability count in reverse: lower is better.</p>
+  <p>Each parameter family aggregates its members through weighted summation after normalization. Parameters that are unavailable, or that hold the same value for every candidate, carry no ranking information, so they are dropped and the remaining within-family weights w<sub>j</sub> are renormalized to sum to 1. Velocity first passes through a transport curve, exp(−((v − 0.9)/0.6)²), which peaks at 0.9 m/s; a site with no flow data takes the lowest favorability in its batch. Estuary distance, beach distance and seasonal flow variability count in reverse: lower is better.</p>
 
 <pre data-lang="Python">INVERTED_PARAMS = (<span class="st">"estuary_dist_km"</span>, <span class="st">"beach_dist_km"</span>, <span class="st">"seasonal_cv"</span>)  <span class="cm"># lower = better</span>
 
@@ -212,11 +212,13 @@ td code{font-family:var(--mono);font-size:12px;color:var(--acc);background:var(-
     <span class="kw">for</span> col <span class="kw">in</span> INVERTED_PARAMS:
         <span class="kw">if</span> col <span class="kw">in</span> sub.columns:
             sub[col] = sub[col].fillna(sub[col].max())
-    sub = sub.fillna(<span class="num">0</span>)
 
-    <span class="cm"># Velocity enters Flow as transport favorability, peaking at 0.9 m/s</span>
+    <span class="cm"># Velocity enters Flow as transport favorability, peaking at 0.9 m/s;
+    # a missing one takes the lowest favorability in the batch</span>
     <span class="kw">if</span> <span class="st">"flow_velocity_ms"</span> <span class="kw">in</span> sub.columns:
-        sub[<span class="st">"flow_velocity_ms"</span>] = sub[<span class="st">"flow_velocity_ms"</span>].map(velocity_transport_favorability)
+        favor = pd.to_numeric(sub[<span class="st">"flow_velocity_ms"</span>]).map(velocity_transport_favorability)
+        sub[<span class="st">"flow_velocity_ms"</span>] = favor.fillna(favor.min())
+    sub = sub.fillna(<span class="num">0</span>)
 
     <span class="cm"># Keep only columns that vary between candidates</span>
     varying = [c <span class="kw">for</span> c <span class="kw">in</span> cols <span class="kw">if</span> sub[c].nunique(dropna=<span class="kw">False</span>) > <span class="num">1</span>]
@@ -665,12 +667,12 @@ candidates = extract_candidates(streams, spacing=<span class="num">200</span>)  
     <tr><td>22</td><td>Road access distance</td><td>m</td><td><code>0.25</code></td><td>OSMnx routing</td></tr>
     <tr><td>23</td><td>Channel width</td><td>m</td><td><code>0.20</code></td><td>Bieger et al. 2015 regional width curve on DEM drainage area</td></tr>
     <tr><td>24</td><td>Velocity penalty</td><td>m/s</td><td><code>0.20</code></td><td>Manning's eq</td></tr>
-    <tr><td>25</td><td>Land ownership</td><td>1.0 public, 0.5 private or unknown</td><td><code>0.15</code></td><td>NC OneMap / county parcels</td></tr>
+    <tr><td>25</td><td>Land ownership</td><td>1.0 public owner name, 0.5 private or unknown</td><td><code>0.15</code></td><td>NC OneMap / county parcels</td></tr>
     <tr><td>26</td><td>Bank slope</td><td>degrees</td><td><code>0.10</code></td><td>DEM gradient</td></tr>
     <tr><td>27</td><td>Bridge proximity</td><td>bonus</td><td><code>0.10</code></td><td>FHWA NBI</td></tr>
   </table>
 
-  <div class="callout"><strong>Pipeline hard gates (binary elimination):</strong> Velocity of 3.0 m/s or more → removed. Channel width outside 0.5–50 m → removed. Within 100 m of a USACE navigable waterway → removed; this screen covers North Carolina, and sites in other states are not yet screened for navigability. Land ownership of exactly 0 (a confirmed refusal) → removed; parcel data never sets this value, so private parcels stay in the ranking with a score of 0.5.</div>
+  <div class="callout"><strong>Pipeline hard gates (binary elimination):</strong> Velocity of 3.0 m/s or more → removed; a site with no velocity stays. Channel width outside 0.5–50 m → removed. Within 100 m of a USACE navigable waterway → removed; this screen covers North Carolina, and sites in other states are not yet screened for navigability. Land ownership of exactly 0 (a confirmed refusal) → removed; parcel data never sets this value, so private parcels stay in the ranking with a score of 0.5.</div>
 
   <div class="callout"><strong>Explorer filters (live OpenStreetMap placement):</strong> Estimated channel width > 30 m → removed. Way length below per-type minimum (river/canal 50 m, stream 120 m, drain/ditch 250 m) → removed. <code>intermittent=yes</code> on anything other than a river → removed. Underground segment → no candidates on the segment itself; portals injected only if the parent waterway is a river/canal/stream, with bonus scaled by parent type. <strong>Every fetch (initial AND pan-autoload) runs through the per-fetch quality bar:</strong> surface-first sort, top 25 surface + at most 3 culverts kept.</div>
 </div>

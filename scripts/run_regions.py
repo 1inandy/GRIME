@@ -124,8 +124,9 @@ MEASURED_FALLBACK_REASONS = {
         "Census block-group geometry or population was unavailable at this site; "
         "value remains null and is removed by constant-column handling"),
     "ej_index": (
-        "Census block-group demographic inputs were unavailable at this site; "
-        "value remains null and is removed by constant-column handling"),
+        "Census block-group demographic inputs were unavailable at this site, or "
+        "its catchment holds only block groups with no residents; value remains "
+        "null and earns no credit"),
     "impervious_pct": (
         "NLDI/StreamCat did not return a snap-compatible catchment value; "
         "value remains null and is removed by constant-column handling"),
@@ -138,9 +139,10 @@ MEASURED_FALLBACK_REASONS = {
         "NHDPlus monthly EROM was unavailable or failed the drainage-area "
         "snap guard; value remains null"),
     "flow_velocity_ms": (
-        "EROM/DEM continuity input unavailable; shipped 0.5 m/s default used"),
+        "EROM flow or DEM continuity input unavailable at this site; value "
+        "remains null and takes the batch's lowest transport favorability"),
     "velocity_feasibility": (
-        "derived from the shipped 0.5 m/s velocity fallback"),
+        "flow_velocity_ms was unavailable; value remains null and earns no credit"),
     "land_ownership": (
         "no containing parcel owner returned; shipped unknown ownership 0.5 used"),
     "road_density_km_km2": (
@@ -462,12 +464,11 @@ def wire_region_parameters(cands, region):
     padus, padus_source_kind = complete_padus_inventory(
         bbox, utm, source_states)
     # Drinking-water intakes: NC OneMap SWAP surface intakes; the shipped curve
-    # integrates to 50 km, so fetch a 0.5-deg-padded bbox.
+    # integrates to 50 km, so the query reaches that far on every side.
     intakes_gdf = None
     intake_raw = None
     if region["state"] == "NC":
-        intake_raw = rs.nc_surface_intake_points(
-            (bbox[0] - 0.5, bbox[1] - 0.5, bbox[2] + 0.5, bbox[3] + 0.5))
+        intake_raw = rs.nc_surface_intake_points(rs.intake_query_bbox(bbox))
         if intake_raw is not None:
             intake_pts = rg.to_utm_points(intake_raw, utm)
             intakes_gdf = gpd.GeoDataFrame(geometry=intake_pts, crs=utm)
@@ -664,22 +665,19 @@ def wire_region_parameters(cands, region):
                 cols["land_ownership"][i] = rs.land_ownership_from_owner(owner)
                 counts["land_ownership"] += 1
 
-    # Missing-data values must not trip hard gates (NaN > 0 is False, so a site
-    # with an unfetchable parcel owner or no EROM flow would be silently GATED
-    # OUT for missing data). Apply the model's own documented fallback constants
-    # instead, so gates only ever fire on real values — matching shipped behavior.
+    # Missing data must not trip the hard gates. A missing velocity stays null: it
+    # passes the speed gate and earns no credit in scoring. A missing parcel owner
+    # takes the documented unknown value, because the ownership gate needs > 0.
     n_vel_fb = 0
     n_owner_fb = 0
     for i in range(n):
         if np.isnan(cols["flow_velocity_ms"][i]):
-            cols["flow_velocity_ms"][i] = 0.5            # shipped compute_flow_features default
-            cols["velocity_feasibility"][i] = velocity_feasibility(0.5)
             n_vel_fb += 1
         if parcels_on and np.isnan(cols["land_ownership"][i]):
             cols["land_ownership"][i] = 0.5              # shipped "unknown" ownership
             n_owner_fb += 1
     if n_vel_fb:
-        log(slug, f"  velocity fallback (0.5 m/s, shipped default) for {n_vel_fb} sites lacking EROM/snap")
+        log(slug, f"  no velocity (null, no credit) for {n_vel_fb} sites lacking EROM/snap")
 
     # fallback constants where a whole column stayed NaN-by-design
     fallback_notes = {}
@@ -880,6 +878,10 @@ def wire_region_parameters(cands, region):
         "n_real": counts.get("flow_velocity_ms", 0),
         "n_sites": n,
     }
+    if n_vel_fb:
+        prov["velocity_transport_favorability"].update(
+            n_fallback=n_vel_fb,
+            fallback_reason=MEASURED_FALLBACK_REASONS["flow_velocity_ms"])
     return gdf, prov
 
 

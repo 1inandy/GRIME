@@ -38,6 +38,7 @@ from core import UTM_CRS, WGS84, inverse_distance_score
 from core.flow import estimate_runoff_coefficient
 from core.feasibility import (bank_slope_score, bridge_proximity_bonus,
                               channel_width_score, compute_bank_slopes_nc_lidar)
+from core.impact import FLAGSHIP_EJ_SOURCE
 from core.scoring import compute_composite_score, ALL_PARAMS
 from core import real_sources as rs
 from core import region_sources as rg
@@ -80,7 +81,8 @@ FALLBACK_REASONS = {
 
 # These parameters are intentionally carried unchanged from the June 2026
 # live flagship. This pass re-scores the same frozen 147 sites; it does not
-# silently relabel their existing live measurements as newly fetched.
+# silently relabel their existing live measurements as newly fetched. ej_index
+# is the exception in wording: its values come from scripts/rescore_regions.py.
 INHERITED_SOURCES = {
     "population_density": (
         "inherited unchanged from the June 2026 live flagship: Census ACS "
@@ -99,9 +101,7 @@ INHERITED_SOURCES = {
     "catchment_area_km2": (
         "inherited unchanged from the June 2026 live flagship: 10 m USGS 3DEP "
         "D8 flow accumulation"),
-    "ej_index": (
-        "inherited unchanged from the June 2026 live flagship: Census ACS "
-        "C17002+B03002 low-income/people-of-color demographic index"),
+    "ej_index": FLAGSHIP_EJ_SOURCE,
     "estuary_dist_km": (
         "inherited unchanged from the June 2026 live flagship: haversine distance "
         "to the Pamlico Sound estuary reference"),

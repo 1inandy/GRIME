@@ -23,7 +23,7 @@ import geopandas as gpd
 import numpy as np
 from shapely.geometry import LineString, Point
 
-from core.scoring import SUB_SCORE_WEIGHTS, apply_hard_gates
+from core.scoring import SUB_SCORE_WEIGHTS, apply_hard_gates, compute_subscore
 from core.generation import GENERATION_WEIGHTS
 from core.flow import (
     FLOW_WEIGHTS, estimate_runoff_coefficient, velocity_feasibility,
@@ -153,6 +153,11 @@ def main():
         if not approx(got, expected, 1e-9):
             errors.append(f"velocity_transport_favorability({v})={got} != {expected} "
                           f"(model center={center}, width={width})")
+    # A missing velocity takes the lowest favorability in the batch (2.5 m/s here).
+    flow = compute_subscore(pd.DataFrame(
+        {"flow_velocity_ms": [center, 0.3, 2.5, float("nan")]}), FLOW_WEIGHTS)
+    if not (approx(flow[3], 0.0) and approx(flow[2], 0.0) and flow[1] > 0):
+        errors.append(f"missing velocity is not the batch's lowest favorability: {list(flow)}")
 
     # 7) hard gates — probe the gate actually used (apply_hard_gates) against the
     # model.json thresholds: velocity strictly < max, width inclusive [min, max],
@@ -162,15 +167,15 @@ def main():
     wmin, wmax = float(hg["channel_width_m_min"]), float(hg["channel_width_m_max"])
     own_min = float(hg["land_ownership_min_exclusive"])
     probe = pd.DataFrame({
-        #                      keep   drop   keep  drop        keep  drop        keep       drop
-        "flow_velocity_ms":  [vmax - 1e-6, vmax, 1.0, 1.0,      1.0, 1.0,        1.0,       1.0],
-        "channel_width_m":   [5.0,   5.0,  wmin, wmin - 1e-6,  wmax, wmax + 1e-6, 5.0,      5.0],
-        "land_ownership":    [0.5,   0.5,  0.5,  0.5,          0.5,  0.5,        own_min + 1e-6, own_min],
+        #                      keep   drop   keep  drop        keep  drop        keep       drop     keep
+        "flow_velocity_ms":  [vmax - 1e-6, vmax, 1.0, 1.0,      1.0, 1.0,        1.0,       1.0, float("nan")],
+        "channel_width_m":   [5.0,   5.0,  wmin, wmin - 1e-6,  wmax, wmax + 1e-6, 5.0,      5.0,     5.0],
+        "land_ownership":    [0.5,   0.5,  0.5,  0.5,          0.5,  0.5,        own_min + 1e-6, own_min, 0.5],
     })
     kept = set(apply_hard_gates(probe).index)
-    if kept != {0, 2, 4, 6}:
-        errors.append(f"hard gates: expected to keep rows {{0,2,4,6}} of the probe, kept {sorted(kept)} "
-                      f"(velocity<{vmax} strict, width [{wmin},{wmax}] inclusive, ownership>{own_min})")
+    if kept != {0, 2, 4, 6, 8}:
+        errors.append(f"hard gates: expected to keep rows {{0,2,4,6,8}} of the probe, kept {sorted(kept)} "
+                      f"(velocity<{vmax} strict or missing, width [{wmin},{wmax}] inclusive, ownership>{own_min})")
 
     # 7b) navigability gate (fix-pass-2 Phase 3) — boundary semantics: <= gate
     # distance drops, > passes, NaN (no NWN data) passes. Checked against both
@@ -292,6 +297,28 @@ def main():
         if not approx(got, expected, 1e-9):
             errors.append(f"water_intake_score(d={d_km} km)={got} != {expected}")
 
+    # The region query must reach that cutoff on all four sides of the box.
+    from core.real_sources import intake_query_bbox
+    from core.region_sources import haversine_km
+    w, s, e, n_lat = box = (-82.0, 36.3, -81.8, 36.5)
+    qw, qs, qe, qn = intake_query_bbox(box, float(wi["max_dist_km"]))
+    for side, reach in (("west", haversine_km(n_lat, w, n_lat, qw)),
+                        ("east", haversine_km(n_lat, e, n_lat, qe)),
+                        ("south", haversine_km(s, w, qs, w)),
+                        ("north", haversine_km(n_lat, w, qn, w))):
+        if reach < float(wi["max_dist_km"]):
+            errors.append(f"intake query reaches {reach:.1f} km {side}, "
+                          f"less than {wi['max_dist_km']} km")
+
+    # 10b) EJ index: a block group with no residents is not ranked
+    from core.impact import demographic_index
+    acs = pd.DataFrame({f"C17002_00{i}E": [100 if i == 1 else 10 * k for k in range(3)]
+                        for i in range(1, 8)})
+    acs["B03002_001E"], acs["B03002_003E"] = [100, 100, 0], [20, 80, 0]
+    got = demographic_index(acs)
+    if not (pd.isna(got[2]) and list(got[:2]) == [0.75, 0.75]):
+        errors.append(f"demographic_index with an empty block group={list(got)}")
+
     # 11) flood regressions (SIR 2014-5030 Table 7) — functional probes against
     # the model.json coefficient sets, inside each equation's domain.
     fr = m["flood_regressions"]
@@ -317,8 +344,14 @@ def main():
 
     # 12) land-ownership classifier — model table == code table, plus mapping
     lo = m["land_ownership"]
+    from core import real_sources as rs
     from core.real_sources import (_PRIVATE_OWNER_MARKERS, _PUBLIC_OWNER_HINTS,
                                    land_ownership_from_owner)
+    for name in ("nc_counties", "park_before", "park_kinds", "park_after"):
+        if tuple(lo[name]) != getattr(rs, f"_{name.upper()}"):
+            errors.append(f"land_ownership {name}: model != core.real_sources")
+    if len(set(lo["nc_counties"])) != 100:
+        errors.append("land_ownership nc_counties: expected the 100 NC counties")
     if tuple(lo["public_owner_hints"]) != _PUBLIC_OWNER_HINTS:
         errors.append("land_ownership public_owner_hints: model != core.real_sources")
     if tuple(lo["private_owner_markers"]) != _PRIVATE_OWNER_MARKERS:
@@ -327,6 +360,16 @@ def main():
               ("SMITH SUSAN PARKER", lo["unknown_value"]),
               ("REYNOLDS PARK LLC", lo["unknown_value"]),
               ("SMITH FAMILY TRUST", lo["unknown_value"]),
+              ("WAKE COUNTY", lo["public_value"]),
+              ("WAKE COUNTY FARM BUREAU", lo["unknown_value"]),
+              ("NCDOT", lo["public_value"]),
+              ("N C DEPT OF TRANSPORTATION", lo["public_value"]),
+              ("PARK JAE", lo["unknown_value"]),
+              ("PARKS DEPRIEST", lo["unknown_value"]),
+              ("PARK & RECTOR JOHN", lo["unknown_value"]),
+              ("PARKS & RECREATION COMM", lo["public_value"]),
+              ("PARKS DEPT", lo["public_value"]),
+              ("PILOT MTN STATE PARK", lo["public_value"]),
               (None, lo["unknown_value"])]
     for owner, exp in checks:
         got = land_ownership_from_owner(owner)
@@ -344,7 +387,7 @@ def main():
           "hard gates, spacing + occlusion constants (pipeline & explorer), the "
           "width-order fallback, the impact proximity curves "
           "(superfund/cso/litter inverse-distance, PAD-US designation weights, "
-          "intake decay), "
+          "intake decay and query reach), the EJ ranking rule, "
           "the SIR 2014-5030 HR1/HR4 flood regressions, and the land-ownership "
           "classifier table.")
     sys.exit(0)

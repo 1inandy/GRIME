@@ -49,7 +49,7 @@
     "channel_width_m_min": 0.5,
     "channel_width_m_max": 50.0,
     "land_ownership_min_exclusive": 0.0,
-    "note": "apply_hard_gates (core/scoring.py) is the gate in use: velocity strictly < 3.0 m/s, width inclusive [0.5, 50.0], ownership strictly > 0. A second helper, passes_hard_gates (core/feasibility.py), is defined but called by no entry point and differs only at exactly 3.0 m/s. Fix-pass-2 Phase 3 adds the navigability gate: candidates within navigable_waterway_min_distance_m of a USACE National Waterway Network segment are excluded (a stationary net on legally navigable water \u2014 Section 10 \u2014 is unsafe/illegal); rows with no NWN data (NaN) pass, matching the gates-fire-only-on-real-values convention.",
+    "note": "apply_hard_gates (core/scoring.py) is the gate in use: velocity strictly < 3.0 m/s, width inclusive [0.5, 50.0], ownership strictly > 0. A second helper, passes_hard_gates (core/feasibility.py), is defined but called by no entry point and differs only at exactly 3.0 m/s. Fix-pass-2 Phase 3 adds the navigability gate: candidates within navigable_waterway_min_distance_m of a USACE National Waterway Network segment are excluded (a stationary net on legally navigable water \u2014 Section 10 \u2014 is unsafe/illegal); rows with no NWN data (NaN) pass, and so do rows with no velocity (null), matching the gates-fire-only-on-real-values convention.",
     "navigable_waterway_min_distance_m": 100.0
   },
   "spacing_m": {
@@ -72,7 +72,7 @@
       "formula": "exp(-((v - center) / width)^2)",
       "center": 0.9,
       "width": 0.6,
-      "applies": "Flow sub-score only (M5): flow_velocity_ms is mapped through this peaked curve before MinMax normalization; the raw velocity still feeds velocity_feasibility and the hard gate.",
+      "applies": "Flow sub-score only (M5): flow_velocity_ms is mapped through this peaked curve before MinMax normalization; the raw velocity still feeds velocity_feasibility and the hard gate. A site with no velocity takes the lowest favorability in its batch, filled after the curve; if no site has one, or all measured values are equal, the column drops out.",
       "construct": "Transport/delivery favorability (does the flow deliver debris to the site) \u2014 deliberately distinct from curves.velocity_feasibility (can a device operate there). The same raw velocity is scored through both curves because they measure different things."
     },
     "velocity_feasibility": [
@@ -164,7 +164,7 @@
       "pct_low_income (C17002)",
       "pct_people_of_color (B03002)"
     ],
-    "note": "EPA decommissioned EJSCREEN 2025-02-05"
+    "note": "EPA decommissioned EJSCREEN 2025-02-05. A block group with no residents (B03002 total 0) has no demographics: it is left out of the percentile ranking and of the area weighting, and a catchment holding only such block groups is null and earns no credit. Population density still counts it as 0."
   },
   "parameter_notes": {
     "_comment": "Status notes on how individual parameters are sourced, when they can be constant or missing, and how they are normalized. The per-run varying/constant split is stamped into the output geojson's top-level 'provenance' block by scripts/score_candidates.py.",
@@ -172,7 +172,9 @@
     "impervious_pct": "The flagship and region runners use EPA StreamCat 2019 imperviousness per NHDPlus watershed, so it normally varies by site. In region runs a site with no value stays null and earns no credit; the flagship wiring keeps the prior value. The core.generation path used by score_candidates.py --live takes a whole-bbox NLCD mean, identical for every candidate in the run (35.0 when the fetch fails).",
     "runoff_coeff_C": "Derived from impervious_pct (C = 0.05 + 0.009*I), so it varies with impervious_pct, is constant whenever impervious_pct is, and is null in region runs when impervious_pct is missing.",
     "seasonal_cv": "Inverted in scoring: steadier flow scores higher. A site with no monthly flow record takes the highest CV in its batch, so it earns no steadiness credit.",
-    "normalization": "Sub-scores MinMax-normalize each varying parameter within the candidate batch \u2014 including feasibility inputs that are already calibrated absolute [0,1] curve scores. Sub-scores are therefore batch-relative rankings, not absolute suitability values, and are not comparable across separately scored regions."
+    "normalization": "Sub-scores MinMax-normalize each varying parameter within the candidate batch \u2014 including feasibility inputs that are already calibrated absolute [0,1] curve scores. Sub-scores are therefore batch-relative rankings, not absolute suitability values, and are not comparable across separately scored regions.",
+    "flow_velocity_ms": "Region runs leave velocity null where the site has no flow data. A null passes the 3.0 m/s gate and takes the batch's lowest transport favorability, so it never scores above a measured site on this parameter. The flagship has a velocity at all 147 sites. The per-candidate feature path in core/flow.py (score_candidates.py --live) keeps its 0.5 m/s default.",
+    "velocity_feasibility": "Null wherever flow_velocity_ms is null, and then earns no credit, like every other missing input."
   },
   "proximity_curves": {
     "_comment": "Impact-side proximity curves made LIVE by the fix-pass-2 Phase 1 wiring (EPA SEMS, USGS PAD-US 4.1, NC DEQ SWAP). The curve shapes/constants are the ones shipped in core/*.py all along (science freeze) \u2014 this block documents them and check_model.py guards them functionally.",
@@ -215,7 +217,8 @@
       "formula": "sum over intakes within max_dist_km of exp(-d_km / decay_km)",
       "max_dist_km": 50.0,
       "decay_km": 10.0,
-      "source": "NC OneMap / NC DEQ SWAP public water supply sources, source_typ='Surface Water' (NC-only)"
+      "source": "NC OneMap / NC DEQ SWAP public water supply sources, source_typ='Surface Water' (NC-only)",
+      "query": "Region runs query every surface intake within max_dist_km of the region box in all directions: the east-west pad is widened for latitude (core.real_sources.intake_query_bbox)."
     }
   },
   "flood_regressions": {
@@ -251,7 +254,7 @@
     }
   },
   "land_ownership": {
-    "_comment": "Parcel owner-name -> land_ownership mapping (core/real_sources.py). Public 1.0, unknown 0.5; never 0.0 from ownership alone (0.0 would trip the hard gate). TOWN OF / VILLAGE OF are the fix-pass-2 statewide extension of the Durham-era hint list (same municipal-ownership construct). Hints match whole words (SUSAN is not USA), and a name carrying a private_owner_marker stays unknown.",
+    "_comment": "Parcel owner-name -> land_ownership mapping (core/real_sources.py). Public 1.0, unknown 0.5; never 0.0 from ownership alone (0.0 would trip the hard gate). TOWN OF / VILLAGE OF are the fix-pass-2 statewide extension of the Durham-era hint list (same municipal-ownership construct). Hints match whole words (SUSAN is not USA). NCDOT, NC DOT, N C DOT and N C DEPT are the state agency forms on NC parcel rolls. An owner whose whole name is '<nc_counties entry> COUNTY' is public; the same words inside a longer name are not (WAKE COUNTY FARM BUREAU). PARK is also a surname, so it counts only after a park_before word (STATE PARK), optionally with a park_kinds word between, or before a park_after word (PARK AUTHORITY); PARKS counts before AND REC, & REC or DEPT. The word after must be whole (PARKS DEPRIEST is a person); RECREATION, also cut short, counts as REC. A name matching none of these stays unknown, and a name carrying a private_owner_marker stays unknown.",
     "public_value": 1.0,
     "unknown_value": 0.5,
     "public_owner_hints": [
@@ -280,7 +283,11 @@
       "US GOVERNMENT",
       "MUNICIPAL",
       "TOWN OF",
-      "VILLAGE OF"
+      "VILLAGE OF",
+      "NCDOT",
+      "NC DOT",
+      "N C DOT",
+      "N C DEPT"
     ],
     "private_owner_markers": [
       "LLC",
@@ -310,6 +317,137 @@
       "SAVINGS",
       "TRUST",
       "BUSINESS PARK"
+    ],
+    "nc_counties": [
+      "ALAMANCE",
+      "ALEXANDER",
+      "ALLEGHANY",
+      "ANSON",
+      "ASHE",
+      "AVERY",
+      "BEAUFORT",
+      "BERTIE",
+      "BLADEN",
+      "BRUNSWICK",
+      "BUNCOMBE",
+      "BURKE",
+      "CABARRUS",
+      "CALDWELL",
+      "CAMDEN",
+      "CARTERET",
+      "CASWELL",
+      "CATAWBA",
+      "CHATHAM",
+      "CHEROKEE",
+      "CHOWAN",
+      "CLAY",
+      "CLEVELAND",
+      "COLUMBUS",
+      "CRAVEN",
+      "CUMBERLAND",
+      "CURRITUCK",
+      "DARE",
+      "DAVIDSON",
+      "DAVIE",
+      "DUPLIN",
+      "DURHAM",
+      "EDGECOMBE",
+      "FORSYTH",
+      "FRANKLIN",
+      "GASTON",
+      "GATES",
+      "GRAHAM",
+      "GRANVILLE",
+      "GREENE",
+      "GUILFORD",
+      "HALIFAX",
+      "HARNETT",
+      "HAYWOOD",
+      "HENDERSON",
+      "HERTFORD",
+      "HOKE",
+      "HYDE",
+      "IREDELL",
+      "JACKSON",
+      "JOHNSTON",
+      "JONES",
+      "LEE",
+      "LENOIR",
+      "LINCOLN",
+      "MACON",
+      "MADISON",
+      "MARTIN",
+      "MCDOWELL",
+      "MECKLENBURG",
+      "MITCHELL",
+      "MONTGOMERY",
+      "MOORE",
+      "NASH",
+      "NEW HANOVER",
+      "NORTHAMPTON",
+      "ONSLOW",
+      "ORANGE",
+      "PAMLICO",
+      "PASQUOTANK",
+      "PENDER",
+      "PERQUIMANS",
+      "PERSON",
+      "PITT",
+      "POLK",
+      "RANDOLPH",
+      "RICHMOND",
+      "ROBESON",
+      "ROCKINGHAM",
+      "ROWAN",
+      "RUTHERFORD",
+      "SAMPSON",
+      "SCOTLAND",
+      "STANLY",
+      "STOKES",
+      "SURRY",
+      "SWAIN",
+      "TRANSYLVANIA",
+      "TYRRELL",
+      "UNION",
+      "VANCE",
+      "WAKE",
+      "WARREN",
+      "WASHINGTON",
+      "WATAUGA",
+      "WAYNE",
+      "WILKES",
+      "WILSON",
+      "YADKIN",
+      "YANCEY"
+    ],
+    "park_before": [
+      "STATE",
+      "NATIONAL",
+      "CITY",
+      "TOWN",
+      "VILLAGE",
+      "TOWNSHIP",
+      "COUNTY",
+      "MUNICIPAL",
+      "PUBLIC",
+      "REGIONAL"
+    ],
+    "park_kinds": [
+      "MILITARY",
+      "HISTORIC",
+      "HISTORICAL",
+      "BALL",
+      "REC"
+    ],
+    "park_after": [
+      "SERVICE",
+      "DEPT",
+      "DEPARTMENT",
+      "AUTHORITY",
+      "COMMISSION",
+      "DISTRICT",
+      "AND REC",
+      "& REC"
     ]
   }
 }

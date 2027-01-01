@@ -472,6 +472,76 @@ def test_missing_inverted_parameter_earns_no_credit(col):
     assert varying_params(pd.DataFrame({col: [2.0, np.nan]})) == []
 
 
+def test_missing_velocity_passes_the_gate_and_earns_no_credit():
+    import numpy as np
+    from core.scoring import compute_subscore, varying_params
+    df = pd.DataFrame({"flow_velocity_ms": [2.99, 3.0, np.nan]})
+    assert list(apply_hard_gates(df).index) == [0, 2]
+    # The curve is peaked: the fastest measured site has the lowest favorability,
+    # and a missing value ties with it rather than with the slowest.
+    w = {"flow_velocity_ms": 1.0}
+    best, slow, fast, missing = compute_subscore(
+        pd.DataFrame({"flow_velocity_ms": [0.9, 0.3, 2.5, np.nan]}), w)
+    assert best == 100 and 0 < slow < 100 and fast == missing == 0
+    # Nothing measured, or one shared value: the column drops out, and the list of
+    # varying parameters says so.
+    for col in ([np.nan] * 3, [None] * 3, [0.4, 0.4, np.nan]):
+        df = pd.DataFrame({"flow_velocity_ms": col, "usgs_mean_q_cfs": [1.0, 2.0, 1.0]})
+        assert list(compute_subscore(
+            df, {**w, "usgs_mean_q_cfs": 1.0})) == pytest.approx([0, 100, 0])
+        assert varying_params(df) == ["usgs_mean_q_cfs"]
+
+
+# ── EJ index: block groups with no residents ─────────────────────────
+
+def _acs(rows):
+    """ACS rows from (residents, non-Hispanic white, low-income of 100)."""
+    return pd.DataFrame([{
+        "GEOID": f"BG{i}", "B01003_001E": r, "B03002_001E": r, "B03002_003E": w,
+        "C17002_001E": 100 if r else 0, "C17002_002E": low,
+        **{f"C17002_00{k}E": 0 for k in range(3, 8)}}
+        for i, (r, w, low) in enumerate(rows)])
+
+
+def test_empty_block_group_is_not_ranked():
+    from core.impact import demographic_index
+    people = [(100, 90, 10), (100, 50, 30), (100, 10, 60)]
+    got = demographic_index(_acs(people + [(0, 0, 0)]))
+    assert pd.isna(got[3])
+    assert list(got[:3]) == list(demographic_index(_acs(people)))
+    assert demographic_index(_acs(people + [(0, 0, 0)]), rank_empty=True)[3] == 0.625
+    # Residents without a poverty count (group quarters) stay ranked.
+    dorm = _acs(people)
+    dorm.loc[0, ["C17002_001E", "C17002_002E"]] = 0
+    assert demographic_index(dorm).notna().all()
+
+
+def test_empty_block_group_has_no_weight_in_the_catchment():
+    from core.impact import attach_demographic_index, demographic_index
+    from core.region_sources import area_weighted
+    acs = _acs([(100, 90, 10), (0, 0, 0)])
+    acs["demo_index"] = demographic_index(acs)
+    bg = attach_demographic_index(gpd.GeoDataFrame(
+        {"GEOID": ["BG0", "BG1", "BG9"]}, crs="EPSG:32617",
+        geometry=[box(i * 1000, 0, (i + 1) * 1000, 1000) for i in range(3)]), acs)
+    assert bg["demo_index"][0] == bg["demo_index"][2] == 1.0    # BG9: no row, the mean
+    half, empty = Point(1000, 500).buffer(300), Point(1500, 500).buffer(300)
+    assert area_weighted(bg, half, "demo_index") == pytest.approx(1.0)
+    assert _area_weighted_index(bg, half) == pytest.approx(1.0)
+    assert area_weighted(bg, empty, "demo_index") is None
+
+
+def test_unpopulated_catchment_is_missing_not_neutral(monkeypatch):
+    import core.impact as impact
+    bg = gpd.GeoDataFrame({"demo_index": [float("nan")]}, geometry=[box(0, 0, 9e3, 9e3)],
+                          crs="EPSG:32617")
+    monkeypatch.setattr(impact, "_fetch_county_demographics", lambda *a: bg)
+    for name in ("get_protected_area_score", "get_tourism_amenity_density"):
+        monkeypatch.setattr(impact, name, lambda *a, **k: 0.0)
+    row = pd.Series({"geometry": Point(4500, 4500), "catchment_area_km2": 1.0})
+    assert pd.isna(impact.compute_impact_features(row)["ej_index"])
+
+
 # ── DEM usability: a blank answer is a failure, never "no streams here" ──
 
 def _valley(n=60):

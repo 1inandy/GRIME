@@ -172,9 +172,9 @@ def test_region_chips_name_the_source_of_each_value():
       await open('Anaheim');
       const tags=i=>{selectCand(i);return Object.fromEntries(
         ['Velocity','Mean Q','Imperv','Pop','Waterway','Site type'].map(l=>[l,chip(l)]))};
-      return [tags(0),tags(activeCandidates.findIndex(c=>c.mq!=='—'))]""", live=True)
+      return [tags(activeCandidates.findIndex(c=>c.mq==='—')),tags(activeCandidates.findIndex(c=>c.mq!=='—'))]""", live=True)
     missing, measured = got
-    assert missing["Velocity"] == ["DEFAULT", "0.50 m/s"]
+    assert missing["Velocity"] == ["", "\u2014 m/s"]
     assert missing["Mean Q"][0] == missing["Imperv"][0] == ""
     assert missing["Pop"][0] == "LIVE"
     assert missing["Waterway"] is None and missing["Site type"] is None
