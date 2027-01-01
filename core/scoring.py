@@ -81,7 +81,8 @@ def compute_subscore(df, weights):
     sub = df[cols].copy()
     # These are inverted below, so a missing value read as 0 would earn full
     # marks. It takes the batch's highest value instead: no measurement, no
-    # credit, as for every other missing input.
+    # credit. Velocity is the exception: the region runner fills a missing value
+    # with the shipped 0.5 m/s default before scoring, and that default is scored.
     for col in INVERTED_PARAMS:
         if col in sub.columns:
             sub[col] = sub[col].fillna(sub[col].max())

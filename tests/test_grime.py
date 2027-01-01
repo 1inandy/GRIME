@@ -470,3 +470,95 @@ def test_missing_inverted_parameter_earns_no_credit(col):
     assert list(compute_subscore(df, {col: 1.0})) == pytest.approx([100, 0, 0])
     assert varying_params(df) == [col]
     assert varying_params(pd.DataFrame({col: [2.0, np.nan]})) == []
+
+
+# ── DEM usability: a blank answer is a failure, never "no streams here" ──
+
+def _valley(n=60):
+    rows, cols = np.mgrid[0:n, 0:n]
+    return 100.0 + 0.5 * rows + np.abs(cols - n / 2)
+
+
+def test_dem_coverage_accepts_reprojected_and_coastal_boxes():
+    from core.pipeline import dem_coverage
+    assert dem_coverage(_valley()) == 1.0
+    corners = _valley()
+    corners[:4] = np.nan                                 # reprojection wedge, ~7%
+    assert dem_coverage(corners) == pytest.approx(56 / 60)
+    sea = _valley()
+    sea[:40] = 0.0                                       # filled sea is data
+    assert dem_coverage(sea) == 1.0
+    part = _valley()
+    part[:3] = -9999.0                                   # a nodata strip, 5%
+    assert dem_coverage(part, -9999.0) == pytest.approx(57 / 60)
+
+
+@pytest.mark.parametrize("fill", [np.nan, -9999.0, -3.4e38, 0.0])
+def test_dem_coverage_rejects_blank_grids(fill):
+    from core.pipeline import UnusableDEM, dem_coverage
+    with pytest.raises(UnusableDEM):
+        dem_coverage(np.full((20, 20), fill))
+
+
+@pytest.mark.parametrize("rows, pct", [(54, "10%"), (20, "67%"), (9, "85%")])
+def test_dem_coverage_rejects_an_incomplete_grid(rows, pct):
+    from core.pipeline import UnusableDEM, dem_coverage
+    z = _valley()
+    z[:rows] = np.nan
+    with pytest.raises(UnusableDEM, match=pct):
+        dem_coverage(z)
+
+
+def _fake_py3dep(monkeypatch, answers):
+    """py3dep.get_map returning each grid in turn; notes the cache switch."""
+    import types
+    rioxarray = pytest.importorskip("rioxarray")  # noqa: F841 (registers .rio)
+    xr = pytest.importorskip("xarray")
+    seen = []
+
+    def get_map(*a, **k):
+        seen.append(os.environ.get("HYRIVER_CACHE_DISABLE"))
+        z = answers.pop(0)
+        n = len(z)
+        return xr.DataArray(
+            z, dims=("y", "x"),
+            coords={"y": 36.0 - np.arange(n) * 1e-4, "x": -78.9 + np.arange(n) * 1e-4},
+        ).rio.write_crs("EPSG:4326")
+    monkeypatch.setitem(sys.modules, "py3dep", types.SimpleNamespace(get_map=get_map))
+    monkeypatch.delenv("HYRIVER_CACHE_DISABLE", raising=False)
+    return seen
+
+
+def test_blank_dem_is_refetched_past_the_cache(monkeypatch):
+    from core import pipeline
+    seen = _fake_py3dep(monkeypatch, [np.full((60, 60), np.nan), _valley()])
+    dem = pipeline.fetch_dem((-78.9, 35.99, -78.89, 36.0), backoff=0)
+    assert float(dem.max()) > 100.0
+    assert seen == [None, "true"]
+    assert "HYRIVER_CACHE_DISABLE" not in os.environ
+
+
+def test_blank_dem_from_every_source_raises(monkeypatch):
+    from core import pipeline
+    _fake_py3dep(monkeypatch, [np.zeros((60, 60)) for _ in range(2)])
+
+    def no_image(*a, **k):
+        raise RuntimeError("blank export")
+    monkeypatch.setattr(pipeline, "fetch_dem_image_server", no_image)
+    with pytest.raises(RuntimeError, match="DEM fetch failed"):
+        pipeline.fetch_dem((-78.9, 35.99, -78.89, 36.0), retries=2, backoff=0)
+
+
+def test_blank_image_export_is_not_kept():
+    pytest.importorskip("rasterio")
+    from rasterio.io import MemoryFile
+    from core.pipeline import _readable_tiff
+
+    def tiff(z):
+        with MemoryFile() as mem:
+            with mem.open(driver="GTiff", width=60, height=60, count=1,
+                          dtype="float32", nodata=-9999.0) as ds:
+                ds.write(z.astype("float32"), 1)
+            return mem.read()
+    assert _readable_tiff(tiff(_valley()))
+    assert not _readable_tiff(tiff(np.full((60, 60), -9999.0)))

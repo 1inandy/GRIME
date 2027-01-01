@@ -32,7 +32,7 @@ ELEMENTS = [
     _way(1, [(-78.905, 36.0001234), (-78.885, 36.0001234)],
          waterway="stream", name="Ellerbe Creek"),
     _way(2, [(-78.905, 36.02), (-78.885, 36.02)], waterway="stream"),
-    _way(3, [(-78.95, 36.05), (-78.94, 36.05)], waterway="dock", name="Dry Dock 6"),
+    _way(3, [(-78.95, 36.05), (-78.94, 36.05)], waterway="fairway", name="Dry Dock 6"),
     _way(4, [(-78.95, 36.06), (-78.94, 36.06)], waterway="dam"),
 ]
 

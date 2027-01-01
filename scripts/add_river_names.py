@@ -40,7 +40,8 @@ sources only (no fabricated names or geometry):
 
 Sources (all cached on disk, see core.real_sources):
   - OSM waterway ways (Overpass, kind=waterways): ONE query per region returns
-    the named ways of any type (the NAMING pool) and every river/stream/canal/
+    the named ways (the NAMING pool, minus NOT_A_STREAM structures such as
+    dams and pressurised pipes) and every river/stream/canal/
     drain/ditch incl. unnamed (the GEOMETRY pool); they are separated here. The
     region runner's stream mask uses the same query, so baking a freshly scored
     region needs no further Overpass call.
@@ -126,6 +127,12 @@ MIN_NHD_UNNAMED_M = 300.0   # unnamed NHD shorter than this is braid/wetland noi
 MIN_LEN_M = {"river": 50, "canal": 50, "stream": 120, "drain": 250, "ditch": 250}
 STREAM_DECIMALS = 5         # drawn-line precision (~1 m, below SIMPLIFY_M)
 
+# Named structures and accesses on or beside a channel: never a site's river name, never drawn.
+# Filtered here because the query text is the cache key.
+NOT_A_STREAM = {"dam", "weir", "pressurised", "dock", "lock_gate", "link",
+                "fish_pass", "boatyard", "fuel", "put_in", "floodgate",
+                "flow_control"}
+
 # The only site properties this script may write (plus the display coordinate).
 DISPLAY_PROPS = ("river_name", "dem_lat", "dem_lon", "snap_dist_m",
                  "on_unnamed_waterway")
@@ -197,8 +204,8 @@ def _ways(elements):
 
 
 def named_waterways(bbox):
-    """Named OSM waterway ways of any type within bbox (west,south,east,north):
-    the NAMING pool. Returns [(name, [(lon,lat),...], meta), ...] or None on
+    """Named OSM waterway ways within bbox (west,south,east,north), except the
+    NOT_A_STREAM structures: the NAMING pool. Returns [(name, [(lon,lat),...], meta), ...] or None on
     fetch failure."""
     w, s, e, n = bbox
     # Answers cached before the two queries were combined stay authoritative.
@@ -207,7 +214,9 @@ def named_waterways(bbox):
         f'(way["waterway"]["name"]({s},{w},{n},{e}););out geom;', "rivername")
     if elements is None:
         elements = _waterway_elements(bbox)
-    return None if elements is None else [x for x in _ways(elements) if x[0]]
+    return None if elements is None else [
+        x for x in _ways(elements)
+        if x[0] and x[2]["waterway"] not in NOT_A_STREAM]
 
 
 def all_waterways(bbox):
@@ -465,9 +474,10 @@ def add_names(slug):
             continue
         pool_names.append(nm); pool_geoms.append(g); pool_gen.append(_is_generic(nm))
 
-    if not pool_geoms:
-        # Both sources succeeded but returned nothing named nearby. Null the
-        # names and undo previous snapping so nothing points at missing rivers.
+    if not pool_geoms and not allw and not nhd:
+        # Both sources succeeded but mapped nothing nearby. Null the names and
+        # undo previous snapping so nothing points at missing rivers. (Unnamed
+        # waterways alone continue below: they are drawn and snapped to.)
         for f in feats:
             p = f["properties"]
             p["river_name"] = None
@@ -511,9 +521,9 @@ def add_names(slug):
     # ── 2. DRAW the full network ──
     # Group OSM geometry by river name; collect the unnamed pool. NAMED rivers
     # take geometry from BOTH queries: the riverall pool (5 channel types, any
-    # name) AND the rivername pool (ANY waterway type, named) — the naming pool
-    # includes named docks/weir channels etc. ("Dry Dock 6") that the 5-type
-    # query misses; a site named after one must still get a drawn line.
+    # name) AND the rivername pool (named, minus NOT_A_STREAM) — the naming pool
+    # includes named types (fairways, tidal channels) that the 5-type query
+    # misses; a site named after one must still get a drawn line.
     # unary_union dedupes ways present in both.
     rivers = {}   # key → {display, surf:[], under:[], ww:{}}
     unnamed_osm = []      # (geom4326, ww) — surface ways

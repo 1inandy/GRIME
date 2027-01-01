@@ -10,6 +10,7 @@ import json
 import os
 import argparse
 import math
+from contextlib import contextmanager
 import numpy as np
 import geopandas as gpd
 from shapely.geometry import LineString, Point, shape
@@ -75,8 +76,49 @@ def _image_server_export_params(bbox, resolution, utm_crs):
     }
 
 
+# Cached 3DEP answers are complete (sea cells carry a value) and reprojection
+# leaves at least 0.936 of the grid filled for every box in scripts/regions.json.
+MIN_DEM_COVERAGE = 0.9
+
+
+class UnusableDEM(RuntimeError):
+    """The DEM answered is blank, flat, or incomplete."""
+
+
+def dem_coverage(values, nodata=None):
+    """Fraction of cells that hold an elevation. Raises UnusableDEM when the grid
+    cannot support stream extraction, so it is never read as "no streams here"."""
+    z = np.asarray(values, dtype=float)
+    valid = np.isfinite(z) & (np.abs(z) < 9000.0)    # metres; drops fill values
+    if nodata is not None:
+        valid &= z != nodata
+    coverage = float(valid.mean()) if z.size else 0.0
+    if coverage < MIN_DEM_COVERAGE:
+        raise UnusableDEM(f"DEM covers only {coverage:.0%} of the region box")
+    if np.ptp(z[valid]) < 0.1:
+        raise UnusableDEM("DEM is one constant elevation")
+    return coverage
+
+
+@contextmanager
+def _hyriver_cache_bypassed(bypass):
+    """HyRiver reads this switch per request; its cache would repeat a blank answer."""
+    old = os.environ.get("HYRIVER_CACHE_DISABLE")
+    if bypass:
+        os.environ["HYRIVER_CACHE_DISABLE"] = "true"
+    try:
+        yield
+    finally:
+        if bypass:
+            if old is None:
+                os.environ.pop("HYRIVER_CACHE_DISABLE", None)
+            else:
+                os.environ["HYRIVER_CACHE_DISABLE"] = old
+
+
 def _readable_tiff(payload):
-    """True when every pixel decodes (a truncated download still has a TIFF header)."""
+    """True when every pixel decodes (a truncated download still has a TIFF header)
+    and the raster holds a usable DEM (a blank export is a valid TIFF)."""
     from rasterio.errors import RasterioError
     from rasterio.io import MemoryFile
 
@@ -84,9 +126,9 @@ def _readable_tiff(payload):
         return False
     try:
         with MemoryFile(payload) as memfile, memfile.open() as dataset:
-            dataset.read(1)
+            dem_coverage(dataset.read(1), dataset.nodata)
         return True
-    except RasterioError:
+    except (RasterioError, UnusableDEM):
         return False
 
 
@@ -106,7 +148,7 @@ def fetch_dem_image_server(bbox, resolution=10, retries=3, backoff=5.0,
 
     payload = cache_path.read_bytes() if cache_path.exists() else None
     if payload is not None and not _readable_tiff(payload):
-        print(f"  [cache] discarding unreadable DEM export {cache_path.name}")
+        print(f"  [cache] discarding unusable DEM export {cache_path.name}")
         payload = None
     last_err = None
     for attempt in range(1, retries + 1):
@@ -120,7 +162,7 @@ def fetch_dem_image_server(bbox, resolution=10, retries=3, backoff=5.0,
             payload = response.content
             if not _readable_tiff(payload):
                 raise RuntimeError(
-                    f"3DEP ImageServer returned non-TIFF payload ({len(payload)} bytes)"
+                    f"3DEP ImageServer returned no usable DEM ({len(payload)} bytes)"
                 )
             tmp_path = cache_path.with_name(f"{cache_path.name}.{os.getpid()}.tmp")
             tmp_path.write_bytes(payload)
@@ -164,7 +206,10 @@ def fetch_dem(bbox, resolution=10, retries=4, backoff=5.0, utm_crs=UTM_CRS):
     dem = None
     for attempt in range(1, retries + 1):
         try:
-            dem = py3dep.get_map("DEM", bbox, resolution=resolution, crs=WGS84)
+            with _hyriver_cache_bypassed(isinstance(last_err, UnusableDEM)):
+                answer = py3dep.get_map("DEM", bbox, resolution=resolution, crs=WGS84)
+            dem_coverage(answer.values, answer.rio.nodata)
+            dem = answer
             break
         except Exception as e:
             last_err = e

@@ -1006,3 +1006,160 @@ def test_configured_border_regions_carry_their_neighbours():
                           "scripts", "regions.json")).read())["regions"]}
     assert cfg["washington-dc"]["source_states"] == ["DC", "MD", "VA"]
     assert cfg["lexington-ky"]["name"] == "Lexington, KY"
+
+
+# ── zero regions, worker crashes, config rebuilds ────────────────────
+
+_ZERO_REGION = {"slug": "t", "name": "T, NC", "state": "NC", "tier": "town",
+                "bbox": [-79.0, 35.9, -78.98, 35.92], "center": [-78.99, 35.91],
+                "utm_epsg": 32617, "flood_method": "none", "notes": "n",
+                "width_curve": {"code": "AHI", "source": "Bieger"}}
+_DEFAULTS = {"resolution_m": 10, "threshold_cells": 20000, "spacing_m": 200,
+             "sensitivity_n": 2, "seed": 1}
+
+
+def _stub_pipeline(monkeypatch, tmp_path, elevation, cands=None):
+    import numpy as np
+    import core.pipeline as pipeline
+    import scripts.run_regions as rr
+    hydrology = (None, None, np.full((20, 20), 7), elevation, (10.0, 0, 0, 0, -10.0, 0))
+    monkeypatch.setattr(pipeline, "fetch_dem", lambda *a, **k: None)
+    monkeypatch.setattr(pipeline, "process_hydrology", lambda *a, **k: hydrology)
+    monkeypatch.setattr(rr, "run_pipeline", lambda **k: (None, cands, hydrology))
+    monkeypatch.setattr(rr, "_configure_osmnx", lambda: None)
+    monkeypatch.setattr(rr, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(rr, "WORK_DIR", tmp_path / "work")
+    return rr
+
+
+def test_no_streams_is_a_zero_only_on_a_usable_dem(tmp_path, monkeypatch):
+    import numpy as np
+    from core.pipeline import UnusableDEM
+    good = np.add.outer(np.arange(20.0), np.arange(20.0))
+    rr = _stub_pipeline(monkeypatch, tmp_path, good)
+    entry = rr.run_region(dict(_ZERO_REGION), _DEFAULTS)
+    assert entry["status"] == "ok" and entry["site_count"] == 0
+    doc = json.loads((tmp_path / "out" / "t.geojson").read_text())
+    assert doc["provenance"]["dem"] == {"finite_fraction": 1.0,
+                                        "max_accumulation_cells": 7}
+    (tmp_path / "out" / "t.geojson").unlink()
+    for bad in (good * np.nan, good * 0):
+        rr = _stub_pipeline(monkeypatch, tmp_path, bad)
+        with pytest.raises(UnusableDEM):
+            rr.run_region(dict(_ZERO_REGION), _DEFAULTS)
+        assert not (tmp_path / "out" / "t.geojson").exists()
+
+
+def test_hard_gate_zero_names_every_gate_and_counts_navigable(tmp_path, monkeypatch):
+    import numpy as np
+    from shapely.geometry import Point
+    cands = gpd.GeoDataFrame({"navigable_dist_m": [40.0, 900.0]},
+                             geometry=[Point(0, 0), Point(1, 1)], crs="EPSG:32617")
+    rr = _stub_pipeline(monkeypatch, tmp_path, np.zeros((20, 20)), cands)
+    monkeypatch.setattr(rr, "stream_mask_union", lambda r: Point(0, 0).buffer(10))
+    monkeypatch.setattr(rr, "wire_region_parameters", lambda c, r: (c, {}))
+    monkeypatch.setattr(rr, "sensitivity_analysis", lambda w, **k: w.iloc[0:0])
+    entry = rr.run_region(dict(_ZERO_REGION), _DEFAULTS)
+    assert "(velocity/width/ownership/navigability)" in entry["zero_reason"]
+    doc = json.loads((tmp_path / "out" / "t.geojson").read_text())
+    assert doc["provenance"]["gated_navigable"] == 1
+
+
+def test_killed_worker_is_a_failure_and_is_retried(tmp_path, monkeypatch, capsys):
+    import types
+    import scripts.run_regions as rr
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "t.geojson").write_text(json.dumps({"features": []}))
+    (tmp_path / "cfg.json").write_text(json.dumps(
+        {"defaults": _DEFAULTS, "regions": [_ZERO_REGION]}))
+    monkeypatch.setattr(rr, "_ROOT", str(tmp_path))
+    monkeypatch.setattr(rr, "OUT_DIR", out)
+    monkeypatch.setattr(rr, "INDEX", out / "index.json")
+    monkeypatch.setattr(rr, "CONFIG", tmp_path / "cfg.json")
+    rr.save_index({"regions": [{"slug": "t", "status": "ok", "site_count": 3}]})
+    runs = []
+    monkeypatch.setattr("subprocess.run", lambda cmd, **k: (
+        runs.append(cmd), types.SimpleNamespace(returncode=-9))[1])
+    rr.supervise(types.SimpleNamespace(tier=None, limit=None, timeout=60, pace=0,
+                                       jitter=0, no_retry=False, force=True))
+    assert len(runs) == 2                                # first try + retry pass
+    entry = rr.load_index()["regions"][0]
+    assert entry["status"] == "ok" and entry["site_count"] == 3      # still served
+    assert entry["rerun_failed"] == "failed: worker exit -9"
+    assert "1 failed: ['t']" in capsys.readouterr().out
+
+
+def test_nc_config_rebuild_keeps_what_later_steps_added(tmp_path, monkeypatch):
+    import scripts.build_nc_config as nc
+    places = [{"geoid": str(i), "name": n, "lsad": "43", "aland_km2": 4.0, "lat": lat,
+               "lon": -78.0, "population": pop}
+              for i, (n, lat, pop) in enumerate([("Alpha", 35.0, 900), ("Beta", 35.5, 800)])]
+    monkeypatch.setattr(nc, "CONFIG", tmp_path / "cfg.json")
+    monkeypatch.setattr(nc, "load_places", lambda: [dict(p) for p in places])
+    monkeypatch.setattr(nc, "join_population", lambda t: t)
+    monkeypatch.setattr(nc, "load_provinces", lambda: [])
+    monkeypatch.setattr(nc, "classify", lambda *a: "Coastal Plain")
+    monkeypatch.setattr(sys, "argv", ["build_nc_config.py"])
+    metro = {"slug": "metro", "bbox": [-80.0, 36.0, -79.9, 36.1]}
+    nc.CONFIG.write_text(json.dumps({"regions": [metro]}))
+    nc.main()
+    cfg = json.loads(nc.CONFIG.read_text())
+    assert [r["slug"] for r in cfg["regions"]] == ["metro", "alpha", "beta"]
+    alpha = cfg["regions"][1]
+    alpha.update(source_states=["NC", "SC"], flood_method="sir2014_hr4",
+                 i24h50y_in=7.5, notes="NC Coastal Plain (HR4)")
+    # Later tiers sit on top of a town and after it in the file.
+    cfg["regions"].append({"slug": "cdp", "tier": "cdp", "bbox": alpha["bbox"]})
+    nc.CONFIG.write_text(json.dumps(cfg, indent=1) + "\n")
+    before = nc.CONFIG.read_text()
+    nc.main()
+    assert nc.CONFIG.read_text() == before
+
+
+def test_flood_note_keeps_place_text(config):
+    from scripts.build_flood_config import note_suffix
+    assert note_suffix({"tier": "town", "merged_places": ["A", "B"]}) == (
+        "; merged nearby towns: A, B")
+    assert note_suffix({"tier": "town"}) == ""
+    for r in config["regions"]:
+        if r.get("tier") in ("town", "cdp"):
+            assert r["notes"].endswith(note_suffix(r)), r["slug"]
+
+
+# ── what may name a river ────────────────────────────────────────────
+
+def test_structures_never_name_a_river(monkeypatch):
+    import scripts.add_river_names as arn
+    line = [{"lon": -78.9, "lat": 36.0}, {"lon": -78.8, "lat": 36.0}]
+    kinds = ["stream", "river", "fairway", "dam", "weir", "pressurised", "dock",
+             "lock_gate", "link", "fish_pass", "boatyard", "fuel", "put_in",
+             "floodgate", "flow_control"]
+    monkeypatch.setattr(arn, "_cached_elements", lambda q, kind: [
+        {"geometry": line, "tags": {"waterway": k, "name": k}} for k in kinds])
+    assert [w[0] for w in arn.named_waterways((-79, 35.9, -78.8, 36.1))] == [
+        "stream", "river", "fairway"]
+
+
+@pytest.mark.parametrize("source", ["osm", "nhd"])
+def test_unnamed_creeks_are_drawn_without_any_named_river(tmp_path, monkeypatch, source):
+    import scripts.add_river_names as arn
+    line = [(-78.905, 36.000), (-78.885, 36.000)]
+    monkeypatch.setattr(arn, "named_waterways", lambda bbox: [])
+    monkeypatch.setattr(arn, "all_waterways", lambda bbox:
+                        [("", line, _SURFACE)] if source == "osm" else [])
+    monkeypatch.setattr(arn, "named_flowlines_nhd", lambda bbox: [
+        ("", {"type": "LineString", "coordinates": line})] if source == "nhd" else [])
+    monkeypatch.setattr(arn, "REGIONS", tmp_path)
+    (tmp_path / "r.geojson").write_text(json.dumps({
+        "type": "FeatureCollection",
+        "region": {"bbox": [-79.0, 35.9, -78.8, 36.1], "utm_epsg": 32617},
+        "features": [{"type": "Feature",
+                      "geometry": {"type": "Point", "coordinates": [-78.9, 36.0005]},
+                      "properties": {"segment_id": 1}}]}))
+    _slug, n, named, status, stats = arn.add_names("r")
+    assert (n, named, status, stats["snap_unnamed"]) == (1, 0, "ok", 1)
+    out = json.loads((tmp_path / "r.geojson").read_text())
+    assert len(out["streams"]["features"]) == 1
+    assert out["features"][0]["properties"]["river_name"] is None
+    assert out["features"][0]["properties"]["on_unnamed_waterway"] is True

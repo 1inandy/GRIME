@@ -171,10 +171,56 @@ def test_nbi_parses_decimal_degrees(monkeypatch):
 
 # ── ECHO NPDES/CSO: active outfalls and real-zero semantics ──
 
+def _zip_bytes():
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("outfalls.csv", "A\n1\n")
+    return buf.getvalue()
+
+
+class _EchoReply:
+    status_code = 200
+
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def iter_content(self, size):
+        yield self.body
+
+
+@pytest.mark.parametrize("cached", [None, b"<html>maintenance</html>"])
+def test_echo_keeps_only_a_real_zip(monkeypatch, tmp_path, cached):
+    monkeypatch.setattr(rs, "_ECHO_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(rs.time, "sleep", lambda s: None)
+    if cached:
+        (tmp_path / "x.zip").write_bytes(cached)
+    replies = [b"<html>maintenance</html>", _zip_bytes()]
+    monkeypatch.setattr(rs.requests, "get", lambda *a, **k: _EchoReply(replies.pop(0)))
+    got = rs.echo_bulk_download("https://echo.test/x.zip", "x.zip")
+    assert got.read_bytes() == _zip_bytes() and replies == []
+    assert [p.name for p in tmp_path.iterdir()] == ["x.zip"]
+
+
+def test_echo_gives_up_without_storing_a_bad_reply(monkeypatch, tmp_path):
+    monkeypatch.setattr(rs, "_ECHO_CACHE_DIR", tmp_path)
+    monkeypatch.setattr(rs.time, "sleep", lambda s: None)
+    monkeypatch.setattr(rs.requests, "get", lambda *a, **k: _EchoReply(b"<html>"))
+    assert rs.echo_bulk_download("https://echo.test/x.zip", "x.zip") is None
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_echo_bulk_download_reuses_stable_named_cache(monkeypatch, tmp_path):
     monkeypatch.setattr(rs, "_ECHO_CACHE_DIR", tmp_path)
     cached = tmp_path / "npdes_outfalls_layer.zip"
-    cached.write_bytes(b"already downloaded")
+    cached.write_bytes(_zip_bytes())
     monkeypatch.setattr(
         rs.requests, "get",
         lambda *a, **k: pytest.fail("stable cache hit must not re-download"))

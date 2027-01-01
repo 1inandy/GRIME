@@ -809,7 +809,9 @@ def wire_region_parameters(cands, region):
         "flow_velocity_ms": "Manning (region DEM/D8) blended with EROM continuity (shipped M4 logic)",
         "velocity_feasibility": "shipped step curve on the computed velocity",
         "stream_order": "DEM stream-network confluence heuristic (pipeline)",
-        "catchment_area_km2": "DEM flow accumulation (pipeline)",
+        "catchment_area_km2": (
+            "DEM flow accumulation (pipeline), computed inside the region box; a "
+            "lower bound for streams that enter the box from outside"),
         "estuary_dist_km": f"haversine to region ref: {est['label']}",
         "beach_dist_km": f"haversine to region ref: {bch['label']}",
         "tourism_amenity_density": "OSM leisure/tourism features per 2 km radius",
@@ -908,15 +910,17 @@ def source_failures(fetched):
     return sorted(name for name, result in fetched.items() if result is None)
 
 
-def write_zero_region(region, pre_gate, reason, mask_stats=None):
+def write_zero_region(region, pre_gate, reason, mask_stats=None, extra=None):
     """Write a valid, empty region file + return an index entry for a town that
     yielded no deployable site. This is a CORRECT outcome (recorded, not retried),
-    never a reason to loosen a gate or fabricate a site."""
+    never a reason to loosen a gate or fabricate a site. `extra` adds audit fields
+    to the provenance block."""
     slug = region["slug"]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     provenance = {"n_parameters": len(ALL_PARAMS), "varying": [], "constant": [],
                   "parameters": {}, "hard_gate_removed": pre_gate,
-                  "candidates_pre_gate": pre_gate, "zero_reason": reason}
+                  "candidates_pre_gate": pre_gate, "zero_reason": reason,
+                  **(extra or {})}
     if mask_stats is not None:
         provenance["stream_mask"] = {
             "buffer_m": STREAM_MASK_BUFFER_M,
@@ -961,7 +965,7 @@ def run_region(region, defaults):
     log(slug, f"pipeline: DEM->streams->candidates (bbox={region['bbox']}, {utm})")
     # Fetch + condition the DEM once; we keep the hydrology tuple because the
     # wiring stage needs dem/fdir/transform for velocity and bank slope.
-    from core.pipeline import fetch_dem, process_hydrology
+    from core.pipeline import dem_coverage, fetch_dem, process_hydrology
     dem = fetch_dem(tuple(region["bbox"]), resolution=defaults["resolution_m"], utm_crs=utm)
     hydrology = process_hydrology(dem, tuple(region["bbox"]))
     grid, fdir, acc, elevation, transform = hydrology
@@ -974,8 +978,12 @@ def run_region(region, defaults):
     if cands is None or len(cands) == 0:
         # A small/rural town with no waterway above the ~2 km² channel threshold
         # is a CORRECT zero result — record it, don't retry, don't loosen the gate.
+        # dem_coverage raises on an unusable DEM, which is a failure, not a zero.
+        dem_stats = {"finite_fraction": round(dem_coverage(elevation), 4),
+                     "max_accumulation_cells": int(np.nanmax(np.asarray(acc)))}
         return write_zero_region(region, 0,
-            "no waterway above the 2 km² channel threshold in this bbox")
+            "no waterway above the 2 km² channel threshold in this bbox",
+            extra={"dem": dem_stats})
     log(slug, f"candidates: {len(cands)}")
 
     # ── STREAM MASK: confine candidates to real mapped waterways ──
@@ -1009,13 +1017,17 @@ def run_region(region, defaults):
     scored = scored.reset_index(drop=True)
     scored["rank"] = scored.index + 1
     gated_out = n_before - len(scored)
+    # auditable navigability exclusions (Phase 3 gate)
+    gated_navigable = int((wired["navigable_dist_m"] <= NAVIGABLE_GATE_M).sum()
+                          if "navigable_dist_m" in wired.columns else 0)
     if len(scored) == 0:
         # Every candidate failed the shipped hard gates (too fast / too wide /
-        # confirmed private). Also a correct zero — never loosen a gate.
+        # confirmed private / on a navigable waterway). Also a correct zero — never loosen a gate.
         return write_zero_region(region, n_before,
             f"all {n_before} candidate sites removed by the hard gates "
-            "(velocity/width/ownership) — no deployable site in this bbox",
-            mask_stats={"pre_mask": n_pre_mask, "removed": mask_removed})
+            "(velocity/width/ownership/navigability) — no deployable site in this bbox",
+            mask_stats={"pre_mask": n_pre_mask, "removed": mask_removed},
+            extra={"gated_navigable": gated_navigable})
     log(slug, f"scored {len(scored)}/{n_before} sites (hard gates removed {gated_out}); "
               f"composite {scored['composite_score'].min():.1f}-{scored['composite_score'].max():.1f}")
 
@@ -1052,10 +1064,7 @@ def run_region(region, defaults):
         "provenance": {"n_parameters": len(ALL_PARAMS), "varying": varying,
                        "constant": constant, "parameters": prov,
                        "hard_gate_removed": gated_out, "candidates_pre_gate": n_before,
-                       # auditable navigability exclusions (Phase 3 gate)
-                       "gated_navigable": int(
-                           (wired["navigable_dist_m"] <= NAVIGABLE_GATE_M).sum()
-                           if "navigable_dist_m" in wired.columns else 0),
+                       "gated_navigable": gated_navigable,
                        "stream_mask": {"buffer_m": STREAM_MASK_BUFFER_M,
                                        "sources": ["osm-overpass (all waterway ways)",
                                                    "usgs-nhdplus flowlines"],
@@ -1233,14 +1242,19 @@ def supervise(args):
         # Only regions that are not done get here, so an existing file is stale.
         if getattr(args, "force", False) or (OUT_DIR / f"{slug}.geojson").exists():
             cmd.append("--force")
+        reg = next(x for x in cfg["regions"] if x["slug"] == slug)
         try:
             r = subprocess.run(cmd, timeout=timeout)
-            return r.returncode == 0
         except subprocess.TimeoutExpired:
             log(slug, f"TIMEOUT after {timeout}s — killed, will retry")
-            reg = next(x for x in cfg["regions"] if x["slug"] == slug)
             upsert_failure(reg, f"failed: timeout>{timeout}s")
             return False
+        if r.returncode != 0:
+            # The worker records its own exceptions and exits 0, so this one was
+            # killed before it could write anything.
+            upsert_failure(reg, f"failed: worker exit {r.returncode}")
+            return False
+        return True
 
     pending = [r for r in regions if not already_done(r["slug"])]
     print(f"[supervisor] {len(regions)} in scope · {len(regions)-len(pending)} already done · "

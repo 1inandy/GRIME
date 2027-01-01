@@ -39,6 +39,16 @@ SANDHILLS_SLUGS = {
 }
 
 
+def note_suffix(region):
+    """The place text the config builders append to a region's note, from fields."""
+    cdp = region.get("tier") == "cdp"
+    suffix = " (unincorporated census-designated place)" if cdp else ""
+    if region.get("merged_places"):
+        suffix += (f"; merged nearby {'places' if cdp else 'towns'}: "
+                   f"{', '.join(region['merged_places'])}")
+    return suffix
+
+
 def main():
     with open(CONFIG) as f:
         doc = json.load(f)
@@ -59,10 +69,7 @@ def main():
         if r["slug"] in SANDHILLS_SLUGS:
             base += ("; straddles the SIR Sand Hills strip (HR3 not separable "
                      "under DEQ 3-province physiography — HR4 applied, noted)")
-        # keep any "; merged nearby towns: ..." suffix from the original note
-        old = r.get("notes", "")
-        suffix = old[old.index("; merged nearby towns:"):] if "; merged nearby towns:" in old else ""
-        r["notes"] = base + suffix
+        r["notes"] = base + note_suffix(r)
         updated += 1
         print(f"  {r['slug']:24s} I24H50Y = {r['i24h50y_in']:.2f} in")
 

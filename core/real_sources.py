@@ -217,11 +217,12 @@ def echo_bulk_download(url, filename, retries=3, timeout=180, backoff=5.0):
     ECHO updates these national exports in place, so their official filename is
     more useful provenance than the generic URL-hash cache. The caller owns the
     adjacent ``PROVENANCE.txt`` receipt; this helper only preserves download-on-
-    miss behavior and returns ``None`` after exhausted retries.
+    miss behavior and returns ``None`` after exhausted retries. Only a real ZIP
+    is stored or reused: ECHO can answer HTTP 200 with an HTML notice.
     """
     _ECHO_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     destination = _ECHO_CACHE_DIR / filename
-    if destination.exists() and destination.stat().st_size > 0:
+    if destination.exists() and zipfile.is_zipfile(destination):
         return destination
     if _offline_miss():
         return None
@@ -237,6 +238,9 @@ def echo_bulk_download(url, filename, retries=3, timeout=180, backoff=5.0):
                     for chunk in response.iter_content(1 << 20):
                         if chunk:
                             stream.write(chunk)
+                if not zipfile.is_zipfile(partial):
+                    partial.unlink()
+                    raise ValueError("the reply is not a ZIP archive")
                 partial.replace(destination)
                 return destination
         except Exception as exc:
