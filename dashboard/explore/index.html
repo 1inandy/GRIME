@@ -9,7 +9,7 @@
 <link href="https://api.mapbox.com/mapbox-gl-js/v3.4.0/mapbox-gl.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#1E1B12; --panel: #2A2518; --card:  #352E1E; --hover: #3D3622; --bdr: #4A4330; --t:#e8e2d4; --td:  #a89c82; --tb:    #f5f0e4; --acc:   #58B09C; --accd:  rgba(88, 176, 156, 0.15); --gen:   #f97316; --flow:  #3b82f6; --imp:   #8b5cf6; --feas:  #10b981; --mono:  'JetBrains Mono', monospace; --sans:  'DM Sans', -apple-system, sans-serif; }
+:root { --bg:#1E1B12; --panel: #2A2518; --card:  #352E1E; --hover: #3D3622; --bdr: #4A4330; --t:#e8e2d4; --td:  #a89c82; --tb:    #f5f0e4; --acc:   #58B09C; --on-acc:#04121f; --accd:  rgba(88, 176, 156, 0.15); --gen:   #f97316; --flow:  #3b82f6; --imp:   #8b5cf6; --feas:  #10b981; --mono:  'JetBrains Mono', monospace; --sans:  'DM Sans', -apple-system, sans-serif; }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden}
 body{font-family:var(--sans);background:var(--bg);color:var(--t)}
@@ -17,12 +17,15 @@ body{font-family:var(--sans);background:var(--bg);color:var(--t)}
 /* ── LAYOUT: header on top, sidebar+map below ── */
 #app{display:flex;flex-direction:column;height:100vh;visibility:hidden}
 #app.ready{visibility:visible}
-#header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 24px;background:var(--panel);border-bottom:1px solid var(--bdr);z-index:10}
+#header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--panel);border-bottom:1px solid var(--bdr);z-index:10}
 #header h1{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--tb)}
 #header h1 span{color:var(--acc)}
-.hm{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--td);font-family:var(--mono)}
+.hm{display:flex;align-items:center;gap:12px;min-width:0;font-size:12px;color:var(--td);font-family:var(--mono)}
 .hm button{background:rgba(255,255,255,0.08);border:1px solid var(--bdr);color:var(--td);padding:3px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-family:var(--mono)}
 .hm button:hover{background:rgba(255,255,255,0.15);color:var(--t)}
+.hm button,.hm a,.hm span{white-space:nowrap}
+#info{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #content{flex:1 1 0;display:flex;min-height:0}
 #sidebar{width:380px;flex:0 0 380px;background:var(--panel);border-right:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden}
 .sec{padding:14px 18px;border-bottom:1px solid var(--bdr);flex:0 0 auto}
@@ -61,7 +64,8 @@ body{font-family:var(--sans);background:var(--bg);color:var(--t)}
 .pchip-l{font-size:8px;text-transform:uppercase;letter-spacing:.5px;color:var(--td)}
 .pchip-v{font-family:var(--mono);font-weight:600;font-size:12px;color:var(--tb)}
 /* per-chip data-source tags: EST = instant model estimate, OSM = real
-   OpenStreetMap tag, LIVE = real pipeline value */
+   OpenStreetMap tag, LIVE = real pipeline value, DEFAULT = model default used
+   where the site has no measurement */
 .src{float:right;font-size:7.5px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:3px;background:rgba(245,158,11,.15);color:#f59e0b;cursor:help}
 .src.osm{background:rgba(34,197,94,.15);color:#22c55e}
 .src.live{background:rgba(34,211,238,.15);color:#22d3ee}
@@ -90,7 +94,7 @@ body{font-family:var(--sans);background:var(--bg);color:var(--t)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ── Beige / light theme ── */
-body.theme-light { --bg:    #F0EDE6; --panel: #FAF8F4; --card:  #E8E4DC; --hover: #DDD8CE; --bdr:   #C8C2B5; --t:     #2C2A1E; --td:    #625B4F; --tb:    #1A1810; --acc:   #2D8C7A; --accd:  rgba(45, 140, 122, 0.12); --gen:   #c2410c; --flow:  #1d4ed8; --imp:   #7e22ce; --feas:  #15803d; --mono:  'JetBrains Mono', monospace; --sans:  'DM Sans', -apple-system, sans-serif; }
+body.theme-light { --bg:    #F0EDE6; --panel: #FAF8F4; --card:  #E8E4DC; --hover: #DDD8CE; --bdr:   #C8C2B5; --t:     #2C2A1E; --td:    #625B4F; --tb:    #1A1810; --acc:   #1F6F60; --on-acc:#fff; --accd:  rgba(45, 140, 122, 0.12); --gen:   #c2410c; --flow:  #1d4ed8; --imp:   #7e22ce; --feas:  #15803d; --mono:  'JetBrains Mono', monospace; --sans:  'DM Sans', -apple-system, sans-serif; }
 body.theme-light .hm button{background:rgba(0,0,0,0.04);border-color:var(--bdr);color:var(--td)}
 body.theme-light .hm button:hover{background:rgba(0,0,0,0.08);color:var(--t)}
 body.theme-light .hm button.active{background:var(--accd);color:var(--acc);border-color:var(--acc)}
@@ -100,6 +104,9 @@ body.theme-light #loading{background:var(--panel);border-color:var(--bdr);color:
 body.theme-light .site-detail{background:rgba(250,248,244,.95);box-shadow:0 16px 44px rgba(44,42,30,.18)}
 body.theme-light .est-banner{color:#92400e}
 body.theme-light .real-banner{color:#0e6a84}
+body.theme-light .src{color:#92400e}
+body.theme-light .src.osm{color:#166534}
+body.theme-light .src.live{color:#0e6a84}
 body.theme-light .r1{background:linear-gradient(135deg,#d4a017,#b8860b);color:#fff}
 body.theme-light .r2{background:linear-gradient(135deg,#a8a29e,#78716c);color:#fff}
 body.theme-light .r3{background:linear-gradient(135deg,#b45309,#92400e);color:#fff}
@@ -121,11 +128,15 @@ body.theme-light .hm button.active{border-color:var(--acc)!important}
 @media(max-width:760px){
   #content{flex-direction:column}
   #sidebar{width:100%;flex:0 0 42vh;border-right:none;border-bottom:1px solid var(--bdr)}
+  /* With a city open the sidebar scrolls as one, so the ranked sites stay reachable. */
+  #sidebar:has(#city-view.vis){overflow-y:auto}
+  #sidebar:has(#city-view.vis) #stats{display:none}
+  #city-view{flex:none;overflow:visible}
   .site-detail{top:auto;bottom:12px;left:12px;width:calc(100% - 24px);max-height:calc(60% - 12px)}
   #header{padding:8px 12px;flex-wrap:wrap;gap:6px}
   .hm{flex-wrap:wrap;gap:6px;width:100%}
-  .hm button,.hm a{white-space:nowrap;padding:3px 8px!important}
-  #info{order:9;flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hm button,.hm a{padding:3px 8px!important}
+  #info{order:9;flex:1 0 100%}
 }
 /* Spinners keep turning: they are the only sign that a load is in progress. */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
@@ -139,8 +150,8 @@ body.theme-light .hm button.active{border-color:var(--acc)!important}
   <div class="hm">
     <span id="info">—</span>
     <a href="../docs/" style="font-family:var(--mono);font-size:11px;color:var(--td);text-decoration:none;letter-spacing:.04em;padding:3px 10px;border:1px solid var(--bdr);border-radius:6px;transition:all .15s" onmouseover="this.style.color=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();this.style.borderColor=this.style.color" onmouseout="this.style.color='';this.style.borderColor=''">Docs</a>
-    <button id="ww-toggle" title="Toggle OpenStreetMap waterway overlay">Waterways</button>
-    <button id="style-toggle" class="active">Satellite ✓</button>
+    <button id="ww-toggle" aria-pressed="false" title="Toggle OpenStreetMap waterway overlay">Waterways</button>
+    <button id="style-toggle" class="active" aria-pressed="true">Satellite ✓</button>
     <button id="theme-toggle">Light theme</button>
     <span style="color:var(--feas)">● v4</span>
   </div>
@@ -150,13 +161,13 @@ body.theme-light .hm button.active{border-color:var(--acc)!important}
     <div class="sec">
       <button id="back-btn">← All cities</button>
       <h3 id="sidebar-title">Global coverage</h3>
-      <input type="text" id="search" placeholder="Search cities, countries..." aria-label="Search cities" autocomplete="off">
+      <input type="text" id="search" placeholder="Search places, countries..." aria-label="Search places" autocomplete="off">
       <div class="stat-row" id="stats"></div>
     </div>
     <div id="place-list"></div>
     <div id="city-view"></div>
   </div>
-  <div id="map-wrap"><div id="map"></div><div id="site-detail" class="site-detail"></div><div id="load-pill"><div class="mini-spinner"></div><span id="load-pill-text">Loading more streams…</span></div></div>
+  <div id="map-wrap"><div id="map"></div><div id="site-detail" class="site-detail" role="region" aria-label="Site details"></div><div id="site-status" class="sr-only" role="status"></div><div id="load-pill"><div class="mini-spinner"></div><span id="load-pill-text">Loading more streams…</span></div></div>
 </div>
 </div>
 <script src="dashboard/config.js"></script>
@@ -300,6 +311,13 @@ function regionForPoint(lon,lat,foldedName){
   return nearest((regionLatBuckets[Math.floor(lat)]||[]).filter(inBox)).best;
 }
 
+// The scored region a listed place opens, if any. Every scored region is in the US,
+// and a border city's box can reach across it (Detroit's contains Windsor, Canada).
+function regionForPlace(p){
+  if(p.slug)return(regionsIndex||[]).find(r=>r.slug===p.slug)||null;
+  return p.c==='US'?regionForPoint(p.lo,p.la,p._f):null;
+}
+
 // Many scored towns have no places.json entry of their own, so searching their name
 // would not lead to them. Append an in-memory entry for each one; `slug` makes
 // openCity load that exact region. Runs once, when both datasets have arrived.
@@ -323,13 +341,20 @@ function appendRegionPlaces(){
         &&same.some(q=>q!==p&&!q.slug&&home(q)===home(p)));
       if(twin){twin.slug=slug;twin.st=st;return}
     }
-    const e={n,_f,c:'US',p:0,la:r.center[1],lo:r.center[0],st};
+    const e={n,_f,_k:searchKey(_f),c:'US',p:0,la:r.center[1],lo:r.center[0],st};
     if(slug)e.slug=slug;
     extra.push(e);
   };
   for(const r of regionsIndex)add(r,r.slug,p=>(regionForPoint(p.lo,p.la,p._f)||{}).slug===r.slug);
   // Towns scored with zero sites open through the on-demand path, like any other city.
   for(const r of regionsNoSites)add(r,null,p=>p.lo>=r.bbox[0]&&p.lo<=r.bbox[2]&&p.la>=r.bbox[1]&&p.la<=r.bbox[3]);
+  // places.json has no state. A place its own-name region covers takes that region's,
+  // kept apart from `st`, which marks the entries added or adjusted above.
+  for(const p of places){
+    if(p.c!=='US'||p.st)continue;
+    const r=regionForPlace(p);
+    if(r&&r.state&&regionBaseName(r)===p._f)p.rs=r.state;
+  }
   places=places.concat(extra);
   if(activeCityIdx>=0||!map)return;
   const src=map.getSource('places');
@@ -385,28 +410,31 @@ function bakedStreamsToDraw(fc){
 
 // Map a real scored feature onto the exact shape the existing rendering reads.
 // `river_name` is baked into the region data (scripts/add_river_names.py: nearest
-// named OSM waterway ≤300 m), so real river names show instantly without depending
+// named waterway within 1 km), so real river names show instantly without depending
 // on the browser's Overpass fetch. The riverKey is derived from that name so sites
 // on the same river group together (river-focus) and light up when the OSM rivers
-// draw. Sites with no named waterway keep a "Segment N" label.
+// draw. A site the bake did not snap onto that river (no snap_dist_m: it lies more
+// than 150 m away) is on another channel, so it is labelled "near" the river and kept
+// out of its group. Sites with no named waterway keep a "Segment N" label.
 function regionFeatureToCandidate(f,i){
   const p=f.properties||{};
   const fmt=(v,d)=>(v==null||isNaN(+v))?'—':(+v).toFixed(d);
-  const rn=(p.river_name||'').trim();
+  const rn=(p.river_name||'').trim(),onRiver=rn&&p.snap_dist_m!=null;
   // No named waterway within 1 km, but the site sits on a real UNNAMED mapped
   // channel (snapped onto it) → say so instead of a bare segment id.
   const segLabel=p.on_unnamed_waterway
     ?('Unnamed creek (seg '+(p.segment_id!=null?p.segment_id:i)+')')
     :('Segment '+(p.segment_id!=null?p.segment_id:i));
   return{id:i,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1],
-    stream:rn||segLabel,streamWidth:+p.channel_width_m||5,
-    waterway:'stream',riverKey:rn?rn.toLowerCase():'__region_'+i,upstreamFrac:0,order:p.stream_order||2,
+    stream:onRiver?rn:rn?'Unnamed creek near '+rn:segLabel,streamWidth:+p.channel_width_m||5,
+    riverKey:onRiver?rn.toLowerCase():'__region_'+i,upstreamFrac:0,order:p.stream_order||2,
     streamIdx:-1,coordIdx:0,wayOrder:-1,isPortal:false,
     composite:+(+p.composite_score||0).toFixed(1),gen:+(+p.generation_score||0).toFixed(1),
     flow:+(+p.flow_score||0).toFixed(1),impact:+(+p.impact_score||0).toFixed(1),
     feas:+(+p.feasibility_score||0).toFixed(1),
     pop_d:fmt(p.population_density,0),imp_pct:fmt(p.impervious_pct,1),
     vel:fmt(p.flow_velocity_ms,2),mq:fmt(p.usgs_mean_q_cfs,1),
+    velDefault:p.usgs_mean_q_cfs==null&&p.flow_velocity_ms===0.5,   // shipped default, no flow data here
     stream_order:p.stream_order!=null?p.stream_order:'—',catch_km2:fmt(p.catchment_area_km2,1),
     ej:fmt(p.ej_index,2),road_m:fmt(p.road_access_m,0),width_m:fmt(p.channel_width_m,1),
     slope_deg:fmt(p.bank_slope_deg,1)};
@@ -558,8 +586,8 @@ function parseStreams(data,allowTidal){
       // Only inject portal candidates for meaningful parent waterways. A road
       // culvert under a backyard ditch is not a chokepoint worth surfacing.
       if(coords.length>=2&&PORTAL_PARENTS.has(ww)){
-        portalPoints.push({lon:coords[0][0],lat:coords[0][1],type:'entrance',stream:baseName,label,estWidth:estW,parentWw:ww});
-        portalPoints.push({lon:coords[coords.length-1][0],lat:coords[coords.length-1][1],type:'exit',stream:baseName,label,estWidth:estW,parentWw:ww});
+        portalPoints.push({osmId:el.id,lon:coords[0][0],lat:coords[0][1],type:'entrance',stream:baseName,label,estWidth:estW,parentWw:ww});
+        portalPoints.push({osmId:el.id,lon:coords[coords.length-1][0],lat:coords[coords.length-1][1],type:'exit',stream:baseName,label,estWidth:estW,parentWw:ww});
       }
       streams.push({osmId:el.id,name:baseName+' (culvert)',baseName,label,order,coords,estWidth:estW,waterway:ww,underground:true});
     }else{
@@ -862,7 +890,7 @@ function generateCandidates(streams,pop,cc,seed){
     allPositions.push({id:id++,lon:pt.lon,lat:pt.lat,
       stream:pt.stream+' ('+pt.type+')',label:pt.label?pt.label+' ('+pt.type+')':'',streamWidth:pt.estWidth,waterway:'culvert_portal',
       parentWw:pt.parentWw||'stream',
-      riverKey:riverKeyOf({baseName:pt.stream,name:pt.stream}),
+      riverKey:riverKeyOf({osmId:pt.osmId,baseName:pt.stream,name:pt.stream}),
       upstreamFrac:isEntrance?0.6:0.4,order:2,streamIdx:-1,coordIdx:0,wayOrder:-1,isPortal:true});
   }
 
@@ -1298,7 +1326,7 @@ function onStreamClick(e){
   const key=f.properties.riverKey;
   const name=f.properties.name||'Unnamed waterway';
   const baseName=name.replace(/\s*\(culvert\)$/,'').replace(/\s*\((entrance|exit)\)$/,'');
-  enterRiverFocus(key,baseName,e.lngLat);
+  enterRiverFocus(key,baseName,e.lngLat.wrap());   // a view across ±180° reports longitudes past it
 }
 
 async function enterRiverFocus(key,name,lngLat){
@@ -1309,6 +1337,7 @@ async function enterRiverFocus(key,name,lngLat){
   focusedRiverName=name;
   applyFocusPaint();
   renderCityView();
+  announceSite();
 
   // Skip the global river fetch for unnamed waterways — they're a single segment by design
   if(key.startsWith('__unnamed_')){
@@ -1366,10 +1395,13 @@ function flyToFocusedRiver(){
 
 function exitRiverFocus(){
   if(!focusedRiverKey)return;
+  const hadFocus=panelHasFocus();
   focusedRiverKey=null;
   focusedRiverName=null;
   applyFocusPaint();
   renderCityView();
+  announceSite();
+  if(hadFocus)focusRow(selectedCand);
 }
 
 // ═══ MAP ════════════════════════════════════════════════════════
@@ -1381,7 +1413,7 @@ const cursorReset=()=>map.getCanvas().style.cursor='';
 // missing token left the "Loading GRIME…" spinner up forever (the Map constructor
 // throws on an empty token), and an invalid/rejected token left a silently blank
 // app (style 401/403 → map never fires 'load' → world view never renders).
-function showFatalError(title,detail){
+function showFatalError(title,detail,canReload){
   const spin=document.getElementById('loading');
   if(spin)spin.style.display='none';
   let el=document.getElementById('fatal-error');
@@ -1394,7 +1426,8 @@ function showFatalError(title,detail){
   el.innerHTML=`<div style="max-width:400px;font-family:var(--mono)">
     <div style="font-size:30px;margin-bottom:14px">🗺️</div>
     <div style="font-size:16px;font-weight:600;color:var(--t);margin-bottom:10px">${esc(title)}</div>
-    <div style="font-size:12px;color:var(--td);line-height:1.7">${esc(detail)}</div></div>`;
+    <div style="font-size:12px;color:var(--td);line-height:1.7">${esc(detail)}</div>
+    ${canReload?'<button onclick="location.reload()" style="margin-top:16px;background:var(--acc);color:var(--on-acc);border:0;border-radius:6px;padding:7px 18px;font-weight:600;cursor:pointer">Reload</button>':''}</div>`;
 }
 
 async function initMap(){
@@ -1405,6 +1438,9 @@ async function initMap(){
     return false;
   }
   mapboxgl.accessToken=token;
+  // Shapes and orders Arabic and Hebrew river labels; fetched only when one is drawn.
+  mapboxgl.setRTLTextPlugin('https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-rtl-text/v0.2.3/mapbox-gl-rtl-text.js',
+    err=>{if(err)console.warn('RTL text plugin:',err)},true);
   try{
     map=new mapboxgl.Map({container:'map',style:'mapbox://styles/mapbox/satellite-streets-v12',center:[20,15],zoom:2,pitch:0,maxZoom:18});
     currentMapStyle='mapbox://styles/mapbox/satellite-streets-v12';
@@ -1595,6 +1631,10 @@ function _addMapLayersNow(){
   if(focusedRiverKey)applyFocusPaint();
 }
 
+// Share of the evaluated positions that were selected. The selection keeps at least 5
+// and at most 250, so this can differ from the configured percentile.
+const topPct=()=>pipelineStats&&pipelineStats.scored?Math.round(100*pipelineStats.deployed/pipelineStats.scored):null;
+
 // Header info line — counts DISTINCT site-bearing rivers actually drawn (a river
 // split across several ways/parts still counts once), not raw line segments.
 function updateCityInfo(name){
@@ -1608,13 +1648,14 @@ function updateCityInfo(name){
   // clause entirely if there genuinely isn't a named surface waterway yet.
   if(nSurface===0){
     const names=new Set();
-    for(const c of activeCandidates){const s=(c.stream||'');if(s&&!/^Segment /.test(s))names.add(s);}
+    for(const c of activeCandidates){const s=(c.stream||'');if(s&&!/^(Segment |Unnamed creek (\(seg |near ))/.test(s))names.add(s);}
     nSurface=names.size;
   }
   const surfaceInfo=nSurface>0?` · ${nSurface} surface rivers`:'';
   const portalInfo=nUnderground>0?` · ${nUnderground} culverts · ${nPortals} portals`:'';
   const modeInfo=activeRegionSlug?' · LIVE data':' · instant estimates';
-  document.getElementById('info').textContent=`${name||'Unknown'} · ${activeCandidates.length} nets${surfaceInfo}${portalInfo} · top ${pipelineStats?Math.round(pipelineStats.pctile*100):25}%${modeInfo}`;
+  const topInfo=activeRegionSlug||topPct()===null?'':` · top ${topPct()}%`;
+  document.getElementById('info').textContent=`${name||'Unknown'} · ${activeCandidates.length} nets${surfaceInfo}${portalInfo}${topInfo}${modeInfo}`;
 }
 
 // Frame the map to the current candidate set (used by the region fast path so
@@ -1687,7 +1728,7 @@ async function openCity(idx){
   // Show loading in sidebar
   document.getElementById('back-btn').classList.add('vis');
   document.getElementById('place-list').style.display='none';
-  document.getElementById('sidebar-title').textContent=`${p.n||'Unknown'}, ${p.st||p.c||''}`;
+  document.getElementById('sidebar-title').textContent=`${p.n||'Unknown'}, ${p.st||p.rs||p.c||''}`;
   document.getElementById('info').textContent=`${p.n||'Unknown'} · loading`;
   document.getElementById('city-view').classList.add('vis');
   const spin=msg=>document.getElementById('city-view').innerHTML=`<div style="padding:20px;text-align:center;color:var(--td);font-family:var(--mono);font-size:12px"><div style="margin-bottom:8px">${msg}</div><div style="width:24px;height:24px;border:3px solid var(--bdr);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto"></div></div>`;
@@ -1704,9 +1745,9 @@ async function openCity(idx){
   // even though the real data was ready. OSM rivers then load in the background
   // to draw the waterways and give each site its real river name.
   activeRegionSlug=null;activeRegionProv=null;
-  const index=await loadRegionsIndex();
+  await loadRegionsIndex();
   if(myToken!==openCityToken)return;
-  const cityRegion=p.slug?index.find(r=>r.slug===p.slug):regionForPoint(p.lo,p.la,p._f);
+  const cityRegion=regionForPlace(p);
   if(cityRegion){
     spin('Loading real scored sites…');
     // Guard pan-autoload while the region doc is in flight: on a slow network the
@@ -1725,8 +1766,7 @@ async function openCity(idx){
       activeRegionProv=doc.provenance||null;   // per-parameter live/fallback for the chips
       activeCandidates=doc.features.map(regionFeatureToCandidate);
       activeStreams=[];
-      pipelineStats={total:doc.features.length,scored:doc.features.length,deployed:doc.features.length,
-        pctile:1,streams:0,filtered:0,catchEff:0.65,portals:0};
+      pipelineStats={maskRemoved:cityRegion.mask_removed||0,gateRemoved:cityRegion.gate_removed||0};
       // BAKED GEOMETRY (preferred): the region file carries the merged waterway
       // lines (one clean line per site-bearing river, baked from OSM+NHD by
       // scripts/add_river_names.py). Render them directly — instant, reliable,
@@ -1764,7 +1804,20 @@ async function openCity(idx){
       });
       return;
     }
-    activeRegionSlug=null;activeRegionProv=null;   // region unavailable → unscored path below
+    // Real scores exist but did not arrive: say so rather than show estimates in their
+    // place. The flag keeps pan-autoload from adding them; Retry and navigation reset it.
+    initialFetchInFlight=true;
+    document.getElementById('info').textContent=`${p.n||'Unknown'} · scored data not loaded`;
+    document.getElementById('city-view').innerHTML=`
+      <div style="padding:24px 16px;text-align:center">
+        <div style="font-size:28px;margin-bottom:12px">📡</div>
+        <div style="font-size:14px;font-weight:500;color:var(--t);margin-bottom:8px">Scored data for this city could not be loaded</div>
+        <div style="font-size:12px;color:var(--td);line-height:1.6">
+          ${esc(p.n||'This location')} has pipeline-scored sites, but the request for them failed.<br><br>
+          <button onclick="retryCity()" style="background:var(--acc);color:var(--on-acc);border:0;border-radius:6px;padding:7px 18px;font-weight:600;cursor:pointer">Retry</button>
+        </div>
+      </div>`;
+    return;
   }
 
   // ── UNSCORED CITY: original Overpass-first path (unchanged behavior) ─────
@@ -1802,7 +1855,7 @@ async function openCity(idx){
         <div style="font-size:12px;color:var(--td);line-height:1.6">
           The Overpass river query failed or was rate-limited — this is a network
           condition, <strong>not</strong> evidence that ${esc(p.n||'this location')} has no rivers.<br><br>
-          <button onclick="retryCity()" style="background:var(--acc);color:#04121f;border:0;border-radius:6px;padding:7px 18px;font-weight:600;cursor:pointer">Retry</button>
+          <button onclick="retryCity()" style="background:var(--acc);color:var(--on-acc);border:0;border-radius:6px;padding:7px 18px;font-weight:600;cursor:pointer">Retry</button>
         </div>
       </div>`;
     return;
@@ -1861,22 +1914,38 @@ function selectCand(i){
   const dy=innerWidth<=1120?-0.3*document.getElementById('map-wrap').clientHeight:0;
   if(c)map.flyTo({center:[c.lon,c.lat],zoom:16,duration:600,offset:[0,dy]});
   renderCityView();
+  announceSite();
+}
+
+// Escape leaves river focus before it closes the site panel, so the hint follows the view.
+function announceSite(){
+  const c=activeCandidates[selectedCand];
+  if(c)document.getElementById('site-status').textContent=`Site details shown: ${c.label||c.stream||'Stream'}, score ${c.composite}. Press Escape to ${focusedRiverKey?'return to the city view':'close'}.`;
+}
+
+const panelHasFocus=()=>{const at=document.activeElement;return!!(at&&at.closest('#site-detail,#city-view'))};
+// Both panels are replaced on every render: put focus back on the site's row.
+function focusRow(i){
+  const row=document.querySelector(`#city-view .cand-item[data-i="${i}"]`)||document.getElementById('back-btn');
+  row.focus({preventScroll:true});
 }
 
 function clearSelectedCand(){
+  const i=selectedCand,hadFocus=panelHasFocus();
   selectedCand=null;
   renderCityView();
+  if(hadFocus)focusRow(i);
 }
 
 // ═══ SIDEBAR ════════════════════════════════════════════════════
 function showStats(){
   const {n,cc}=placeTotals;
   document.getElementById('stats').innerHTML=`
-    <div class="stat"><div class="stat-v">${n.toLocaleString()}</div><div class="stat-l">Cities</div></div>
+    <div class="stat"><div class="stat-v">${n.toLocaleString()}</div><div class="stat-l">Places</div></div>
     <div class="stat"><div class="stat-v">${cc}</div><div class="stat-l">Countries &amp; terr.</div></div>
     <div class="stat"><div class="stat-v">27</div><div class="stat-l">Params</div></div>
     <div class="stat"><div class="stat-v">∞</div><div class="stat-l">On-demand</div></div>`;
-  document.getElementById('info').textContent=`${n.toLocaleString()} cities · ${cc} countries & territories`;
+  document.getElementById('info').textContent=`${n.toLocaleString()} places · ${cc} countries & territories`;
   document.getElementById('sidebar-title').textContent='Global coverage';
 }
 
@@ -1885,6 +1954,11 @@ const CC_NAMES={"AD":"Andorra","AE":"UAE","AF":"Afghanistan","AG":"Antigua","AL"
 // Accent- and case-insensitive form, applied to both sides of every search comparison.
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘ʻʼ]/g,"'")
   .replace(/ı/g,'i').replace(/ø/g,'o').replace(/ł/g,'l').replace(/[đð]/g,'d').replace(/ß/g,'ss').replace(/æ/g,'ae').replace(/œ/g,'oe');
+// Looser form for search only: hyphens and periods read as spaces, and a leading
+// St / Ft / Mt is spelled out. Region lookup matches on fold() alone.
+const searchKey=folded=>folded.replace(/[-.\s]+/g,' ').trim()
+  .replace(/^(st|ft|mt) (?=.)/,(_,a)=>({st:'saint',ft:'fort',mt:'mount'})[a]+' ');
+const matchScore=(name,q)=>name===q?100:name.startsWith(q)?80:name.includes(q)?50:0;   // exact, prefix, substring
 // Reverse lookup: "united states" → "US", "india" → "IN", etc.
 const NAME_TO_CC={};
 for(const[cc,name]of Object.entries(CC_NAMES)){NAME_TO_CC[fold(name)]=cc;NAME_TO_CC[cc.toLowerCase()]=cc}
@@ -1913,6 +1987,15 @@ function indexCountries(){
 const US_STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
 const STATE_BY_NAME={};
 for(const[st,name]of Object.entries(US_STATES)){STATE_BY_NAME[name.toLowerCase()]=st;STATE_BY_NAME[st.toLowerCase()]=st}
+// "charlotte nc" → "charlotte, nc"; null when the query does not end in a US state.
+function splitTrailingState(ql){
+  const w=ql.replace(/\./g,'').split(/\s+/);
+  for(let n=Math.min(3,w.length-1);n>0;n--){
+    const st=w.slice(-n).join(' ');
+    if(STATE_BY_NAME[st])return w.slice(0,-n).join(' ')+', '+st;
+  }
+  return null;
+}
 
 let searchTimeout=null;
 function renderPlaceList(filter=''){
@@ -1949,37 +2032,46 @@ function renderPlaceList(filter=''){
   }
   const stateQ=countryQ?null:STATE_BY_NAME[ql]; // "north carolina" lists its scored towns
 
+  const cityK=searchKey(cityQ);
+
   // Score and collect matches
   const results=[];
   for(let i=0;i<places.length;i++){
     const p=places[i];
     if(!p||!p.n)continue;
-    const nl=p._f;
 
     // If country/state filter specified, must match
     if((countryCode||stateCode)&&p.c!==countryCode&&!(stateCode&&p.c==='US'))continue;
     if(stateCode&&p.st&&p.st!==stateCode)continue;
 
     // City name match
-    let score=0;
-    if(nl===cityQ)score=100;                         // exact match
-    else if(nl.startsWith(cityQ))score=80;           // prefix match
-    else if(nl.includes(cityQ))score=50;             // substring match
-    else if(!countryQ){
+    // The looser form ranks one point below a literal match, more than population can add.
+    let score=Math.max(matchScore(p._f,cityQ),cityK?matchScore(p._k,cityK)-1:0,0);
+    if(!score){
+      if(countryQ)continue;
       // Also match country name/code when no comma syntax
       if(p.c.toLowerCase()===ql)score=40;
-      else if(stateQ&&p.st===stateQ)score=35;
+      else if(stateQ&&(p.st||p.rs)===stateQ)score=35;
       else if(CC_SEARCH[p.c].some(c=>c.startsWith(ql)))score=30;
       else if(CC_SEARCH[p.c].some(c=>c.includes(ql)))score=20;
       else continue;
-    }else continue;
+    }
 
-    // places.json has no state, but a scored region around the point does
-    if(stateCode&&p.c==='US'&&(p.st||(regionForPoint(p.lo,p.la,p._f)||{}).state)===stateCode)score+=5;
+    // places.json has no state, but a scored region around the point does. Its box can
+    // cross a state line, so a mismatch only lowers the rank.
+    if(stateCode&&p.c==='US'){
+      const st=p.st||(regionForPlace(p)||{}).state;
+      if(st)score+=st===stateCode?5:-5;
+    }
 
     // Boost by population (log scale) so big cities rank first among equal matches
     score+=Math.log10(Math.max(p.p,100))/10;
     results.push({idx:i,score});
+  }
+
+  if(!results.length&&!q.includes(',')){
+    const split=splitTrailingState(ql);
+    if(split)return renderPlaceList(split);
   }
 
   // Sort by score desc, then pop desc
@@ -1996,7 +2088,7 @@ function placeItem(idx,p){
   const popStr=p.slug?'scored':p.st?'':p.p>1e6?(p.p/1e6).toFixed(1)+'M':p.p>1e3?(p.p/1e3).toFixed(0)+'K':p.p;
   return`<div class="pl-item" role="button" tabindex="0" onclick="openCity(${idx})">
     <span class="pl-cc">${CC_FLAGS[p.c]||'🌍'}</span>
-    <div style="flex:1;overflow:hidden"><div class="pl-name">${esc(p.n)}</div><div style="font-size:10px;color:var(--td)">${p.st?esc(US_STATES[p.st]||p.st)+' · ':''}${esc(cName)}</div></div>
+    <div style="flex:1;overflow:hidden"><div class="pl-name">${esc(p.n)}</div><div style="font-size:10px;color:var(--td)">${p.st||p.rs?esc(US_STATES[p.st||p.rs]||p.st||p.rs)+' · ':''}${esc(cName)}</div></div>
     <span class="pl-pop">${popStr}</span>
   </div>`;
 }
@@ -2011,17 +2103,19 @@ const SRC_TAGS={
   mix:'<span class="src" title="OSM-derived, refined by the estimate model">OSM+EST</span>',
   live:'<span class="src live" title="Real pipeline value (see the region provenance for its source)">LIVE</span>',
   der:'<span class="src live" title="Derived from another live value">DER</span>',
+  def:'<span class="src" title="Model default (0.5 m/s), used because this site has no flow data">DEFAULT</span>',
 };
 // chip label → pipeline parameter (for region provenance lookup)
 const CHIP_PARAM={Pop:'population_density',Imperv:'impervious_pct',Velocity:'flow_velocity_ms',
   'Mean Q':'usgs_mean_q_cfs','Stream order':'stream_order',Catchment:'catchment_area_km2',
   'EJ Index':'ej_index',Road:'road_access_score',Width:'channel_width_score',Slope:'bank_slope_score'};
-function chipTag(label){
+function chipTag(label,c,value){
   if(activeRegionSlug){
+    if(String(value).startsWith('—'))return'';   // nothing shown, nothing to source
+    if(label==='Velocity'&&c.velDefault)return SRC_TAGS.def;
     const prm=CHIP_PARAM[label];
     const p=prm&&activeRegionProv&&activeRegionProv.parameters&&activeRegionProv.parameters[prm];
-    if(!p)return SRC_TAGS.live;
-    return p.kind==='fallback'?'':p.kind==='derived'?SRC_TAGS.der:SRC_TAGS.live;
+    return !p||p.kind==='fallback'?'':p.kind==='derived'?SRC_TAGS.der:SRC_TAGS.live;
   }
   const syn={Pop:'est',Imperv:'est',Velocity:'est','Mean Q':'est','Stream order':'mix',
     Catchment:'est','EJ Index':'est',Road:'est',Width:'mix',Slope:'est',
@@ -2048,7 +2142,7 @@ function renderSelectedCandHtml(){
     <div style="font-size:10px;color:var(--td);font-family:var(--mono);margin-bottom:12px">${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}</div>
     ${ss.map(s=>`<div class="ss-row"><div style="font-size:11px;font-weight:500;color:${s.c}">${s.l} <span style="font-size:9px;color:var(--td)">${s.w}</span></div><div class="ss-bar"><div class="ss-fill" style="width:${s.v}%;background:${s.c}"></div></div><div style="font-family:var(--mono);font-size:11px;text-align:right">${s.v}</div></div>`).join('')}
     <div class="pgrid">
-      ${[['Pop',tilde+c.pop_d+'/km²'],['Imperv',tilde+c.imp_pct+'%'],['Velocity',tilde+c.vel+' m/s'],['Mean Q',tilde+c.mq+' cfs'],['Stream order',c.stream_order],['Catchment',tilde+c.catch_km2+' km²'],['EJ Index',tilde+c.ej],['Road',tilde+c.road_m+'m'],['Width',tilde+c.width_m+'m'],['Slope',tilde+c.slope_deg+'°'],['Waterway',c.waterway==='culvert_portal'?'⚠ Culvert portal':esc(c.waterway||'stream')],['Site type',c.isPortal?(/\(exit\)$/.test(c.stream)?'Tunnel exit':'Tunnel entrance'):'Surface']].map(([l,v])=>`<div class="pchip"><div class="pchip-l">${l} ${chipTag(l)}</div><div class="pchip-v">${v}</div></div>`).join('')}
+      ${[['Pop',tilde+c.pop_d+'/km²'],['Imperv',tilde+c.imp_pct+'%'],['Velocity',tilde+c.vel+' m/s'],['Mean Q',tilde+c.mq+' cfs'],['Stream order',c.stream_order],['Catchment',tilde+c.catch_km2+' km²'],['EJ Index',tilde+c.ej],['Road',tilde+c.road_m+'m'],['Width',tilde+c.width_m+'m'],['Slope',tilde+c.slope_deg+'°'],...(isRegion?[]:[['Waterway',c.waterway==='culvert_portal'?'⚠ Culvert portal':esc(c.waterway||'stream')],['Site type',c.isPortal?(/\(exit\)$/.test(c.stream)?'Tunnel exit':'Tunnel entrance'):'Surface']])].map(([l,v])=>`<div class="pchip"><div class="pchip-l">${l} ${chipTag(l,c,v)}</div><div class="pchip-v">${v}</div></div>`).join('')}
     </div>
     <div style="margin-top:10px;font-size:9.5px;line-height:1.5;color:var(--td);border-top:1px solid var(--bdr);padding-top:8px">
       ${isRegion
@@ -2068,6 +2162,7 @@ function renderSelectedCandPanel(){
     requestAnimationFrame(()=>el.classList.add('vis'));
     return;
   }
+  document.getElementById('site-status').textContent='';
   el.classList.remove('vis');
   if(el._hideTimer)clearTimeout(el._hideTimer);
   el._hideTimer=setTimeout(()=>{
@@ -2107,7 +2202,7 @@ function renderRiverFocusHtml(){
     html+=indexedCands.slice(0,30).map(({c,i},rank)=>{
       const rc=rank===0?'r1':rank===1?'r2':rank===2?'r3':'';
       const act=i===selectedCand?'active':'';
-      return`<div class="cand-item ${act}" role="button" tabindex="0" onclick="selectCand(${i})">
+      return`<div class="cand-item ${act}" role="button" tabindex="0" data-i="${i}" onclick="selectCand(${i})">
         <div class="rank ${rc}">${rank+1}</div>
         <div style="overflow:hidden"><div style="font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.label||c.stream||'Stream')}</div><div style="font-size:10px;color:var(--td);font-family:var(--mono)">${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}</div></div>
         <div style="font-family:var(--mono);font-size:14px;font-weight:700;text-align:right;color:${sc(c.composite)}">${c.composite}</div>
@@ -2130,9 +2225,16 @@ function renderCityView(){
   html+=activeRegionSlug
     ?`<div class="real-banner"><strong>LIVE</strong> — real pipeline output for this region (Python 27-parameter model, per-parameter provenance on each site).</div>`
     :`<div class="est-banner"><strong>Instant estimate mode</strong> — scores modeled live from real OSM geometry, deterministic per location. Click a site for per-value provenance.</div>`;
-  if(pipelineStats){
+  if(activeRegionSlug){
+    const {maskRemoved=0,gateRemoved=0}=pipelineStats||{};
+    const nav=((activeRegionProv&&activeRegionProv.parameters)||{}).navigable_dist_m;
     html+=`<div style="font-size:10px;color:var(--td);font-family:var(--mono);margin-bottom:12px;line-height:1.6">
-      ${pipelineStats.scored} evaluated → ${pipelineStats.deployed} deployed (top ${Math.round(pipelineStats.pctile*100)}%)<br>
+      ${activeCandidates.length} scored sites${maskRemoved?` · ${maskRemoved} removed by the waterway mask`:''}${gateRemoved?` · ${gateRemoved} by hard gates`:''}
+      ${nav&&nav.kind==='fallback'?'<br>Navigability not screened in this region':''}
+    </div>`;
+  }else if(pipelineStats){
+    html+=`<div style="font-size:10px;color:var(--td);font-family:var(--mono);margin-bottom:12px;line-height:1.6">
+      ${pipelineStats.scored} evaluated → ${pipelineStats.deployed} deployed (top ${topPct()}%)<br>
       ${pipelineStats.filtered} filtered · ${Math.round((pipelineStats.catchEff||.65)*100)}% catch rate · occlusion active${pipelineStats.portals?` · ${pipelineStats.portals} culvert portals`:''}
     </div>`;
   }
@@ -2140,7 +2242,7 @@ function renderCityView(){
   html+=activeCandidates.map((c,i)=>{
     const rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
     const act=i===selectedCand?'active':'';
-    return`<div class="cand-item ${act}" role="button" tabindex="0" onclick="selectCand(${i})">
+    return`<div class="cand-item ${act}" role="button" tabindex="0" data-i="${i}" onclick="selectCand(${i})">
       <div class="rank ${rc}">${i+1}</div>
       <div style="overflow:hidden"><div style="font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.label||c.stream||'Stream')}</div><div style="font-size:10px;color:var(--td);font-family:var(--mono)">${c.lat.toFixed(4)}, ${c.lon.toFixed(4)}</div></div>
       <div style="font-family:var(--mono);font-size:14px;font-weight:700;text-align:right;color:${sc(c.composite)}">${c.composite}</div>
@@ -2243,6 +2345,7 @@ document.getElementById('style-toggle').addEventListener('click',()=>{
   isSat=!isSat;
   document.getElementById('style-toggle').textContent=isSat?'Satellite ✓':'Satellite';
   document.getElementById('style-toggle').classList.toggle('active',isSat);
+  document.getElementById('style-toggle').setAttribute('aria-pressed',isSat);
   reloadMap();
 });
 
@@ -2269,6 +2372,7 @@ document.getElementById('ww-toggle').addEventListener('click',()=>{
   wwOverlayOn=!wwOverlayOn;
   const btn=document.getElementById('ww-toggle');
   btn.classList.toggle('active',wwOverlayOn);
+  btn.setAttribute('aria-pressed',wwOverlayOn);
   if(wwOverlayOn)addWaterwayOverlay();else removeWaterwayOverlay();
 });
 
@@ -2288,16 +2392,20 @@ async function init(){
   // No usable map (missing token / init failure) → a terminal error state is
   // already shown by initMap(); stop before touching the (undefined) map.
   if(!await initMap())return;
-  document.getElementById('load-msg').textContent='Loading cities database...';
+  document.getElementById('load-msg').textContent='Loading places database...';
   places=await loadPlaces();
   places=places.filter(p=>p&&p.n&&p.c&&p.la!=null&&p.lo!=null);
-  for(const p of places)p._f=fold(p.n);
+  if(!places.length){
+    showFatalError('Place list unavailable','The list of places could not be loaded. Check your connection and reload the page to try again.',true);
+    return;
+  }
+  for(const p of places){p._f=fold(p.n);p._k=searchKey(p._f)}
   placeTotals={n:places.length,cc:new Set(places.map(p=>p.c)).size};
   indexCountries();
   appendRegionPlaces();
   const n=placeTotals.n.toLocaleString();
-  document.getElementById('load-msg').textContent=`${n} cities loaded`;
-  document.getElementById('search').placeholder=`Search ${n} cities worldwide...`;
+  document.getElementById('load-msg').textContent=`${n} places loaded`;
+  document.getElementById('search').placeholder=`Search ${n} places worldwide...`;
   document.getElementById('loading').style.display='none';
   document.getElementById('app').classList.add('ready');
   map.resize();
