@@ -203,7 +203,10 @@ def test_region_replaced_mid_request_is_sent_whole(region, monkeypatch, size):
     assert reply.headers["content-length"] == str(len(original))
 
 
-@pytest.mark.parametrize("path", ["/api/regions/testville/candidates", "/"])
+@pytest.mark.parametrize("path", [
+    "/api/regions/testville/candidates", "/", "/dashboard/",
+    "/mock_data/regions/index.json", "/explore/static/index.html",
+    "/docs/static/index.html"])
 def test_served_files_ignore_range(region, path):
     # A byte range of the file cannot be joined to a gzipped copy of it.
     whole = request(path).body
@@ -224,7 +227,10 @@ def test_region_rejects_bad_slugs(region, slug):
 
 # ── Pages, data files and middleware ─────────────────────────────────
 
-PAGES = ["/", "/dashboard", "/map", "/explore", "/docs"]
+PAGES = ["/", "/dashboard", "/map", "/explore", "/docs",
+         # the same pages through the static mounts
+         "/dashboard/", "/dashboard/explore/", "/dashboard/docs/",
+         "/explore/static/index.html", "/docs/static/index.html"]
 
 
 @pytest.mark.parametrize("path", PAGES)
@@ -232,7 +238,8 @@ def test_pages_revalidate_and_answer_head(path):
     reply = request(path)
     assert reply.status == 200
     assert reply.headers["cache-control"] == "no-cache"
-    assert request(path, if_none_match=reply.headers["etag"]).status == 304
+    again = request(path, if_none_match=reply.headers["etag"])
+    assert (again.status, again.headers["cache-control"]) == (304, "no-cache")
     assert request(path, if_modified_since=reply.headers["last-modified"]).status == 304
     head = request(path, method="HEAD")
     assert (head.status, head.body) == (200, b"")

@@ -609,7 +609,23 @@ async def broadcast(message):
 
 # ── Serve dashboard & static files ───────────────────────────────────
 
-class DataFiles(StaticFiles):
+class SiteFiles(StaticFiles):
+    """Static files under serve_file's rules: HTML always revalidates, and
+    Range is ignored because responses may be gzipped."""
+
+    async def __call__(self, scope, receive, send):
+        headers = [(k, v) for k, v in scope["headers"] if k != b"range"]
+        await super().__call__({**scope, "headers": headers}, receive, send)
+
+    def file_response(self, full_path, *args, **kwargs):
+        response = super().file_response(full_path, *args, **kwargs)
+        response.headers["Accept-Ranges"] = "none"
+        if str(full_path).endswith(".html"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+class DataFiles(SiteFiles):
     """Static data files with an explicit browser cache lifetime."""
 
     def file_response(self, full_path, *args, **kwargs):
@@ -670,14 +686,14 @@ async def serve_docs(request: Request):
 
 # Static assets for dashboard (images, etc.)
 if dashboard_dir.exists():
-    app.mount("/dashboard", StaticFiles(directory=str(dashboard_dir), html=True), name="dashboard_static")
+    app.mount("/dashboard", SiteFiles(directory=str(dashboard_dir), html=True), name="dashboard_static")
 
 # Explore static assets
 explore_dir = dashboard_dir / "explore"
 if explore_dir.exists():
-    app.mount("/explore/static", StaticFiles(directory=str(explore_dir)), name="explore_static")
+    app.mount("/explore/static", SiteFiles(directory=str(explore_dir)), name="explore_static")
 
 # Docs static assets
 docs_dir = dashboard_dir / "docs"
 if docs_dir.exists():
-    app.mount("/docs/static", StaticFiles(directory=str(docs_dir)), name="docs_static")
+    app.mount("/docs/static", SiteFiles(directory=str(docs_dir)), name="docs_static")
